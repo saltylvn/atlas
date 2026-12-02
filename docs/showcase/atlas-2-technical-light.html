@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Atlas 2.0, technical, light (Nov 2026)</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("../../app/fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Manrope"; src: url("../../app/fonts/manrope-latin.woff2") format("woff2"); font-weight: 200 800; }
+  @font-face { font-family: "Source Code Pro"; src: url("../../app/fonts/source-code-pro-latin.woff2") format("woff2"); font-weight: 200 900; }
+
+  /* The engineer's version of Atlas: the loop, the state, the checks and what broke.
+     1000 x 750 at 2x = 2000 x 1500. Code is abridged from lib/agents/runtime/loop.ts,
+     lib/domain/agentState.ts and lib/domain/mentor.ts as of 25 Nov 2026; every count is from
+     the repository or production that day. */
+  :root {
+    --canvas: #fcfcfc; --surface: #ffffff; --surface-2: #f4f4f4; --line: #e6e6e6; --line-strong: #d4d4d4;
+    --ink: #171717; --ink-2: #525252; --ink-3: #6b6e7d;
+    --c-green: #2b825b; --c-ai: #8e4ec6; --c-system: #9a7b12; --c-qa: #d13b40; --c-daily: #0b7fd6; --c-career: #c2540d; --mark: #171717; --mark-line: transparent;
+  }
+  :root.dark {
+    --canvas: #141414; --surface: #1a1a1a; --surface-2: #232323; --line: #2a2a2a; --line-strong: #3a3a3a;
+    --ink: #ededed; --ink-2: #a1a1a1; --ink-3: #9a9dba;
+    --c-green: #3ecf8e; --c-ai: #b58ae0; --c-system: #f6d870; --c-qa: #ec5d5e; --c-daily: #3b9eff; --c-career: #ff801f; --mark: #232323; --mark-line: #3a3a3a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1000px; height: 750px; }
+  body { background: var(--canvas); color: var(--ink); font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased; padding: 30px 38px 22px; display: flex; flex-direction: column; }
+  .mono, pre, code { font-family: "Source Code Pro", monospace; }
+
+  .top { display: flex; align-items: center; gap: 10px; }
+  .mark { width: 26px; height: 26px; border-radius: 6.5px; background: var(--mark); border: 1px solid var(--mark-line); display: flex; flex-direction: column; justify-content: center; gap: 2.2px; padding-left: 6px; }
+  .mark i { display: block; height: 3px; border-radius: 1.5px; background: #3ecf8e; }
+  .top b { font-family: "Manrope", sans-serif; font-weight: 500; font-size: 18px; letter-spacing: -0.015em; }
+  .top .path { font-size: 12px; color: var(--ink-3); }
+  .top .ver { margin-left: auto; font-size: 10px; color: var(--ink-2); border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px 10px 4px; }
+  .top .ver::before { content: "●"; color: var(--c-green); margin-right: 6px; font-size: 8px; }
+
+  h1 { margin-top: 15px; font-family: "Manrope", sans-serif; font-weight: 500; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; }
+  .sub { margin-top: 7px; font-size: 10.5px; color: var(--ink-2); letter-spacing: 0.01em; }
+  .sub b { font-weight: 500; color: var(--ink); }
+
+  .main { margin-top: 14px; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr); gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .panel.grow { flex: 1; min-height: 0; }
+  .panel header { display: flex; align-items: baseline; gap: 8px; padding: 6px 12px 5px; border-bottom: 1px solid var(--line); font-family: "Source Code Pro", monospace; font-size: 8.4px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+  .panel header b { font-weight: 500; color: var(--c-system); }
+  .panel header span { margin-left: auto; letter-spacing: 0.02em; text-transform: none; }
+  pre { padding: 8px 12px 9px; font-size: 8.55px; line-height: 1.58; color: var(--ink-2); white-space: pre; }
+  pre .w { color: var(--ink); } pre .c { color: var(--ink-3); } pre .g { color: var(--c-green); } pre .r { color: var(--c-qa); } pre .y { color: var(--c-system); } pre .p { color: var(--c-ai); } pre .b { color: var(--c-daily); } pre .o { color: var(--c-career); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); flex: 1; }
+  .two > div + div { border-left: 1px solid var(--line); }
+  .broke { padding: 8px 12px 9px; list-style: none; font-size: 9.6px; line-height: 1.5; color: var(--ink-2); display: flex; flex-direction: column; gap: 5px; }
+  .broke li { display: grid; grid-template-columns: 9px 1fr; }
+  .broke li::before { content: "–"; color: var(--ink-3); }
+  .broke b { font-weight: 500; color: var(--ink); }
+  .broke i { font-style: normal; color: var(--c-green); }
+
+  footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; align-items: baseline; justify-content: space-between; font-size: 11.5px; color: var(--ink-2); }
+  footer b { font-weight: 500; color: var(--ink); margin-right: 5px; }
+  footer .mono { font-size: 9px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="mark"><i style="width:14px"></i><i style="width:10px"></i><i style="width:6.5px"></i></div>
+    <b>Atlas</b><span class="path mono">/ 2.0 · build notes</span>
+    <span class="ver mono">live in production</span>
+  </div>
+
+  <h1>Rules first, agents on a budget, every answer checked.</h1>
+  <p class="sub mono"><b>8 workflows · 10 bots · 5 AI agents</b> · 11 MCP tools · 44 tables with row-level security · 1,700 tests · $0 a month</p>
+
+  <div class="main">
+    <div class="col">
+      <section class="panel">
+        <header><b>01</b>Who picks the next step<span>the rule for what gets called an agent</span></header>
+<pre><span class="c">kind        the next step is chosen by                                  count</span>
+<span class="y">workflow</span>    code, in a fixed order                                      <span class="w">8</span>
+<span class="b">bot</span>         code; at most one bounded AI question, checked by rules     <span class="w">10</span>
+<span class="p">agent</span>       the model, in a loop, inside a step cap and a call budget   <span class="w">5</span>
+<span class="c">orchestrator: a workflow. Prompt + retrieval + one call is a workflow, and is labelled one.</span></pre>
+      </section>
+
+      <section class="panel">
+        <header><b>02</b>The agent loop<span>lib/agents/runtime/loop.ts · 118 lines, abridged</span></header>
+<pre><span class="p">for</span> (;;) {
+  <span class="p">if</span> (outOfBudget(s)) <span class="p">return</span> stop(<span class="g">"stopped"</span>)                <span class="c">// step cap, model-call budget</span>
+  <span class="p">if</span> (now() &gt; deadline - 15_000) <span class="p">return</span> pause(s)            <span class="c">// resumes at the next sync</span>
+  <span class="p">const</span> next = <span class="p">await</span> <span class="w">decide</span>({ state: stateForModel(s), menu, disclosed })
+  <span class="p">if</span> (next.action === <span class="g">"done"</span>) {
+    <span class="p">if</span> (s.open.length &gt; 0) { note(<span class="g">"Not done yet. Still to do: …"</span>); <span class="p">continue</span> }
+    <span class="p">const</span> r = <span class="p">await</span> <span class="w">review</span>(s)                               <span class="c">// code first, then a judge</span>
+    <span class="p">if</span> (!r.pass) { note(<span class="g">`The reviewer sent it back: ${r.notes}`</span>); <span class="p">continue</span> }
+    <span class="p">return</span> stop(<span class="g">"done"</span>)
+  }
+  <span class="p">if</span> (triedAndFailed(s, tool, args)) { note(<span class="g">"That exact call already failed."</span>); <span class="p">continue</span> }
+  disclosed = toolSchema(tool)                              <span class="c">// schema shown once picked</span>
+  <span class="p">const</span> out = <span class="p">await</span> <span class="w">runTool</span>(tool, next.input)               <span class="c">// a fact, or how to fix the input</span>
+  s = recordStep(s, out); <span class="p">await</span> <span class="w">save</span>(<span class="g">"running"</span>, s)          <span class="c">// state saved after every step</span>
+}</pre>
+      </section>
+
+      <section class="panel grow">
+        <header><b>03</b>Typed state, not chat history<span>lib/domain/agentState.ts · zod on every model answer</span></header>
+        <div class="two">
+<div><pre><span class="p">interface</span> <span class="w">AgentState</span> {
+  agent: string; goal: string
+  facts: string[]      <span class="c">// lines it can cite</span>
+  open: string[]       <span class="c">// checks still open</span>
+  steps: StepRecord[]  <span class="c">// one per tool call</span>
+  calls: number
+  budget: { steps: number; calls: number }
+  answer?: string      <span class="c">// for the reviewer</span>
+}</pre></div>
+<div><pre><span class="p">const</span> <span class="w">NextAction</span> =
+  z.discriminatedUnion(<span class="g">"action"</span>, [
+    z.object({ action: z.literal(<span class="g">"call"</span>),
+      tool, input, why }),
+    z.object({ action: z.literal(<span class="g">"done"</span>),
+      answer }),
+  ])
+<span class="c">// all the model may return. Anything
+// else is a failed step, not an action.</span></pre></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="panel">
+        <header><b>04</b>Checked before it is shown<span>lib/domain/mentor.ts (abridged)</span></header>
+<pre><span class="c">// every number the model writes must be in the facts it cites</span>
+<span class="p">const</span> known = <span class="p">new</span> Set(cited.flatMap((o) =&gt;
+  [...numbers(o.fact), ...numbers(o.action)]))
+<span class="p">if</span> (![p.title, p.insight, p.action].flatMap(numbers)
+      .every((n) =&gt; known.has(n))) <span class="p">continue</span>
+<span class="c">// dropped, not repaired. No model, or no valid answer: the
+// rules' own ranking is shown. AI output is display-only.</span></pre>
+      </section>
+
+      <section class="panel">
+        <header><b>05</b>Boundaries<span>a modular monolith</span></header>
+<pre><span class="w">lib/domain/</span>        pure: rows in, facts out. No I/O. Tested.
+<span class="w">lib/agents/</span>        runners: read, decide, write, trace every step
+<span class="w">lib/integrations/</span>  one adapter per API, through safeFetch
+                   <span class="c">https only, host allowlist, timeout, size cap</span>
+<span class="w">lib/ai/model.ts</span>    one router: Gemini or Claude
+                   <span class="c">a daily call budget; zod, then a rules fallback</span>
+<span class="w">app/</span>               thin: zod, getContext(), call a runner
+<span class="w">lib/mcp/</span>           11 read-only tools for Claude, OAuth 2.1 + PKCE
+<span class="w">supabase/</span>          44 tables, row-level security on each</pre>
+      </section>
+
+      <section class="panel grow">
+        <header><b>06</b>What broke, and the fix<span>this week, from the logs</span></header>
+        <ul class="broke">
+          <li><span><b>Every agent run failed on its first save.</b> A migration's "create table if not exists" was skipped: the name was taken. <i>Its own table, and a test that fails on a reused name.</i></span></li>
+          <li><span><b>11 of 13 drafts refused.</b> The model cited [n1] inside its sentence; the markup rule refused brackets. <i>Code moves the marker into the citation list.</i></span></li>
+          <li><span><b>149 of 480 rows fell out of a report.</b> A stored role name went stale. <i>The role is now derived on read.</i></span></li>
+          <li><span><b>CI used all 2,000 free minutes.</b> 528 runs in 19 days. <i>The same gate now runs as a pre-push hook.</i></span></li>
+          <li><span><b>Still open:</b> six agent steps took 47 to 52 s each. The step timer includes the model's decision, so a slow model call is the suspect.</span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <span><b>Tyler Clark</b>designed, built and run end to end</span>
+    <span class="mono">Next.js 16 · TypeScript strict · Supabase Postgres + pgvector · Gemini · Claude · MCP · Vitest · Vercel</span>
+  </footer>
+</body>
+</html>

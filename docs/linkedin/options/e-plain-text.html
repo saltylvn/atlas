@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option E: plain-text card</title>
+<link rel="stylesheet" href="post.css">
+<style>
+  body { padding: 40px 48px 34px; }
+  .panel { flex: 1; padding: 30px 38px 26px; display: flex; flex-direction: column; font-family: "Source Code Pro", monospace; font-weight: 400; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .top h1 { margin: 0; font-family: "Source Code Pro", monospace; font-weight: 500; font-size: 30px; letter-spacing: 0.02em; }
+  .top span { font-size: 15px; color: var(--ink-3); }
+  .lede { margin-top: 6px; font-size: 17px; color: var(--ink-2); }
+  .lede b { font-weight: 500; color: var(--ink); }
+  .sec { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 148px 1fr; column-gap: 10px; }
+  .sec > .mono { font-size: 13px; color: var(--ink-3); padding-top: 3px; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 5.5px 0; font-size: 18px; vertical-align: baseline; }
+  td.k { width: 148px; font-weight: 500; }
+  td.c { width: 62px; text-align: right; padding-right: 22px; font-weight: 500; }
+  td.d { color: var(--ink-2); }
+  .line { font-size: 17.5px; line-height: 1.66; color: var(--ink-2); }
+  .line b { font-weight: 500; color: var(--ink); }
+  .sec.grow { align-content: start; }
+  .bottom { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 15px; color: var(--ink-3); }
+  .bottom b { font-weight: 500; color: var(--ink-2); }
+</style>
+</head>
+<body>
+  <article class="card panel">
+    <div class="top"><h1>atlas</h1><span>tyler clark · github.com/saltylvn</span></div>
+    <p class="lede">My daily and career optimization system. <b>Rules first, AI only where judgment is needed.</b></p>
+
+    <div class="sec">
+      <span class="mono">What runs</span>
+      <table>
+        <tr class="k-wf"><td class="k tone">workflows</td><td class="c tone">8</td><td class="d">automations: code, in a fixed order</td></tr>
+        <tr class="k-bot"><td class="k tone">bots</td><td class="c tone">10</td><td class="d">one job each; at most one bounded AI question</td></tr>
+        <tr class="k-ai"><td class="k tone">ai agents</td><td class="c tone">5</td><td class="d">the model picks its tools, inside limits, with a judge</td></tr>
+        <tr class="k-sys"><td class="k tone">mcp server</td><td class="c tone">11</td><td class="d">read-only tools for Claude, OAuth 2.1 with PKCE</td></tr>
+        <tr class="k-sys"><td class="k tone">connectors</td><td class="c tone">35</td><td class="d">allowlisted hosts: Gmail, Calendar, Notion, GitHub, Figma</td></tr>
+      </table>
+    </div>
+
+    <div class="sec">
+      <span class="mono">Guardrails</span>
+      <p class="line">inputs and outputs validated · every step traced · agent tools read-only<br><b>I approve anything that leaves the app</b></p>
+    </div>
+
+    <div class="sec">
+      <span class="mono">Approach</span>
+      <p class="line">simplest design that works · one adapter per API · build on what exists<br>a written &ldquo;Not Doing&rdquo; list · tested on every change</p>
+    </div>
+
+    <div class="sec">
+      <span class="mono">Stack</span>
+      <p class="line">Next.js 16 · TypeScript · Postgres + row-level security · pgvector<br>Gemini + Claude · zod · Vitest · Vercel</p>
+    </div>
+
+    <div class="sec">
+      <span class="mono">Proof</span>
+      <p class="line"><b>1,630</b> tests · <b>48</b> migrations · <b>200+</b> pull requests · in daily use<br>built with Claude Code; I own the design, the reviews and the decisions</p>
+    </div>
+
+    <div class="bottom"><span><b>early-career software and solutions engineer</b></span><span>looking for a team with senior engineers to learn from</span></div>
+  </article>
+</body>
+</html>

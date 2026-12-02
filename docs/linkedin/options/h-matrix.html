@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option H: desks by worker</title>
+<link rel="stylesheet" href="post.css">
+<style>
+  .diagram { margin-top: 20px; flex: 1; display: flex; flex-direction: column; }
+  .orch { padding: 11px 22px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 18px; }
+  .orch p { font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+  .orch p b { font-weight: 500; color: var(--ink); }
+  .orch .mono { font-size: 11.5px; color: var(--ink-3); text-align: right; line-height: 1.6; }
+
+  .matrix { margin-top: 12px; flex: 1; display: grid; grid-template-columns: 218px 1fr 1fr; grid-template-rows: auto 1fr 1fr 1fr; overflow: hidden; }
+  .cell { padding: 11px 20px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: center; }
+  .cell.top { border-top: 0; padding-top: 14px; padding-bottom: 13px; }
+  .cell.first { border-left: 0; }
+  .kind { gap: 6px; align-items: flex-start; }
+  .kind small { font-size: 13.5px; line-height: 1.35; color: var(--ink-2); }
+  .kind small b { font-weight: 500; color: var(--ink); }
+  .corner { font-size: 11.5px; color: var(--ink-3); line-height: 1.6; justify-content: flex-end; }
+  .deskhead { display: flex; align-items: center; gap: 12px; }
+  .deskhead .h3 { font-size: 22px; }
+  .top p { margin-top: 8px; font-size: 14.5px; line-height: 1.42; color: var(--ink-2); }
+  .none { font-size: 14.5px; color: var(--ink-3); }
+  .none b { font-weight: 500; color: var(--ink-2); }
+
+  .under { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .layer { padding: 10px 20px; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
+  .layer p { font-size: 14.5px; line-height: 1.4; color: var(--ink-2); }
+  .layer p b { font-weight: 500; color: var(--ink); }
+</style>
+</head>
+<body>
+  <div class="eyebrow mono"><i></i>Atlas: how it&rsquo;s put together</div>
+  <h1>Two desks. <span>Three kinds of worker.</span></h1>
+  <p class="sub">I designed and built Atlas to run my day and guide my career. <b>Rules first, AI only for judgment.</b></p>
+
+  <section class="diagram">
+    <article class="card orch k-sys">
+      <span class="pill">Orchestrator</span>
+      <p><b>Chief of Staff.</b> Starts each workflow on a schedule or a button, and routes every job to the right bot on the right desk.</p>
+      <span class="mono">1 orchestrator<br>23 workers</span>
+    </article>
+
+    <div class="card matrix">
+      <div class="cell top first corner mono">Who picks<br>the next step</div>
+      <div class="cell top k-daily">
+        <div class="deskhead"><span class="pill">Daily desk</span><span class="h3">Runs my day.</span></div>
+        <p>Optimizes my mornings, organizes my day, declutters my email, and keeps track of bills, renewals and news.</p>
+      </div>
+      <div class="cell top k-career">
+        <div class="deskhead"><span class="pill">Career desk</span><span class="h3">Guides my career.</span></div>
+        <p>A U.S. tech market snapshot, skill gaps to close, a mentor three times a day, and reviews of how I build.</p>
+      </div>
+
+      <div class="cell first kind k-wf"><span class="pill">8 workflows</span><small><b>Code,</b> in a fixed order</small></div>
+      <div class="cell"><div class="names"><span class="tag wf">Morning brief</span><span class="tag wf">2:00 PM brief</span><span class="tag wf">2-hour sync</span><span class="tag wf">+1</span></div></div>
+      <div class="cell"><div class="names"><span class="tag wf">Evening run</span><span class="tag wf">Night shift</span><span class="tag wf">+2</span></div></div>
+
+      <div class="cell first kind k-bot"><span class="pill">10 bots</span><small><b>Code.</b> One job each, at most one AI question</small></div>
+      <div class="cell"><div class="names"><span class="tag">Calendar</span><span class="tag">Email</span><span class="tag">News</span><span class="tag">Finance</span></div></div>
+      <div class="cell"><div class="names"><span class="tag">Scout</span><span class="tag">Analyst</span><span class="tag">Mentor</span><span class="tag">+2</span></div></div>
+
+      <div class="cell first kind k-ai"><span class="pill">5 AI agents</span><small><b>The model,</b> inside limits, checked by a judge</small></div>
+      <div class="cell"><p class="none"><b>None.</b> Rules are enough here, so no agent was needed.</p></div>
+      <div class="cell"><div class="names"><span class="tag ai">Researcher</span><span class="tag ai">Planner</span><span class="tag ai">Coach</span><span class="tag ai">+2</span></div></div>
+    </div>
+
+    <div class="under">
+      <article class="card layer k-sys"><span class="pill">MCP server</span><p><b>Claude reads both desks</b> through 11 read-only tools, over OAuth 2.1 with PKCE.</p></article>
+      <article class="card layer k-ok"><span class="pill">Guardrails</span><p><b>I approve anything that leaves the app.</b> Every step is traced; a QA bot reviews it weekly.</p></article>
+    </div>
+  </section>
+
+  <div class="rows">
+    <span class="mono">Design</span>
+    <div class="chips"><span class="chip">Modular monolith</span><span class="chip">Pure domain logic, no I/O</span><span class="chip">One adapter per external API</span><span class="chip">Thin entry points</span><span class="chip">Design before code</span></div>
+    <span class="mono">Stack</span>
+    <div class="chips"><span class="chip">Next.js 16</span><span class="chip">TypeScript</span><span class="chip">Postgres + row-level security</span><span class="chip">pgvector</span><span class="chip">Gemini + Claude</span><span class="chip">zod</span><span class="chip">Vitest</span><span class="chip">Vercel</span></div>
+  </div>
+
+  <footer><span><b>Tyler Clark</b> · software and solutions engineer · 1,630 tests in Atlas</span><span>github.com/saltylvn</span></footer>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Atlas social preview (dark)</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("../../app/fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Manrope"; src: url("../../app/fonts/manrope-latin.woff2") format("woff2"); font-weight: 200 800; }
+  @font-face { font-family: "Source Code Pro"; src: url("../../app/fonts/source-code-pro-latin.woff2") format("woff2"); font-weight: 200 900; }
+
+  /* Atlas dark tokens (app/globals.css). 1280 x 640, GitHub's social preview size.
+     A blend of the original social preview (brand, headline, facts) and the orchestration
+     diagram (one orchestrator, two desks, the MCP server), kept light on detail. */
+  :root {
+    --canvas: #141414; --surface: #1a1a1a; --surface-2: #232323;
+    --line: #2a2a2a; --line-strong: #3a3a3a;
+    --ink: #ededed; --ink-2: #a1a1a1; --ink-3: #9a9dba;
+    --brand: #3ecf8e; --c-system: #f6d870; --c-bot: #8b9ab3; --c-ai: #9a5cd0; --c-daily: #3b9eff; --c-career: #ff801f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 640px; background: var(--canvas); color: var(--ink); font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased; }
+  body { display: grid; grid-template-columns: 1fr 448px; column-gap: 56px; padding: 54px 60px 52px; }
+  .mono { font-family: "Source Code Pro", monospace; }
+  .display { font-family: "Manrope", sans-serif; font-weight: 500; letter-spacing: -0.02em; }
+
+  .left { display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .mark { width: 46px; height: 46px; border-radius: 11px; border: 1px solid var(--line-strong); background: linear-gradient(135deg, #232323 0%, #171717 60%, #121212 100%); display: flex; flex-direction: column; justify-content: center; gap: 3.2px; padding-left: 10px; }
+  .mark i { display: block; height: 5px; border-radius: 2.5px; }
+  .brand b { font-family: "Manrope", sans-serif; font-weight: 500; font-size: 31px; letter-spacing: -0.015em; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 13px; border-radius: 999px; font-size: 15px; font-weight: 500; white-space: nowrap;
+    border: 1px solid color-mix(in oklab, var(--pc) 35%, transparent); background: color-mix(in oklab, var(--pc) 13%, transparent); color: color-mix(in oklab, var(--pc) 70%, var(--ink)); }
+  .live { --pc: var(--brand); }
+  .live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+
+  h1 { margin-top: 44px; font-family: "Manrope", sans-serif; font-weight: 500; font-size: 68px; line-height: 1.05; letter-spacing: -0.025em; }
+  h1 span { color: var(--ink-2); }
+  .tag { margin-top: 22px; font-size: 22px; line-height: 1.4; color: var(--ink-2); }
+  .tag b { font-weight: 500; color: var(--ink); }
+  .facts { margin-top: 26px; font-size: 17px; line-height: 1.8; color: var(--ink-2); white-space: pre; }
+  .facts b { font-weight: 500; color: color-mix(in oklab, var(--brand) 75%, var(--ink)); }
+  .by { margin-top: auto; display: flex; align-items: baseline; gap: 16px; }
+  .by b { font-weight: 500; font-size: 22px; }
+  .by span { font-size: 16px; color: var(--ink-3); }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px 24px; display: flex; flex-direction: column; }
+  .label { font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+  .box { border-radius: 12px; border: 1px solid color-mix(in oklab, var(--pc) 50%, transparent); background: color-mix(in oklab, var(--pc) 8%, var(--surface)); padding: 14px 18px; }
+  .box h3 { font-family: "Manrope", sans-serif; font-weight: 500; font-size: 23px; letter-spacing: -0.015em; }
+  .box small { display: block; margin-top: 3px; font-family: "Source Code Pro", monospace; font-size: 13.5px; color: var(--ink-2); }
+  .chief { margin-top: 12px; --pc: var(--c-system); }
+  .fork { display: block; width: 100%; height: 22px; }
+  .desks { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .desk { display: flex; flex-direction: column; padding: 16px 18px; }
+  .desk .pill { align-self: flex-start; height: 28px; font-size: 14.5px; }
+  .desk h3 { margin-top: 14px; font-size: 26px; line-height: 1.12; }
+  .desk .tags { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+  .t { --tc: var(--c-bot); display: inline-flex; align-items: center; height: 25px; padding: 0 10px; border-radius: 999px; font-size: 13.5px; font-weight: 500; white-space: nowrap;
+    border: 1px solid color-mix(in oklab, var(--tc) 35%, transparent); background: color-mix(in oklab, var(--tc) 13%, transparent); color: color-mix(in oklab, var(--tc) 70%, var(--ink)); }
+  .t.ai { --tc: var(--c-ai); }
+  .daily { --pc: var(--c-daily); } .career { --pc: var(--c-career); }
+  .wire { width: 1.5px; height: 14px; margin: 0 auto; background: #6f6f6f; }
+  .mcp { --pc: var(--c-system); border-style: dashed; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .mcp .t { --tc: var(--c-ai); height: 27px; font-size: 14px; }
+</style>
+</head>
+<body>
+  <section class="left">
+    <div class="brand">
+      <span class="mark"><i style="width:26px;background:#3ecf8e"></i><i style="width:19px;background:#2b9b6a"></i><i style="width:14px;background:#ededed"></i></span>
+      <b>Atlas</b>
+      <span class="pill live">Live in production</span>
+    </div>
+    <h1>One orchestrator.<br><span>Two desks.</span></h1>
+    <p class="tag">The system I built to run my day and guide my career.<br><b>Rules first, AI only where judgment is needed.</b></p>
+    <p class="facts mono"><b>built:</b> 8 workflows, 10 bots, 5 AI agents, an MCP server
+<b>stack:</b> Next.js, TypeScript, Postgres, Gemini, Claude</p>
+    <div class="by"><b>Tyler Clark</b><span class="mono">github.com/saltylvn</span></div>
+  </section>
+
+  <aside class="panel">
+    <span class="label mono">Orchestration</span>
+    <div class="box chief"><h3>Chief of Staff</h3><small>orchestrator · 8 workflows</small></div>
+    <svg class="fork" viewBox="0 0 400 22" aria-hidden="true">
+      <path d="M200 0 V9 M97 9 H303 M97 9 V17 M303 9 V17" stroke="#6f6f6f" stroke-width="1.5" fill="none"/>
+      <path d="M92.5 15.5 L97 21.5 L101.5 15.5 Z M298.5 15.5 L303 21.5 L307.5 15.5 Z" fill="#6f6f6f"/>
+    </svg>
+    <div class="desks">
+      <div class="box desk daily"><span class="pill">Daily desk</span><h3>Runs<br>my day.</h3><div class="tags"><span class="t">Calendar</span><span class="t">Email</span><span class="t">News</span><span class="t">Finance</span></div></div>
+      <div class="box desk career"><span class="pill">Career desk</span><h3>Guides<br>my career.</h3><div class="tags"><span class="t">Scout</span><span class="t">Analyst</span><span class="t">Mentor</span><span class="t">+2</span><span class="t ai">5 AI agents</span></div></div>
+    </div>
+    <div class="wire"></div>
+    <div class="box mcp"><div><h3>MCP server</h3><small>11 read-only tools</small></div><span class="t">Claude</span></div>
+  </aside>
+</body>
+</html>

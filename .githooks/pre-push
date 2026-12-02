@@ -1,0 +1,21 @@
+#!/bin/sh
+# Before a push: lint, types, tests, and a scan for committed secrets. The same gate as CI,
+# run here so it does not depend on GitHub's Actions minutes.
+#
+# Turn it on once per clone:   npm run hooks:install
+# Skip it for one push:        git push --no-verify   (say why in the PR)
+
+set -eu
+
+# A push that only deletes branches has nothing to check.
+zero="0000000000000000000000000000000000000000"
+pushing=0
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+  [ "$local_sha" = "$zero" ] || pushing=1
+done
+[ "$pushing" = 1 ] || exit 0
+
+echo "pre-push: npm run check"
+npm run --silent check
+echo "pre-push: secrets scan"
+npm run --silent secrets

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How I build</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("../../app/fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Manrope"; src: url("../../app/fonts/manrope-latin.woff2") format("woff2"); font-weight: 200 800; }
+  @font-face { font-family: "Source Code Pro"; src: url("../../app/fonts/source-code-pro-latin.woff2") format("woff2"); font-weight: 200 900; }
+
+  /* Atlas dark tokens (app/globals.css). */
+  :root {
+    --canvas: #141414; --surface: #1a1a1a; --surface-2: #232323;
+    --line: #2a2a2a; --line-strong: #3a3a3a;
+    --ink: #ededed; --ink-2: #a1a1a1; --ink-3: #9a9dba;
+    --c-system: #f6d870; --c-bot: #8b9ab3; --c-ai: #9a5cd0; --c-green: #3ecf8e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 900px; background: var(--canvas); color: var(--ink); font-family: "Inter", sans-serif; font-weight: 400; -webkit-font-smoothing: antialiased; }
+  body { padding: 44px 52px 36px; display: flex; flex-direction: column; }
+  .mono { font-family: "Source Code Pro", monospace; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .eyebrow { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--ink-3); }
+  .eyebrow i { width: 34px; height: 3px; border-radius: 2px; background: var(--c-system); }
+  h1 { margin-top: 14px; font-family: "Manrope", sans-serif; font-weight: 500; font-size: 52px; line-height: 1.08; letter-spacing: -0.015em; }
+  h1 span { color: var(--ink-2); }
+  .sub { margin-top: 12px; font-size: 21px; line-height: 1.4; color: var(--ink-2); }
+  .sub b { font-weight: 500; color: var(--ink); }
+
+  .axis { margin-top: 24px; display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--ink-3); }
+  .axis .rule { flex: 1; height: 1px; background: var(--line-strong); position: relative; }
+  .axis .rule::after { content: ""; position: absolute; right: 0; top: -4px; border-left: 8px solid var(--line-strong); border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; }
+
+  .kinds { margin-top: 12px; flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px 22px; display: flex; flex-direction: column; }
+  .head { display: flex; align-items: center; justify-content: space-between; }
+  .pill { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 500;
+    border: 1px solid color-mix(in oklab, var(--pc) 35%, transparent); background: color-mix(in oklab, var(--pc) 13%, transparent); color: color-mix(in oklab, var(--pc) 70%, var(--ink)); }
+  .count { font-family: "Manrope", sans-serif; font-weight: 500; font-size: 15px; color: var(--ink-3); }
+  .count b { font-size: 44px; font-weight: 500; letter-spacing: -0.02em; line-height: 1; margin-right: 8px; color: color-mix(in oklab, var(--pc) 70%, var(--ink)); }
+  .label { margin-top: 18px; font-size: 12.5px; color: var(--ink-3); }
+  .who { margin-top: 6px; font-family: "Manrope", sans-serif; font-weight: 500; font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
+  .ai { margin-top: 8px; font-size: 18px; line-height: 1.42; color: var(--ink-2); }
+  .fig { display: block; width: 100%; margin: auto 0 0; padding-top: 14px; overflow: visible; }
+  .fig .b { fill: var(--surface-2); stroke: color-mix(in oklab, var(--pc) 55%, var(--line-strong)); stroke-width: 1; }
+  .fig .b.ai { fill: color-mix(in oklab, var(--c-ai) 13%, transparent); stroke: color-mix(in oklab, var(--c-ai) 60%, transparent); }
+  .fig .a { fill: none; stroke: color-mix(in oklab, var(--pc) 55%, var(--line-strong)); stroke-width: 1.25; }
+  .fig text { font-family: "Inter", sans-serif; text-anchor: middle; }
+  .fig .t { font-size: 13px; font-weight: 500; fill: var(--ink); }
+  .fig .t.ai { fill: color-mix(in oklab, var(--c-ai) 55%, var(--ink)); }
+  .fig .c { font-size: 12.5px; fill: var(--ink-3); }
+  .eg { padding-top: 12px; }
+  .eg div { min-height: 93px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 16px; line-height: 1.4; color: var(--ink-2); }
+  .eg b { font-weight: 500; color: var(--ink); }
+
+  .guard { margin-top: 18px; display: flex; align-items: center; gap: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 22px; }
+  .guard .mono { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; }
+  .guard ul { list-style: none; display: flex; flex: 1; justify-content: space-between; gap: 14px; font-size: 16px; color: var(--ink); }
+  .guard li { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .guard li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c-green); }
+
+  .rows { margin-top: 16px; display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; align-items: center; }
+  .rows .mono { font-size: 12.5px; color: var(--ink-3); }
+  .chips { display: flex; flex-wrap: nowrap; gap: 8px; }
+  .chip { padding: 5px 12px; border-radius: 999px; font-size: 14.5px; font-weight: 500; background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); white-space: nowrap; }
+
+  footer { margin-top: 20px; display: flex; justify-content: space-between; align-items: baseline; font-size: 14.5px; color: var(--ink-3); }
+  footer b { font-weight: 500; color: var(--ink-2); }
+</style>
+</head>
+<body>
+  <div class="eyebrow mono"><i></i>How I build</div>
+  <h1>Rules first. <span>AI only where judgment is needed.</span></h1>
+  <p class="sub">Every part of a system I build is one of three kinds. One question names it: <b>who picks the next step?</b></p>
+
+  <div class="axis mono"><span>Code decides</span><span class="rule"></span><span>The model decides, inside limits</span></div>
+
+  <section class="kinds">
+    <article class="card" style="--pc: var(--c-system)">
+      <div class="head"><span class="pill">Workflow</span><span class="count"><b>8</b>in Atlas</span></div>
+      <p class="label mono">Who picks the next step</p>
+      <p class="who">Code, in a fixed order.</p>
+      <p class="ai">No AI of its own. It runs a set list of steps on a schedule or a button and decides nothing.</p>
+      <svg class="fig" viewBox="0 0 306 72" role="img" aria-label="same order, every run"><defs><marker id="h" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0.5 L7 4 L0 7.5 Z" fill="context-stroke"/></marker></defs><rect class="b" x="0.5" y="6.5" width="83" height="30" rx="8"/><text class="t" x="42" y="26">collect</text><path class="a" d="M88 21.5 H106" marker-end="url(#h)"/><rect class="b" x="111.5" y="6.5" width="83" height="30" rx="8"/><text class="t" x="153" y="26">compute</text><path class="a" d="M199 21.5 H217" marker-end="url(#h)"/><rect class="b" x="222.5" y="6.5" width="83" height="30" rx="8"/><text class="t" x="264" y="26">deliver</text><text class="c" x="153" y="67">same order, every run</text></svg>
+      <div class="eg"><div><b>Morning brief:</b> run each bot in order, write the brief, deliver it.</div></div>
+    </article>
+    <article class="card" style="--pc: var(--c-bot)">
+      <div class="head"><span class="pill">Bot</span><span class="count"><b>10</b>in Atlas</span></div>
+      <p class="label mono">Who picks the next step</p>
+      <p class="who">Code. One job each.</p>
+      <p class="ai">At most one bounded question to the model, and rules check the answer. Same input, same steps.</p>
+      <svg class="fig" viewBox="0 0 306 72" role="img" aria-label="the AI step is optional; rules decide"><defs><marker id="h" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0.5 L7 4 L0 7.5 Z" fill="context-stroke"/></marker></defs><rect class="b" x="0.5" y="6.5" width="83" height="30" rx="8"/><text class="t" x="42" y="26">one job</text><path class="a" d="M88 21.5 H106" marker-end="url(#h)"/><rect class="b ai" x="111.5" y="6.5" width="83" height="30" rx="8" stroke-dasharray="4 3"/><text class="t ai" x="153" y="26">AI, once</text><path class="a" d="M199 21.5 H217" marker-end="url(#h)"/><rect class="b" x="222.5" y="6.5" width="83" height="30" rx="8"/><text class="t" x="264" y="26">rules check</text><text class="c" x="153" y="67">the AI step is optional; rules decide</text></svg>
+      <div class="eg"><div><b>Analyst:</b> rules compute every number in the market report; the model may only word it.</div></div>
+    </article>
+    <article class="card" style="--pc: var(--c-ai)">
+      <div class="head"><span class="pill">AI agent</span><span class="count"><b>5</b>in Atlas</span></div>
+      <p class="label mono">Who picks the next step</p>
+      <p class="who">The model, step by step.</p>
+      <p class="ai">It picks its own next tool in a loop, inside a step cap and a call budget, then a rules check and a separate AI judge.</p>
+      <svg class="fig" viewBox="0 0 306 72" role="img" aria-label="repeat, up to the step cap"><defs><marker id="h" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0.5 L7 4 L0 7.5 Z" fill="context-stroke"/></marker></defs><rect class="b" x="0.5" y="6.5" width="83" height="30" rx="8"/><text class="t" x="42" y="26">pick a tool</text><path class="a" d="M88 21.5 H106" marker-end="url(#h)"/><rect class="b" x="111.5" y="6.5" width="83" height="30" rx="8"/><text class="t" x="153" y="26">read result</text><path class="a" d="M199 21.5 H217" marker-end="url(#h)"/><rect class="b" x="222.5" y="6.5" width="83" height="30" rx="8"/><text class="t" x="264" y="26">decide</text><path class="a" d="M264 37 V48.5 H42 V42" marker-end="url(#h)"/><text class="c" x="153" y="67">repeat, up to the step cap</text></svg>
+      <div class="eg"><div><b>Tailor:</b> finds proof in my resume for each must-have in a job, and checks its own claims.</div></div>
+    </article>
+  </section>
+
+  <div class="guard">
+    <span class="mono">Around all three</span>
+    <ul>
+      <li>Inputs and outputs validated</li>
+      <li>Every step traced</li>
+      <li>Agent tools read-only</li>
+      <li>I approve what leaves the app</li>
+    </ul>
+  </div>
+
+  <div class="rows">
+    <span class="mono">Approach</span>
+    <div class="chips"><span class="chip">Simplest design that works</span><span class="chip">One adapter per API</span><span class="chip">Build on what exists</span><span class="chip">A written &ldquo;Not Doing&rdquo; list</span><span class="chip">Tested on every change</span></div>
+    <span class="mono">Stack</span>
+    <div class="chips"><span class="chip">Next.js 16</span><span class="chip">TypeScript</span><span class="chip">Postgres + row-level security</span><span class="chip">pgvector</span><span class="chip">Gemini + Claude</span><span class="chip">zod</span><span class="chip">Vitest</span><span class="chip">Vercel</span></div>
+  </div>
+
+  <footer><span><b>Atlas</b> · my daily and career optimization system · 1,630 tests</span><span><b>Tyler Clark</b> · github.com/saltylvn</span></footer>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<rss version="2.0"
+  xmlns:atom="http://www.w3.org/2005/Atom"
+  xmlns:cc="http://web.resource.org/cc/"
+  xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+  xmlns:media="http://search.yahoo.com/mrss/"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/"
+  xmlns:podcast="https://podcastindex.org/namespace/1.0"
+  xmlns:googleplay="http://www.google.com/schemas/play-podcasts/1.0"
+  xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns:libsyn="https://rss.libsyn.com/ns.xml">
+
+  <channel>
+    <atom:link href="https://rss.libsyn.com/shows/254861/destinations/1928300.xml" rel="self" type="application/rss+xml"/>
+    <title>All-In with Chamath, Jason, Sacks &amp; Friedberg</title>
+    <pubDate>Tue, 24 Nov 2026 14:34:49 +0000</pubDate>
+    <lastBuildDate>Tue, 24 Nov 2026 14:34:49 +0000</lastBuildDate>
+    <generator>Libsyn RSSgen 1.0</generator>
+    <libsyn:show-id>254861</libsyn:show-id>
+    
+    <libsyn:last-updated>2026-04-01T00:46:08Z</libsyn:last-updated>
+    
+    <link>http://allinchamathjason.libsyn.com/website</link>
+    <language>en</language>
+    <copyright><![CDATA[]]></copyright>
+    <docs>http://allinchamathjason.libsyn.com/website</docs>
+    
+    <image>
+      <url>https://static.libsyn.com/p/assets/a/9/c/b/a9cb4d1dadb1ea21/all-in_logo.png</url>
+      <title>All-In with Chamath, Jason, Sacks &amp; Friedberg</title>
+      <link><![CDATA[http://allinchamathjason.libsyn.com/website]]></link>
+    </image>
+    <itunes:author>All-In Podcast, LLC</itunes:author>
+		<itunes:category text="Technology" />
+<itunes:category text="Business">
+  <itunes:category text="Entrepreneurship" />
+</itunes:category>
+    <itunes:image href="https://static.libsyn.com/p/assets/a/9/c/b/a9cb4d1dadb1ea21/all-in_logo.png" />
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:owner>
+      <itunes:name>All-In Podcast, LLC</itunes:name>
+      <itunes:email>theallinpod@gmail.com</itunes:email>
+    </itunes:owner>
+    
+    
+    <itunes:type>episodic</itunes:type>
+    
+
+    <itunes:keywords />
+
+    
+
+    
+    <podcast:locked owner="theallinpod@gmail.com">no</podcast:locked>
+    
+    
+    
+    
+    
+    <item>
+      <title>CrowdStrike CEO: AI Cyberattack Wave, Hyperspeed Hacks, &amp; The Patching Problem</title>
+      <itunes:title>CrowdStrike CEO: AI Cyberattack Wave, Hyperspeed Hacks, &amp;amp; The Patching Problem</itunes:title>
+      <pubDate>Tue, 24 Nov 2026 02:30:00 +0000</pubDate>
+      <guid isPermaLink="false"><![CDATA[0211081a-5243-4c18-ac57-e7ece5cac75d]]></guid>
+      <link><![CDATA[https://allinchamathjason.libsyn.com/crowdstrike-ceo-ai-cyberattack-wave-hyperspeed-hacks-the-patching-problem]]></link>
+      <description><![CDATA[<p dir="ltr">(0:00) CrowdStrike CEO, George Kurtz joins the show!</p> <p dir="ltr">(1:38) Are the Outages Cyberattacks?</p> <p dir="ltr">(10:36) How AI Lets Anyone Hack Like a Nation-State Level Threat</p> <p dir="ltr">(16:33) Patching, Technical Debt, and Outages</p> <p dir="ltr">(33:40) Open-Weight and Local AI: Risk and Defense</p> <p dir="ltr">(42:38) Hackers Don't Break In, They Log In</p> <p><strong> </strong></p> <p dir="ltr">Thanks to our partners for making this possible:</p> <p dir="ltr">As wealth grows, complexity compounds. Between investments, tax strategy and estate planning, coordinating it all can feel like a full-time job. Creative Planning can help with the heavy lifting. Learn more at <a href= "http://creativeplanning.com/AllIn">CreativePlanning.com/AllIn</a></p> <p dir="ltr">Zcash is encrypted Bitcoin. In an age of AI-powered surveillance, financial privacy is freedom. Protect your wealth from prying eyes. Download Vizor Wallet and start using Zcash today. Learn more at <a href= "https://vizor.cash">https://vizor.cash</a> </p> <p><strong> </strong></p> <p dir="ltr">Follow George:</p> <p dir="ltr">https://x.com/@George_Kurtz</p> <p><strong> </strong></p> <p dir="ltr">Follow the besties: </p> <p dir="ltr">https://x.com/chamath</p> <p dir="ltr">https://x.com/Jason</p> <p dir="ltr">https://x.com/DavidSacks</p> <p dir="ltr">https://x.com/friedberg</p> <p><strong> </strong></p> <p dir="ltr">Follow on X:</p> <p dir="ltr">https://x.com/theallinpod</p> <p><strong> </strong></p> <p dir="ltr">Follow on Instagram:</p> <p dir="ltr">https://www.instagram.com/theallinpod</p> <p><strong> </strong></p> <p dir="ltr">Follow on TikTok:</p> <p dir="ltr">https://www.tiktok.com/@allin</p> <p><strong> </strong></p> <p dir="ltr">Follow on LinkedIn: </p> <p dir="ltr">https://www.linkedin.com/company/allinpod</p> <p><strong> </strong></p> <p dir="ltr">Intro Music Credit:</p> <p dir="ltr">https://rb.gy/tppkzl</p> <p dir="ltr">https://x.com/yung_spielburg</p> <p><strong> </strong></p> <p dir="ltr">Intro Video Credit:</p> <p dir="ltr">https://x.com/TheZachEffect</p> <p><strong> </strong></p> <p dir="ltr">#allin #tech #news</p> <p> </p>]]></description>
+      
+      <content:encoded><![CDATA[<p dir="ltr">(0:00) CrowdStrike CEO, George Kurtz joins the show!</p> <p dir="ltr">(1:38) Are the Outages Cyberattacks?</p> <p dir="ltr">(10:36) How AI Lets Anyone Hack Like a Nation-State Level Threat</p> <p dir="ltr">(16:33) Patching, Technical Debt, and Outages</p> <p dir="ltr">(33:40) Open-Weight and Local AI: Risk and Defense</p> <p dir="ltr">(42:38) Hackers Don't Break In, They Log In</p> <p> </p> <p dir="ltr">Thanks to our partners for making this possible:</p> <p dir="ltr">As wealth grows, complexity compounds. Between investments, tax strategy and estate planning, coordinating it all can feel like a full-time job. Creative Planning can help with the heavy lifting. Learn more at <a href= "http://creativeplanning.com/AllIn">CreativePlanning.com/AllIn</a></p> <p dir="ltr">Zcash is encrypted Bitcoin. In an age of AI-powered surveillance, financial privacy is freedom. Protect your wealth from prying eyes. Download Vizor Wallet and start using Zcash today. Learn more at <a href= "https://vizor.cash">https://vizor.cash</a> </p> <p> </p> <p dir="ltr">Follow George:</p> <p dir="ltr">https://x.com/@George_Kurtz</p> <p> </p> <p dir="ltr">Follow the besties: </p> <p dir="ltr">https://x.com/chamath</p> <p dir="ltr">https://x.com/Jason</p> <p dir="ltr">https://x.com/DavidSacks</p> <p dir="ltr">https://x.com/friedberg</p> <p> </p> <p dir="ltr">Follow on X:</p> <p dir="ltr">https://x.com/theallinpod</p> <p> </p> <p dir="ltr">Follow on Instagram:</p> <p dir="ltr">https://www.instagram.com/theallinpod</p> <p> </p> <p dir="ltr">Follow on TikTok:</p> <p dir="ltr">https://www.tiktok.com/@allin</p> <p> </p> <p dir="ltr">Follow on LinkedIn: </p> <p dir="ltr">https://www.linkedin.com/company/allinpod</p> <p> </p> <p dir="ltr">Intro Music Credit:</p> <p dir="ltr">https://rb.gy/tppkzl</p> <p dir="ltr">https://x.com/yung_spielburg</p> <p> </p> <p dir="ltr">Intro Video Credit:</p> <p dir="ltr">https://x.com/TheZachEffect</p> <p> </p> <p dir="ltr">#allin #tech #news</p> <p> </p>]]></content:encoded>
+      
+      
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/allinchamathjason/88_AUDIO_Geoge_Kurtz_INT.mp3?dest-id=1928300" length="77256450" type="audio/mpeg" />
+      <itunes:duration>53:28</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      
+      
+      <itunes:keywords />
+      
+      
+      
+      <itunes:image href="https://static.libsyn.com/p/assets/6/0/c/d/60cd692a544cded75f2e77a3093c12a1/gk_sqaure_thumb_final.jpg" />
+      
+      
+      <itunes:episodeType>full</itunes:episodeType>
+      
+      
+      
+
+      <libsyn:item-id>43873279</libsyn:item-id>
+      
+      <libsyn:last-updated>2026-11-24T14:34:48Z</libsyn:last-updated>
+      
+      
+    </item>
+<item>
+      <title>Anthropic Goes Public, Nvidia in Crisis, Markets Tank, Open Source Crackdown?</title>
+      <itunes:title>Anthropic Goes Public, Nvidia in Crisis, Markets Tank, Open Source Crackdown?</itunes:title>
+      <pubDate>Fri, 20 Nov 2026 22:14:00 +0000</pubDate>
+      <guid isPermaLink="false"><![CDATA[87f8e24a-476f-4565-88fb-9e5ee7549ece]]></guid>
+      <link><![CDATA[https://allinchamathjason.libsyn.com/anthropic-goes-public-nvidia-in-crisis-markets-tank-open-source-crackdown]]></link>
+      <description><![CDATA[<p>(0:00) Chamath's theory on 10 AI Megacorps that go "Dirt to Application"</p> <p>(3:27) Anthropic goes public, how companies are handling AI disruption</p> <p>(16:41) Bull/bear case for Anthropic and the market</p> <p>(36:41) White House weighs new open source disclosure rule for Chinese models</p> <p>(59:17) State of Nvidia: Tanking stock, talent crisis, legal issues, Jensen's future</p> <p>Follow the besties:</p> <p><a href="https://x.com/chamath">https://x.com/chamath</a></p> <p><a href="https://x.com/Jason">https://x.com/Jason</a></p> <p><a href= "https://x.com/DavidSacks">https://x.com/DavidSacks</a></p> <p><a href= "https://x.com/friedberg">https://x.com/friedberg</a></p> <p>Follow on X:</p> <p><a href= "https://x.com/theallinpod">https://x.com/theallinpod</a></p> <p>Follow on Instagram:</p> <p><a href= "https://www.instagram.com/theallinpod">https://www.instagram.com/theallinpod</a></p> <p>Follow on TikTok:</p> <p><a href= "https://www.tiktok.com/@allin">https://www.tiktok.com/@allin</a></p> <p>Follow on LinkedIn:</p> <p><a href= "https://www.linkedin.com/company/allinpod">https://www.linkedin.com/company/allinpod</a></p> <p>Intro Music Credit:</p> <p><a href="https://rb.gy/tppkzl">https://rb.gy/tppkzl</a></p> <p><a href= "https://x.com/yung_spielburg">https://x.com/yung_spielburg</a></p> <p>Intro Video Credit:</p> <p><a href= "https://x.com/TheZachEffect">https://x.com/TheZachEffect</a></p> <p>Referenced in the show:</p> <p><a href= "https://investors.paloaltonetworks.com/news-releases/news-release-details/palo-alto-networks-acquire-applied-compute-bringing-secure-open"> https://investors.paloaltonetworks.com/news-releases/news-release-details/palo-alto-networks-acquire-applied-compute-bringing-secure-open</a></p> <p><a href= "https://x.com/patrick_oshag/status/2036835706434179347">https://x.com/patrick_oshag/status/2036835706434179347</a></p> <p><a href= "https://x.com/chamath/status/2123530812901732593">https://x.com/chamath/status/2123530812901732593</a></p> <p><a href= "https://x.com/KobeissiLetter/status/2123444634257109287">https://x.com/KobeissiLetter/status/2123444634257109287</a></p> <p><a href= "https://www.reuters.com/world/china/trump-administration-weighs-forcing-us-firms-disclose-chinese-ai-use-2026-11-18"> https://www.reuters.com/world/china/trump-administration-weighs-forcing-us-firms-disclose-chinese-ai-use-2026-11-18</a></p> <p><a href= "https://misanthropicstatement.com">https://misanthropicstatement.com</a></p> <p><a href= "https://www.nytimes.com/2026/11/19/business/anthropic-ipo-dustin-moskovitz.html"> https://www.nytimes.com/2026/11/19/business/anthropic-ipo-dustin-moskovitz.html</a></p>]]></description>
+      
+      <content:encoded><![CDATA[<p>(0:00) Chamath's theory on 10 AI Megacorps that go "Dirt to Application"</p> <p>(3:27) Anthropic goes public, how companies are handling AI disruption</p> <p>(16:41) Bull/bear case for Anthropic and the market</p> <p>(36:41) White House weighs new open source disclosure rule for Chinese models</p> <p>(59:17) State of Nvidia: Tanking stock, talent crisis, legal issues, Jensen's future</p> <p>Follow the besties:</p> <p><a href="https://x.com/chamath">https://x.com/chamath</a></p> <p><a href="https://x.com/Jason">https://x.com/Jason</a></p> <p><a href= "https://x.com/DavidSacks">https://x.com/DavidSacks</a></p> <p><a href= "https://x.com/friedberg">https://x.com/friedberg</a></p> <p>Follow on X:</p> <p><a href= "https://x.com/theallinpod">https://x.com/theallinpod</a></p> <p>Follow on Instagram:</p> <p><a href= "https://www.instagram.com/theallinpod">https://www.instagram.com/theallinpod</a></p> <p>Follow on TikTok:</p> <p><a href= "https://www.tiktok.com/@allin">https://www.tiktok.com/@allin</a></p> <p>Follow on LinkedIn:</p> <p><a href= "https://www.linkedin.com/company/allinpod">https://www.linkedin.com/company/allinpod</a></p> <p>Intro Music Credit:</p> <p><a href="https://rb.gy/tppkzl">https://rb.gy/tppkzl</a></p> <p><a href= "https://x.com/yung_spielburg">https://x.com/yung_spielburg</a></p> <p>Intro Video Credit:</p> <p><a href= "https://x.com/TheZachEffect">https://x.com/TheZachEffect</a></p> <p>Referenced in the show:</p> <p><a href= "https://investors.paloaltonetworks.com/news-releases/news-release-details/palo-alto-networks-acquire-applied-compute-bringing-secure-open"> https://investors.paloaltonetworks.com/news-releases/news-release-details/palo-alto-networks-acquire-applied-compute-bringing-secure-open</a></p> <p><a href= "https://x.com/patrick_oshag/status/2036835706434179347">https://x.com/patrick_oshag/status/2036835706434179347</a></p> <p><a href= "https://x.com/chamath/status/2123530812901732593">https://x.com/chamath/status/2123530812901732593</a></p> <p><a href= "https://x.com/KobeissiLetter/status/2123444634257109287">https://x.com/KobeissiLetter/status/2123444634257109287</a></p> <p><a href= "https://www.reuters.com/world/china/trump-administration-weighs-forcing-us-firms-disclose-chinese-ai-use-2026-11-18"> https://www.reuters.com/world/china/trump-administration-weighs-forcing-us-firms-disclose-chinese-ai-use-2026-11-18</a></p> <p><a href= "https://misanthropicstatement.com">https://misanthropicstatement.com</a></p> <p><a href= "https://www.nytimes.com/2026/11/19/business/anthropic-ipo-dustin-moskovitz.html"> https://www.nytimes.com/2026/11/19/business/anthropic-ipo-dustin-moskovitz.html</a></p>]]></content:encoded>
+      
+      
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/allinchamathjason/ALLIN-E298_Ch.mp3?dest-id=1928300" length="110426748" type="audio/mpeg" />
+      <itunes:duration>01:16:41</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      
+      
+      <itunes:keywords />
+      
+      
+      
+      <itunes:image href="https://static.libsyn.com/p/assets/2/2/f/d/22fd0b9c51d9114ea04421dee9605cbd/1_Pod_E298.png" />
+      
+      
+      <itunes:episodeType>full</itunes:episodeType>
+      
+      
+      
+
+      <libsyn:item-id>43844849</libsyn:item-id>
+      
+      <libsyn:last-updated>2026-11-20T22:27:01Z</libsyn:last-updated>
+      
+      
+    </item>
+<item>
+      <title>Databricks CEO: AGI Is Already Here, Why Companies Are Behind, and the Superintelligence Debate</title>
+      <itunes:title>Databricks CEO: AGI Is Already Here, Why Companies Are Behind, and the Superintelligence Debate</itunes:title>
+      <pubDate>Tue, 17 Nov 2026 21:43:00 +0000</pubDate>
+      <guid isPermaLink="false"><![CDATA[22b845c5-e5be-4dd1-b4dd-7f3843120d12]]></guid>
+      <link><![CDATA[https://allinchamathjason.libsyn.com/databricks-ceo-agi-is-already-here-why-companies-are-behind-and-the-superintelligence-debate]]></link>
+      <description><![CDATA[<p dir="ltr">(0:00) Ali Ghodsi joins the show: Databricks' early bets on cloud, AI, and open source</p> <p dir="ltr">(8:50) Is AGI Already Here? Why Enterprise AI Is Falling Behind</p> <p dir="ltr">(22:04) Live Demo: How Databricks Uses Agentic AI For Efficiency</p> <p dir="ltr">(38:25) Databricks IPO: The Case for Staying Private</p> <p dir="ltr">(44:02) RSI, Cyber Risk & the Doom Debate</p> <p><strong> </strong></p> <p dir="ltr">Thanks to our partner for making this possible:</p> <p><strong> </strong></p> <p dir="ltr">Airwallex is a leading global payments and financial platform for modern businesses,</p> <p dir="ltr">offering trusted solutions to manage everything from business accounts, payments,</p> <p dir="ltr">treasury, and spend management to embedded finance. Learn more at <a href= "https://airwallex.com/allin">https://airwallex.com/allin</a></p> <p><strong> </strong></p> <p dir="ltr">Follow Ali:</p> <p dir="ltr">https://x.com/@alighodsi</p> <p><strong> </strong></p> <p dir="ltr">Follow the besties: </p> <p dir="ltr">https://x.com/chamath</p> <p dir="ltr">https://x.com/Jason</p> <p dir="ltr">https://x.com/DavidSacks</p> <p dir="ltr">https://x.com/friedberg</p> <p><strong> </strong></p> <p dir="ltr">Follow on X:</p> <p dir="ltr">https://x.com/theallinpod</p> <p><strong> </strong></p> <p dir="ltr">Follow on Instagram:</p> <p dir="ltr">https://www.instagram.com/theallinpod</p> <p><strong> </strong></p> <p dir="ltr">Follow on TikTok:</p> <p dir="ltr">https://www.tiktok.com/@allin</p> <p><strong> </strong></p> <p dir="ltr">Follow on LinkedIn: </p> <p dir="ltr">https://www.linkedin.com/company/allinpod</p> <p><strong> </strong></p> <p dir="ltr">Intro Music Credit:</p> <p dir="ltr">https://rb.gy/tppkzl</p> <p dir="ltr">https://x.com/yung_spielburg</p> <p><strong> </strong></p> <p dir="ltr">Intro Video Credit:</p> <p dir="ltr">https://x.com/TheZachEffect</p> <p><strong> </strong></p> <p dir="ltr">#allin #tech #news</p> <p> </p>]]></description>
+      
+      <content:encoded><![CDATA[<p dir="ltr">(0:00) Ali Ghodsi joins the show: Databricks' early bets on cloud, AI, and open source</p> <p dir="ltr">(8:50) Is AGI Already Here? Why Enterprise AI Is Falling Behind</p> <p dir="ltr">(22:04) Live Demo: How Databricks Uses Agentic AI For Efficiency</p> <p dir="ltr">(38:25) Databricks IPO: The Case for Staying Private</p> <p dir="ltr">(44:02) RSI, Cyber Risk & the Doom Debate</p> <p> </p> <p dir="ltr">Thanks to our partner for making this possible:</p> <p> </p> <p dir="ltr">Airwallex is a leading global payments and financial platform for modern businesses,</p> <p dir="ltr">offering trusted solutions to manage everything from business accounts, payments,</p> <p dir="ltr">treasury, and spend management to embedded finance. Learn more at <a href= "https://airwallex.com/allin">https://airwallex.com/allin</a></p> <p> </p> <p dir="ltr">Follow Ali:</p> <p dir="ltr">https://x.com/@alighodsi</p> <p> </p> <p dir="ltr">Follow the besties: </p> <p dir="ltr">https://x.com/chamath</p> <p dir="ltr">https://x.com/Jason</p> <p dir="ltr">https://x.com/DavidSacks</p> <p dir="ltr">https://x.com/friedberg</p> <p> </p> <p dir="ltr">Follow on X:</p> <p dir="ltr">https://x.com/theallinpod</p> <p> </p> <p dir="ltr">Follow on Instagram:</p> <p dir="ltr">https://www.instagram.com/theallinpod</p> <p> </p> <p dir="ltr">Follow on TikTok:</p> <p dir="ltr">https://www.tiktok.com/@allin</p> <p> </p> <p dir="ltr">Follow on LinkedIn: </p> <p dir="ltr">https://www.linkedin.com/company/allinpod</p> <p> </p> <p dir="ltr">Intro Music Credit:</p> <p dir="ltr">https://rb.gy/tppkzl</p> <p dir="ltr">https://x.com/yung_spielburg</p> <p> </p> <p dir="ltr">Intro Video Credit:</p> <p dir="ltr">https://x.com/TheZachEffect</p> <p> </p> <p dir="ltr">#allin #tech #news</p> <p> </p>]]></content:encoded>
+      
+      
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/allinchamathjason/AUDIO_99_AliGhodsi_Databricks.mp3?dest-id=1928300" length="152615419" type="audio/mpeg" />
+      <itunes:duration>01:02:06</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      
+      
+      <itunes:keywords />
+      
+      
+      
+      <itunes:image href="https://static.libsyn.com/p/assets/1/3/2/1/132133a6532dd05e5f2e77a3093c12a1/ghodsi_1x1_1.png" />
+      
+      
+      <itunes:episodeType>full</itunes:episodeType>
+      
+      
+      
+
+      <libsyn:item-id>43791464</libsyn:item-id>
+      
+      <libsyn:last-updated>2026-11-17T22:19:58Z</libsyn:last-updated>
+      
+      
+    </item>
+</channel>
+</rss>
