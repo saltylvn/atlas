@@ -1,6 +1,6 @@
-# Atlas (atlas-optim)
+# Atlas
 
-Personal chief-of-staff PWA for one owner (Tyler): morning brief, week plan, people/comms, jobs and applications (logged from email), news, and a security center. See README.md and docs/.
+Personal chief-of-staff PWA for one owner: morning brief, week plan, people/comms, jobs and applications (logged from email), news, and a security center. See README.md and docs/.
 
 ## Rules for changes
 - Next.js 16: `proxy.ts` (not middleware), async `cookies()`/`searchParams`. Check `node_modules/next/dist/docs/` before using an API.

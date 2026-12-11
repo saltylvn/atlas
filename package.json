@@ -1,5 +1,5 @@
 {
-  "name": "atlas-optim",
+  "name": "atlas",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -47,5 +47,6 @@
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "vitest": "5.1.1"
-  }
+  },
+  "license": "MIT"
 }
