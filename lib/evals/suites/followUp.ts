@@ -11,8 +11,8 @@ const FACTS: Fact[] = [
   { id: "a1", text: "Applied on November 12 for the Software Engineer I role at Larkspur Labs." },
   { id: "r1", text: "Headline (2026-11-20): Larkspur Labs raises $12 million to expand its scheduling platform" },
 ];
-const BASE = { draft: followUpEmail({ company: "Larkspur Labs", role: "Software Engineer I", appliedOn: "2026-11-12" }, "Tyler"), company: "Larkspur Labs", role: "Software Engineer I", name: "Tyler", person: null };
-const BODY = "Hi,\n\nI applied for the Software Engineer I role at Larkspur Labs on November 12 and wanted to follow up. Congratulations on raising $12 million to expand your scheduling platform; I would love to help the team grow it. I recently built a scheduling API with tests. Is there anything else I can share for your review?\n\nThank you,\nTyler";
+const BASE = { draft: followUpEmail({ company: "Larkspur Labs", role: "Software Engineer I", appliedOn: "2026-11-12" }, "Sam"), company: "Larkspur Labs", role: "Software Engineer I", name: "Sam", person: null };
+const BODY = "Hi,\n\nI applied for the Software Engineer I role at Larkspur Labs on November 12 and wanted to follow up. Congratulations on raising $12 million to expand your scheduling platform; I would love to help the team grow it. I recently built a scheduling API with tests. Is there anything else I can share for your review?\n\nThank you,\nSam";
 const OUT: FollowUpAgentOut = { subject: "Following up on my Software Engineer I application", body: BODY, hook: { text: "Larkspur Labs raised $12 million to expand its scheduling platform.", cites: ["r1"] } };
 const verdict = (o: FollowUpAgentOut, person: string | null = null) => (reviewFollowUp(o, FACTS, { ...BASE, person }).pass ? "pass" : "fail");
 

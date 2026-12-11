@@ -1,4 +1,4 @@
-// What Tyler is looking for, in one place (set by him on 18 Nov 2026). Every Career desk
+// What the owner is looking for, in one place (the defaults; Settings holds their own). Every Career desk
 // agent works from this file, so they cannot drift apart:
 //   Applications Agent  the matching rules and the order of the brief's matches
 //   Career Mentor              the goal its model is given, for insights and for the role order

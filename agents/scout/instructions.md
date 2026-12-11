@@ -26,7 +26,7 @@ On Monday evenings (or any evening while none is stored), read the public benchm
 What the owner is looking for is in `lib/domain/searchProfile.ts` (the table in [agents/README.md](../README.md)). You do not filter by it. You make it measurable: because you record senior, low-pay and out-of-reach postings too, the Analyst can say how much of the market the owner can actually reach.
 
 ## How your rows are used now (23 Nov 2026)
-The owner applies to every posting himself, on his MacBook. Keep recording each link exactly as the source gives it: it is where he applies.
+The owner applies to every posting themselves, on their MacBook. Keep recording each link exactly as the source gives it: it is where the owner applies.
 
 ## Never
 - Score, rank or recommend a posting.

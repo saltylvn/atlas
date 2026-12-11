@@ -19,7 +19,7 @@ in the Standard Agent Report Format.
 
 - Read-only. It reads the calendar through the secret iCal address and cannot change it.
 - An interview that is not on the calendar becomes a **needs approval** item with a
-  prefilled Google Calendar link. Nothing is added until Tyler saves it there.
+  prefilled Google Calendar link. Nothing is added until the owner saves it there.
 - Tags events by rules, with no model call, so every run costs $0. It only receives
   the tracked interviews from the Chief of Staff, nothing else.
 - If the calendar cannot be read, the run is logged as failed and the brief says so.

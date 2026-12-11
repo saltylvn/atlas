@@ -371,7 +371,7 @@ export interface KnowledgeStats {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  displayName: "Tyler",
+  displayName: "Sam",
   timezone: "America/Denver",
   latitude: 39.7392,
   longitude: -104.9903,

@@ -156,7 +156,7 @@ export function followUpEmail(a: Pick<Application, "company" | "role" | "applied
   const applied = `I applied ${role ? `for the ${role} role at` : "to"} ${company}${when ? ` on ${when}` : " recently"}`;
   return {
     subject: role ? `Following up on my ${role} application` : `Following up on my application to ${company}`,
-    body: `Hi,\n\n${WORDINGS[pick(company, WORDINGS.length)]!({ applied, company })}\n\nThank you,\n${name.trim() || "Tyler"}`,
+    body: `Hi,\n\n${WORDINGS[pick(company, WORDINGS.length)]!({ applied, company })}\n\nThank you,\n${name.trim() || "Sam"}`,
   };
 }
 

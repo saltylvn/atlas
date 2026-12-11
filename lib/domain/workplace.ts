@@ -1,7 +1,7 @@
 // Where a job is done, and how that fits where you live. Pure.
 //
-// Tyler lives in Salt Lake City, UT. A posting is kept when it is one of these, and the brief
-// shows them in this order (set by him on 18 Nov 2026):
+// The shipped home region is Salt Lake City, UT (the region the market data covers). A posting
+// is kept when it is one of these, and the brief shows them in this order:
 //   1. local-flex    a posting that names Utah (a city, or the state) and is remote or
 //                    hybrid; hybrid only inside the commute
 //   2. remote        remote and open to the U.S., from a company anywhere else
