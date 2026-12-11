@@ -12,7 +12,7 @@
 // A match stores its place as a label ("Hybrid · Lehi, UT · ~25 min"). Reading a label
 // back gives the same answer, so the brief can group stored matches with no new column.
 
-import { SEARCH_DEFAULTS } from "./searchProfile";
+import { SEARCH_DEFAULTS } from "./searchDefaults";
 
 export type Arrangement = "remote" | "hybrid" | "onsite" | "unstated";
 export type PlaceTier = "local-flex" | "remote" | "local-onsite";

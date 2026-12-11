@@ -20,7 +20,7 @@
 
 import { roleFor } from "./careerAgent";
 import type { MarketPosting, MarketReport } from "./market";
-import { SEARCH_DEFAULTS } from "./searchProfile";
+import { SEARCH_DEFAULTS } from "./searchDefaults";
 import type { TargetRole } from "./targetRoles";
 import type { TechPosting } from "./techMarket";
 import type { LocalDate } from "./types";

@@ -12,15 +12,8 @@ import type { Settings } from "./types";
 // The pay rule lives in payRule.ts (levelPolicy cannot import this file); it is re-exported here.
 export { paysAboveLevel, SENIOR_PAY_FACTOR, topReaches } from "./payRule";
 
-export const SEARCH_DEFAULTS = {
-  /** Posted pay that tops out under this rules a posting out. */
-  salaryFloor: 100_000,
-  /** The base pay you are aiming at. A posting that reaches it ranks higher. */
-  salaryTarget: 120_000,
-  home: "Salt Lake City, UT",
-  /** The longest one-way drive you will make for hybrid or on-site work, in minutes. */
-  maxCommuteMin: 45,
-} as const;
+import { SEARCH_DEFAULTS } from "./searchDefaults";
+export { SEARCH_DEFAULTS };
 
 export interface PayPrefs {
   /** Posted pay below this rules a posting out. 0 means no floor. */
