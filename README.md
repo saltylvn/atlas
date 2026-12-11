@@ -8,7 +8,7 @@ An orchestrator directs specialist agents that read my calendar, inbox, news fee
 
 ![Atlas 2.0: three desks (Daily, Career, Build), the market data pipeline from raw job postings to fit and gaps, the MCP server with its 12 read-only tools, and how it is built](docs/showcase/atlas-2-project.png)
 
-**Live demo:** https://atlas-demo.vercel.app (fictional data, read-only, no sign-in).
+**Live demo:** https://atlas-demo-eight-fawn.vercel.app (fictional data, read-only, no sign-in).
 
 **Status:** live in production for one owner, behind sign-in with two factors. The demo above runs the same code with `ATLAS_PUBLIC_DEMO=1`: fictional data, nothing saved, no outside calls.
 
