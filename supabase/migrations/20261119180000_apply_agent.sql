@@ -1,7 +1,6 @@
--- The Apply Agent (docs/design.md, approved 19 Nov 2026): the one agent that submits a job
--- application, on Greenhouse or Lever only, after the owner approves that application's
--- exact packet. This migration adds its agent id, the "auto" tier on applications, its own
--- table, and a private bucket for the resume PDFs it sends.
+-- A form bot (19 Nov 2026, removed 23 Nov 2026): it submitted approved applications. This
+-- migration added its agent id ("apply", kept: the Form Answerer for Atlas Autofill uses it),
+-- the "auto" tier on applications, its own table, and a private bucket for resume PDFs.
 
 -- 1. The roster: eleven agents.
 alter table public.agent_runs drop constraint agent_runs_agent_check;
@@ -14,7 +13,7 @@ alter table public.time_ledger drop constraint time_ledger_agent_check;
 alter table public.time_ledger add constraint time_ledger_agent_check
   check (agent in ('chief-of-staff', 'email', 'calendar', 'news', 'finance', 'career', 'scout', 'analyst', 'mentor', 'qa', 'apply'));
 
--- 2. Who submitted an application: "semi", the owner; "auto", the Apply Agent.
+-- 2. Who submitted an application: "semi", the owner; "auto", the removed form bot.
 alter table public.applications drop constraint applications_tier_check;
 alter table public.applications add constraint applications_tier_check check (tier in ('semi', 'auto'));
 

@@ -101,7 +101,7 @@ describe("Which questions Gemini may touch", () => {
   });
 });
 
-describe("The Apply bot answers a form for the extension", () => {
+describe("The Form Answerer answers a form for the extension", () => {
   function demo(): Context {
     const state = seedState(NOW);
     const store = createMemoryStore(state);
@@ -150,7 +150,7 @@ describe("The Apply bot answers a form for the extension", () => {
     expect(a("f0_q9")).toMatchObject({ value: "I led the build of an internal agent platform.", source: "ai" });
     // The demo has no resume passages, so a pick citing passage 1 cites nothing it was given: it is dropped, and the question stays yours.
     expect(a("f0_q10")).toMatchObject({ value: "", yours: "Your resume and facts do not decide this one" });
-    // One form counted against the day's cap, and one run logged under the Apply Agent with counts only.
+    // One form counted against the day's cap, and one run logged under the Form Answerer with counts only.
     expect(ctx.store).toBeDefined();
     expect((await ctx.store.settings.get()).extensionUsage).toEqual({ day: TODAY, forms: 1 });
     const run = (await ctx.store.agentRuns.recent(5)).find((r) => r.task === EXTENSION_TASK && r.status === "succeeded")!;

@@ -1,7 +1,7 @@
 import "server-only";
 
 // The text inside a PDF, in the order the file stores it: what a job board's parser has to
-// work with. Used to check a resume exported from Figma (lib/domain/pdfReadable.ts).
+// work with. Used to read the text of an uploaded resume.
 //
 // One small library, unpdf (PDF.js built for servers), loaded only when a resume is checked.
 // It reads; it renders nothing and fetches nothing. A PDF it cannot read gives null: the

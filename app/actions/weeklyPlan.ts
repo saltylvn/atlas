@@ -9,6 +9,7 @@ import { tasksForPlan, weeklyPlanOf } from "@/lib/domain/weeklyPlan";
 import { assertSessionIsOwner, ownerServiceStore } from "@/lib/owner";
 import { rateLimit } from "@/lib/security/rateLimit";
 import { localDay, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 // The Weekly Strategist's plan: write one now, approve it (its three moves become tasks on your
 // days), or pass on it. Nothing lands on your days until you approve.
@@ -30,6 +31,7 @@ function persistFor(ctx: Awaited<ReturnType<typeof getContext>>) {
 
 /** "Plan my week": runs the Planner now. An approved plan for the week is kept. */
 export async function planMyWeek(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   if (!rateLimit("strategist", 4, 30 * 60_000).allowed) return { ok: false, error: "Four plans in half an hour at most: each uses several AI calls. Try again shortly." };
   const ctx = await getContext();
   const persist = persistFor(ctx);
@@ -44,6 +46,7 @@ export async function planMyWeek(): Promise<ActionResult> {
  * press twice: an approved plan is not added again, and a move already on that day is not duplicated.
  */
 export async function approveWeeklyPlan(weekOf: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = WeekOf.safeParse({ weekOf });
   if (!p.success) return { ok: false, error: "Bad input" };
   const ctx = await getContext();
@@ -68,6 +71,7 @@ export async function approveWeeklyPlan(weekOf: string): Promise<ActionResult> {
 
 /** Passes on the week's plan. Nothing is added; "Plan my week" writes a new one. */
 export async function dismissWeeklyPlan(weekOf: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = WeekOf.safeParse({ weekOf });
   if (!p.success) return { ok: false, error: "Bad input" };
   const ctx = await getContext();

@@ -197,7 +197,7 @@ export function Board({ apps }: { apps: Application[] }) {
                             {a.targetRole}
                           </Pill>
                         )}
-                        {/* Who submitted it: you, or the Apply bot before it was removed (23 Nov 2026). */}
+                        {/* Who submitted it: you, or (rows from before 23 Nov 2026) a form bot that no longer exists. */}
                         {a.status !== "saved" && <Pill color={a.tier === "auto" ? "var(--c-indigo)" : "var(--c-grey)"}>{a.tier === "auto" ? "Atlas applied" : "You applied"}</Pill>}
                       </div>
                       <p className="mt-1 text-xs text-ink-3">

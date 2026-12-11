@@ -7,8 +7,8 @@ import type { Context } from "@/lib/context";
 import { numbersGrounded } from "@/lib/domain/market";
 import { checkCitations, fuse, queryTerms } from "@/lib/domain/retrieval";
 
-// The Apply Agent's one model call: an answer to a question the form asks that your answer
-// bank does not cover, drafted from your own resume passages (docs/design.md, 5.5).
+// The Form Answerer's one model call: an answer to a question the form asks that your answer
+// bank does not cover, drafted from your own resume passages (docs/design.md).
 // Retrieval, then judgment, then the same checks "Draft with AI" uses:
 //   - the passages are your resumes only (contact details are never in them);
 //   - the draft must cite a passage it was given, and every number in it must be in them.

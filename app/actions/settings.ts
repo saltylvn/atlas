@@ -12,6 +12,7 @@ import type { Store } from "@/lib/data/store";
 import { NEWS_TOPICS, type Settings } from "@/lib/domain/types";
 import { createUserClient } from "@/lib/supabase/server";
 import { firstIssue, formObject, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 const list = (max: number) =>
   z
@@ -72,6 +73,7 @@ async function save(store: Store, section: string, patch: Partial<Settings>): Pr
 
 /** Daily Desk Setup: you, your place and day, the news, and the mail the Email bot keeps or tracks. */
 export async function saveDailySettings(_: unknown, fd: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = DailyForm.safeParse(formObject(fd));
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const topics = NEWS_TOPICS.filter((t) => fd.get(`topic_${t}`) === "on");
@@ -81,6 +83,7 @@ export async function saveDailySettings(_: unknown, fd: FormData): Promise<Actio
 
 /** Career Desk Setup: the search every Career agent works from (lib/domain/searchProfile.ts). */
 export async function saveCareerSearch(_: unknown, fd: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = CareerSearchForm.safeParse(formObject(fd));
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store } = await getContext();
@@ -89,6 +92,7 @@ export async function saveCareerSearch(_: unknown, fd: FormData): Promise<Action
 
 /** Usage Setup: the monthly AI budget Usage measures against. 0 means none. */
 export async function saveUsageBudget(_: unknown, fd: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = UsageForm.safeParse(formObject(fd));
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store } = await getContext();
@@ -96,6 +100,7 @@ export async function saveUsageBudget(_: unknown, fd: FormData): Promise<ActionR
 }
 
 export async function setSwitch(name: "outboundEnabled" | "aiEnabled" | "holdRejections" | "modelReader", value: boolean): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ name: z.enum(["outboundEnabled", "aiEnabled", "holdRejections", "modelReader"]), value: z.boolean() }).safeParse({ name, value });
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store, now } = await getContext();
@@ -109,6 +114,7 @@ export async function setSwitch(name: "outboundEnabled" | "aiEnabled" | "holdRej
 }
 
 export async function signOut(): Promise<void> {
+  if (publicDemo()) return;
   const ctx = await getContext();
   await audit(ctx.store, { actor: "owner", action: "auth.signout", target: "session", detail: "", outcome: "success" });
   if (ctx.mode === "live") {
@@ -124,6 +130,7 @@ export async function signOut(): Promise<void> {
  * replaces the old key, which then stops working. Owner only, audited, never logged.
  */
 export async function connectExtension(): Promise<ActionResult<{ key: string }>> {
+  if (publicDemo()) return demoRefusal();
   if (!rateLimit("extension-connect", 5, 10 * 60_000).allowed) return { ok: false, error: "Connected a lot just now. Try again in a few minutes." };
   const { store, settings, now } = await getContext();
   const key = `${KEY_PREFIX}${randomBytes(32).toString("base64url")}`;
@@ -135,6 +142,7 @@ export async function connectExtension(): Promise<ActionResult<{ key: string }>>
 
 /** Disconnects Atlas Autofill: the key stops working at once. */
 export async function disconnectExtension(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const { store } = await getContext();
   await store.settings.update({ extensionKey: undefined });
   await audit(store, { actor: "owner", action: "extension.disconnect", target: "atlas autofill", detail: "key removed", outcome: "success" });

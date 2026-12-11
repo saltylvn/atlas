@@ -1,9 +1,7 @@
 // A sample application form with one question of every kind Atlas Autofill answers, for the
-// evals of the answer rules (lib/evals/suites/apply.ts). Pure.
+// tests of the answer rules (test/formPacket.test.ts). Pure.
 
-import type { FormQuestion } from "./applyPacket";
-
-/** The Career page anchor of the test card; the push notification opens it. */
+import type { FormQuestion } from "./formPacket";
 
 /** The stand-in employer. It names itself a test wherever it appears. */
 export const TEST_COMPANY = "Sample Company (test)";
@@ -14,7 +12,7 @@ const YES_NO = [
 ];
 
 /**
- * The questions a typical Greenhouse form asks, one of each kind the agent handles: contact
+ * The questions a typical Greenhouse form asks, one of each kind the Form Answerer handles: contact
  * details, the resume, links, an answer-bank question, the eligibility questions, a question
  * of the form's own (drafted from your resume), your default "how did you hear" answer, a
  * demographic question (your own Gender answer, or declined), and an optional question nobody
@@ -35,8 +33,7 @@ export const TEST_FORM: readonly FormQuestion[] = [
   { name: "question_worked", label: "Have you previously been employed by Sample Company?", required: true, kind: "select", options: YES_NO },
   { name: "question_open", label: "Tell us about a time you solved a hard technical problem for a customer.", required: true, kind: "textarea" },
   { name: "question_heard", label: "How did you hear about this job?", required: false, kind: "text" },
-  { name: "question_office", label: "Which office would you prefer?", required: false, kind: "select", options: [{ label: "Lehi", value: "1" }, { label: "Remote", value: "2" }, { label: "No preference", value: "3" }] },
+  { name: "question_office", label: "Which office would you prefer?", required: false, kind: "select", options: [{ label: "Denver", value: "1" }, { label: "Remote", value: "2" }, { label: "No preference", value: "3" }] },
   { name: "gender", label: "Gender", required: false, kind: "select", options: [{ label: "Male", value: "1" }, { label: "Female", value: "2" }, { label: "I don't wish to answer", value: "3" }] },
 ];
 
-/** Where a test's resume PDF is kept: one per role, replaced by the next test of that role. */

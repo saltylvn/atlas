@@ -6,6 +6,7 @@ import { audit } from "@/lib/audit";
 import { getContext } from "@/lib/context";
 import { anchorDayOf, isCalendarDate, nextDueOn, renewalHref, RENEWAL_CADENCES, RENEWAL_KINDS } from "@/lib/domain/renewals";
 import { firstIssue, formObject, id, localDay, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 function renewalError(err: z.ZodError): string {
   const field = err.issues[0]?.path[0];
@@ -35,6 +36,7 @@ function refresh() {
 }
 
 export async function createRenewal(_: unknown, fd: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const parsed = NewRenewal.safeParse(formObject(fd));
   if (!parsed.success) return { ok: false, error: renewalError(parsed.error) };
   const { store } = await getContext();
@@ -56,6 +58,7 @@ export async function createRenewal(_: unknown, fd: FormData): Promise<ActionRes
 }
 
 export async function handleRenewal(renewalId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const parsed = id.safeParse(renewalId);
   if (!parsed.success) return { ok: false, error: "Bad id" };
   const { store, today } = await getContext();
@@ -76,6 +79,7 @@ export async function handleRenewal(renewalId: string): Promise<ActionResult> {
 }
 
 export async function removeRenewal(renewalId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const parsed = id.safeParse(renewalId);
   if (!parsed.success) return { ok: false, error: "Bad id" };
   const { store } = await getContext();

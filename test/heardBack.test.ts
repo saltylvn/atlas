@@ -60,7 +60,7 @@ describe("Which answers ping your phone (docs/design-pipeline.md, 5.7)", () => {
     expect(new Set(pushes)).toEqual(new Set(HEARD));
     // "We received your application" is not an answer: no notice at all.
     expect(tierFor(event("confirmation"), ON)).toBeNull();
-    // Your own moves and the Apply Agent's are not answers either.
+    // Your own moves and the Form Answerer's are not answers either.
     for (const source of ["you", "apply-agent", "atlas", "calendar"] as const) expect(tierFor(event("interview", { source }), ON), source).toBeNull();
     // A model's reading is a suggestion: it never pings (5.6).
     expect(tierFor(event("offer", { decidedBy: "model" }), ON)).toBeNull();

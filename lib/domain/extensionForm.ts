@@ -2,7 +2,7 @@
 // sends, and the checks on what Gemini picks for it. Pure: no I/O.
 //
 // Who answers a question the extension reads from a job site:
-//   your answer bank, eligibility answers and Gender     rules (buildPacket, as the Apply Agent)
+//   your answer bank, eligibility answers and Gender     rules (buildPacket, as the Form Answerer)
 //   a choice list nobody's rule covers                  Gemini picks one of the form's own options,
 //                                                        and must cite your resume or your facts
 //   an open question                                    Gemini drafts it from your resumes
@@ -13,7 +13,7 @@
 import { MAX_ROLES } from "./targetRoles";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import type { FormQuestion } from "./applyPacket";
+import type { FormQuestion } from "./formPacket";
 import type { LocalDate, PacketItem, Settings } from "./types";
 
 // ---------------------------------------------------------------------------
@@ -72,7 +72,7 @@ export const FormRequest = z.object({
 });
 export type FormRequest = z.infer<typeof FormRequest>;
 
-/** The extension's questions as the Apply Agent's rules read them. */
+/** The extension's questions as the Form Answerer's rules read them. */
 export function asFormQuestions(questions: FormRequest["questions"]): FormQuestion[] {
   return questions.map((q) => ({ name: q.id, label: q.label, required: q.required, kind: q.kind, ...(q.options.length ? { options: q.options.map((o) => ({ label: o, value: o })) } : {}) }));
 }

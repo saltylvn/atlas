@@ -1,4 +1,4 @@
-// Atlas Autofill, the part that runs on Atlas itself: only on atlas-optim.vercel.app, while you
+// Atlas Autofill, the part that runs on Atlas itself: only on atlas.example.com, while you
 // are signed in. It reads what Atlas puts on its pages for the extension and keeps a copy in the
 // extension's own storage, on your Mac:
 //   - your Apply Queue (Career > Apply), for the list in the popup;

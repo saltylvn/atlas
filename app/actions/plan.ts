@@ -12,6 +12,7 @@ import { GRID, LENGTHS } from "@/lib/domain/timeBlocks";
 import { loadTodaySchedule } from "@/lib/scheduling";
 import { AREAS, ENERGY, PRIORITIES, RECURRENCE, TASK_STATUSES } from "@/lib/domain/types";
 import { firstIssue, formObject, id, localDay, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 const NewTask = z.object({
   title: z.string().trim().min(1).max(200),
@@ -30,6 +31,7 @@ function refresh() {
 }
 
 export async function createTask(_: unknown, fd: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const parsed = NewTask.safeParse(formObject(fd));
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
   const { store } = await getContext();
@@ -52,6 +54,7 @@ export async function createTask(_: unknown, fd: FormData): Promise<ActionResult
 }
 
 export async function setTaskStatus(taskId: string, status: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ taskId: id, status: z.enum(TASK_STATUSES) }).safeParse({ taskId, status });
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store, today } = await getContext();
@@ -72,6 +75,7 @@ export async function setTaskStatus(taskId: string, status: string): Promise<Act
 }
 
 export async function moveTask(taskId: string, where: "today" | "tomorrow" | "backlog" | string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ taskId: id, where: z.union([z.enum(["today", "tomorrow", "backlog"]), localDay]) }).safeParse({ taskId, where });
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store, today } = await getContext();
@@ -92,6 +96,7 @@ const Block = z.object({
 
 /** Time blocking on Plan: places, moves, resizes or unblocks one task. Only the task changes; nothing goes to your calendar. */
 export async function setBlock(taskId: string, day: string, startTime: string | null, estimateMin: number): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = Block.safeParse({ taskId, day, startTime, estimateMin });
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const start = p.data.startTime === null ? null : toBlockMinutes(p.data.startTime);
@@ -104,6 +109,7 @@ export async function setBlock(taskId: string, day: string, startTime: string | 
 }
 
 export async function deleteTask(taskId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(taskId);
   if (!p.success) return { ok: false, error: "Bad id" };
   const { store } = await getContext();
@@ -114,6 +120,7 @@ export async function deleteTask(taskId: string): Promise<ActionResult> {
 }
 
 export async function autoPlanWeek(): Promise<ActionResult<{ placed: number; unplaced: number }>> {
+  if (publicDemo()) return demoRefusal();
   const { store, today, settings } = await getContext();
   const tasks = await store.tasks.list();
   const days = weekOf(today).filter((d) => d >= today);
@@ -130,6 +137,7 @@ export async function autoPlanWeek(): Promise<ActionResult<{ placed: number; unp
 }
 
 export async function addGoal(_: unknown, fd: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ title: z.string().trim().min(1).max(200), area: z.enum(AREAS).default("work") }).safeParse(formObject(fd));
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store, today } = await getContext();
@@ -141,6 +149,7 @@ export async function addGoal(_: unknown, fd: FormData): Promise<ActionResult> {
 }
 
 export async function toggleGoal(goalId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(goalId);
   if (!p.success) return { ok: false, error: "Bad id" };
   const { store } = await getContext();
@@ -151,6 +160,7 @@ export async function toggleGoal(goalId: string): Promise<ActionResult> {
 }
 
 export async function toggleRoutine(routineId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(routineId);
   if (!p.success) return { ok: false, error: "Bad id" };
   const { store, today } = await getContext();
@@ -180,6 +190,7 @@ export type PreviousTimes = z.infer<typeof Previous>;
 
 /** Pins today's suggested focus blocks onto the tasks. In-app only; returns what to restore for Undo. */
 export async function acceptDayPlan(): Promise<ActionResult<{ previous: PreviousTimes; count: number }>> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   const { schedule, tasks } = await loadTodaySchedule(ctx);
   const byId = new Map(tasks.map((t) => [t.id, t]));
@@ -200,6 +211,7 @@ export async function acceptDayPlan(): Promise<ActionResult<{ previous: Previous
 
 /** Undo for acceptDayPlan / applyMoves: puts each task back where it was. */
 export async function restoreTaskTimes(previous: PreviousTimes): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = Previous.safeParse(previous);
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store } = await getContext();
@@ -213,6 +225,7 @@ const Moves = z.array(z.object({ taskId: id, to: localDay })).min(1).max(50);
 
 /** Moves overflow tasks to the suggested days (clearing any start time). Returns Undo data. */
 export async function applyMoves(moves: { taskId: string; to: string }[]): Promise<ActionResult<{ previous: PreviousTimes }>> {
+  if (publicDemo()) return demoRefusal();
   const p = Moves.safeParse(moves);
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store, today } = await getContext();
@@ -231,6 +244,7 @@ export async function applyMoves(moves: { taskId: string; to: string }[]): Promi
 
 /** End-of-day shutdown: unfinished tasks from today (and earlier) move to the next allowed day. */
 export async function rollForwardUnfinished(): Promise<ActionResult<{ previous: PreviousTimes }>> {
+  if (publicDemo()) return demoRefusal();
   const { store, today } = await getContext();
   const tasks = await store.tasks.list();
   const next = Array.from({ length: 7 }, (_, i) => addDays(today, i + 1));

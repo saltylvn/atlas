@@ -6,6 +6,7 @@ import { runFollowUp } from "@/lib/agents/followUp";
 import { assertSessionIsOwner, ownerServiceStore } from "@/lib/owner";
 import { rateLimit } from "@/lib/security/rateLimit";
 import { id, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 /** The page's function stops at 60 seconds; the agent stops cleanly before that. */
 const RUN_MS = 50_000;
@@ -15,6 +16,7 @@ const RUN_MS = 50_000;
  * (lib/agents/followUp.ts). It rewrites the draft's text only; you send it yourself.
  */
 export async function rewriteFollowUp(approvalId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(approvalId);
   if (!p.success) return { ok: false, error: "Bad input" };
   if (!rateLimit("followup", 6, 10 * 60_000).allowed) return { ok: false, error: "Six rewrites in ten minutes at most: each uses several AI calls. Try again shortly." };

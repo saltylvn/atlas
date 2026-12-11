@@ -2,8 +2,7 @@
 
 A reference for the build behind "talk with Claude about my job search": what was built, the order
 it was built in, every decision with the options weighed, and how to explain it to an employer.
-Setup and day-to-day use are in [CLAUDE-CONNECTOR.md](CLAUDE-CONNECTOR.md); for job prep (why this is the
-best way, the stack to showcase, the skills to direct it, elite next steps) see [MCP-CAREER-GUIDE.md](MCP-CAREER-GUIDE.md).
+Setup and day-to-day use are in [CLAUDE-CONNECTOR.md](CLAUDE-CONNECTOR.md).
 
 Built 24 Nov 2026 (Step 4 of the agent plan). Server version 1.0.0.
 
@@ -286,7 +285,7 @@ Every request passes these layers in order. Each is enough to stop something on 
 - **Kill switch:** Settings, Connect Claude, off. Takes effect on the next request.
 - **Revoke one app:** Settings, Connect Claude, Revoke.
 - **Versioning:** `MCP_SERVER_INFO.version`. Minor for a new tool; major when a tool's input or
-  output changes shape. Note it in PROGRESS.md.
+  output changes shape. Note it in the pull request.
 - **Adding a tool:**
   1. Write a read-only function in `lib/mcp/tools.ts` with a zod input and a "Use when"
      description.

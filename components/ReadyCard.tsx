@@ -13,13 +13,13 @@ export function ReadyCard({ jobs }: { jobs: ReadyJob[] }) {
   const prepared = jobs.filter((j) => j.researched || j.pitch);
   const first = jobs[0]!;
   return (
-    <section className="card card-pad border-l-4" style={{ borderLeftColor: "var(--c-career)" }} aria-labelledby="ready-card">
+    <section data-apply-queue className="card card-pad border-l-4" style={{ borderLeftColor: "var(--c-career)" }} aria-labelledby="ready-card">
       <CardHeader
         title="Ready for you"
         icon="sparkle"
         hint="Each night, around 10 to 11 PM, the Researcher and Tailor agents prepare today's top picks with whatever AI calls the day has left. Nothing is sent: you review and apply."
         action={
-          <Link href={APPROVALS_HREF} className="btn btn-ghost btn-sm min-h-11">
+          <Link data-apply-queue href={APPROVALS_HREF} className="btn btn-ghost btn-sm min-h-11">
             Open the Apply Queue <Icon name="arrow" size={14} />
           </Link>
         }

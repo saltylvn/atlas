@@ -302,7 +302,7 @@ function modelPolisher(ctx: Pick<Context, "settings">, persist: Store): FollowUp
 /** One application's follow-up: the rules write it, the model may polish it, and the rules decide whether the polish is kept. */
 async function writeFollowUp(a: Pick<Application, "company" | "role" | "appliedOn">, name: string, polish: FollowUpPolisher): Promise<FollowUp> {
   const draft = followUpEmail(a, name);
-  const facts = { company: a.company.replace(/\s+/g, " ").trim(), role: spokenRole(a.role), appliedOn: emailDate(a.appliedOn), name: name.trim() || "Tyler" };
+  const facts = { company: a.company.replace(/\s+/g, " ").trim(), role: spokenRole(a.role), appliedOn: emailDate(a.appliedOn), name: name.trim() || "Sam" };
   const polished = await polish(draft, facts).catch(() => null);
   return (polished && acceptPolish(draft, polished, facts)) || draft;
 }

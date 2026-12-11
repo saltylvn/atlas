@@ -76,7 +76,7 @@ milliseconds from Today.
 These are account settings, which I do not change for you.
 
 1. **GitHub: turn on Dependabot alerts.** Repo → Settings → Advanced Security → enable *Dependabot alerts* and *Dependabot security updates*. They are off, so a vulnerable dependency raises no alert today.
-2. **Supabase: turn off the Email sign-in provider.** Authentication → Sign In / Providers → Email → off. Only Google is used; the sign-up trigger already blocks strangers, and this removes the password path entirely. While there, confirm *URL Configuration* lists only `https://atlas-optim.vercel.app`.
+2. **Supabase: turn off the Email sign-in provider.** Authentication → Sign In / Providers → Email → off. Only Google is used; the sign-up trigger already blocks strangers, and this removes the password path entirely. While there, confirm *URL Configuration* lists only your deployment's address (`ATLAS_SITE_URL`).
 3. **Google account: it is the root of trust.** Use a passkey or security key for 2-Step Verification, and review third-party access. Whoever controls that account still needs your authenticator code to reach Atlas, but it is the first factor.
 4. **Vercel: confirm two settings.** Environment Variables: every secret is marked *Sensitive*. Deployment Protection: *Vercel Authentication* is on for preview deployments.
 5. **Optional: a durable rate limit.** Vercel → Firewall → add one rate-limit rule for `/login` and `/api/*`. See Accepted risks.

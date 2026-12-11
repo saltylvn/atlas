@@ -83,7 +83,7 @@ export function HuntToday({ hunt, timeZone, topFailed = false }: { hunt: Hunt; t
                 {hunt.followUps.map((f) =>
                   f.draft ? (
                     <li key={f.id}>
-                      <Link href={APPROVALS_HREF} className="inline-flex min-h-11 items-center text-sm break-words hover:underline sm:min-h-0">
+                      <Link data-apply-queue href={APPROVALS_HREF} className="inline-flex min-h-11 items-center text-sm break-words hover:underline sm:min-h-0">
                         <span>
                           <span className="font-medium">{f.company}</span>: <span className="text-ink-2">a follow-up draft is waiting</span>
                         </span>

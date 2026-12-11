@@ -10,6 +10,7 @@ import { indexKnowledge, type IndexOutcome } from "@/lib/knowledge/indexer";
 import { runLiveEval } from "@/lib/knowledge/liveEval";
 import { rateLimit } from "@/lib/security/rateLimit";
 import type { ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 const Question = z
   .string()
@@ -30,6 +31,7 @@ export interface AskReply {
 
 /** Answers one question from the owner's own indexed data. Display-only: it changes nothing. */
 export async function askAtlas(question: string): Promise<ActionResult<AskReply>> {
+  if (publicDemo()) return demoRefusal();
   const p = Question.safeParse(question);
   if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Bad input" };
   const ctx = await getContext();
@@ -47,6 +49,7 @@ export async function askAtlas(question: string): Promise<ActionResult<AskReply>
  * again while passages are still waiting, so a first-time index finishes in a few rounds.
  */
 export async function indexNow(): Promise<ActionResult<IndexOutcome>> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   if (!rateLimit("ask-index", 40, 10 * 60_000).allowed) return { ok: false, error: "Indexed a lot just now. Try again in a few minutes." };
   try {
@@ -63,6 +66,7 @@ export async function indexNow(): Promise<ActionResult<IndexOutcome>> {
  * embedding model. Reads none of the owner's data and stores only the scores.
  */
 export async function runRetrievalEval(): Promise<ActionResult<{ report: LiveEvalReport; tookMs: number }>> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   if (!rateLimit("ask-live-eval", 6, 10 * 60_000).allowed) return { ok: false, error: "Ran it a few times just now. Try again in a few minutes." };
   try {

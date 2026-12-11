@@ -10,6 +10,7 @@ import { ownerWriteStore } from "@/lib/owner";
 import { rateLimit } from "@/lib/security/rateLimit";
 import { createUserClient } from "@/lib/supabase/server";
 import type { ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 // Connecting Claude to Atlas (Step 4): the consent decision, the on/off switch, and revoking a
 // client. Each goes through getContext() (owner, second factor), and each is audited.
@@ -26,6 +27,7 @@ const safeRedirect = (u: string | undefined): string | null => {
 };
 
 export async function decideConsent(formData: FormData): Promise<void> {
+  if (publicDemo()) return;
   const id = formData.get("authorization_id");
   const decision = formData.get("decision");
   if (!isAuthorizationId(typeof id === "string" ? id : null) || (decision !== "approve" && decision !== "deny")) redirect("/settings?claude=bad-request");
@@ -42,6 +44,7 @@ export async function decideConsent(formData: FormData): Promise<void> {
 }
 
 export async function setClaudeAccess(on: boolean): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.boolean().safeParse(on);
   if (!p.success) return { ok: false, error: "Bad input" };
   const ctx = await getContext();
@@ -52,6 +55,7 @@ export async function setClaudeAccess(on: boolean): Promise<ActionResult> {
 }
 
 export async function revokeClaude(clientId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.uuid().safeParse(clientId);
   if (!p.success) return { ok: false, error: "Bad input" };
   const ctx = await getContext();

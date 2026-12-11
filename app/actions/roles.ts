@@ -18,6 +18,7 @@ import { MAX_ROLES, optionNames } from "@/lib/domain/targetRoles";
 import { assertSessionIsOwner, ownerServiceStore } from "@/lib/owner";
 import { rateLimit } from "@/lib/security/rateLimit";
 import { id, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 // Your target roles and their order. Atlas owns them (19 Nov 2026; names and titles too from 25 Nov):
 // they live in Settings (careerRoleDefs, lib/domain/roleDefs.ts), and change only by your click, here on the Target Roles page
@@ -35,6 +36,7 @@ function refresh() {
 const STALE = "Your role order changed after this was proposed, so nothing was written. Ask the Career Mentor again for a proposal against the new order.";
 
 export async function decideRoleProposal(proposalId: string, decision: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ proposalId: id, decision: z.enum(["approved", "dismissed"]) }).safeParse({ proposalId, decision });
   if (!p.success) return { ok: false, error: "Bad input" };
   if (!rateLimit("role-proposal", 6, 10 * 60_000).allowed) return { ok: false, error: "Tried a lot just now. Wait a few minutes." };
@@ -95,6 +97,7 @@ const stored = (defs: RoleDef[]) => ({ careerRoleDefs: defs, careerRoles: defs.m
  * A renamed role keeps its id and its titles, and remembers its old name.
  */
 export async function saveTargetRoles(edits: unknown): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = Edits.safeParse(edits);
   if (!p.success) return { ok: false, error: `Keep between 1 and ${MAX_ROLES} roles.` };
   if (!rateLimit("role-order", 20, 10 * 60_000).allowed) return { ok: false, error: "Changed a lot just now. Wait a few minutes." };
@@ -117,6 +120,7 @@ export async function saveTargetRoles(edits: unknown): Promise<ActionResult> {
 
 /** Asks the Career Mentor to review your role order now, on a fresh market report. */
 export async function reviewRolesNow(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   if (!rateLimit("roles-review", 4, 10 * 60_000).allowed) return { ok: false, error: "Asked a lot just now. Try again in a few minutes." };
   const ctx = await getContext();
   const persist = ctx.mode === "live" ? (assertSessionIsOwner(ctx), ownerServiceStore()) : ctx.store;
@@ -141,6 +145,7 @@ export async function reviewRolesNow(): Promise<ActionResult> {
 
 /** Reads your GitHub projects now (the Scout does it once a day on its own). */
 export async function scanGithubNow(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   if (!rateLimit("github-scan", 3, 10 * 60_000).allowed) return { ok: false, error: "Read a lot just now. Try again in a few minutes." };
   const ctx = await getContext();
   if (ctx.mode !== "live") return { ok: false, error: "Demo mode shows sample projects. GitHub is read in the live app." };
@@ -158,6 +163,7 @@ export async function scanGithubNow(): Promise<ActionResult> {
  * is one model call, inside the daily AI cap.
  */
 export async function updateRoleProfiles(): Promise<ActionResult<{ written: number }>> {
+  if (publicDemo()) return demoRefusal();
   if (!rateLimit("role-profiles", 2, 10 * 60_000).allowed) return { ok: false, error: "Updated just now. Try again in a few minutes." };
   const ctx = await getContext();
   let persist = ctx.store;

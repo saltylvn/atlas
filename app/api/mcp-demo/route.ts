@@ -23,7 +23,8 @@ const MAX_BODY = 16_000;
 const refuse = (status: number, error: string, extra: Record<string, string> = {}) => NextResponse.json({ error }, { status, headers: { "Cache-Control": "no-store", ...extra } });
 
 export async function POST(request: NextRequest) {
-  if (!env().ATLAS_MCP_DEMO) return refuse(404, "The demo connector is not turned on.");
+  // On by itself on the public demo site (ATLAS_PUBLIC_DEMO), which is fictional throughout.
+  if (!env().ATLAS_MCP_DEMO && !env().ATLAS_PUBLIC_DEMO) return refuse(404, "The demo connector is not turned on.");
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY) return refuse(413, "Request too large.");
   const ip = (request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0] ?? "unknown").trim().slice(0, 64);
   const mine = rateLimit(`mcp-demo:${ip}`, DEMO_LIMIT.perCaller, DEMO_LIMIT.windowMs);

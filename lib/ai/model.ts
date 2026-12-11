@@ -1,6 +1,6 @@
 import "server-only";
 import type { z } from "zod";
-import { env } from "@/lib/env";
+import { env, publicDemo } from "@/lib/env";
 import { claudeConfigured, structured as structuredClaude, type AiResult, type StructuredOptions } from "./claude";
 import { geminiConfigured, structuredGemini } from "./gemini";
 
@@ -17,6 +17,8 @@ export const PROVIDER_NAME: Record<Provider, string> = { anthropic: "Claude", ge
 export const PROVIDER_KEY: Record<Provider, string> = { anthropic: "ANTHROPIC_API_KEY", gemini: "GEMINI_API_KEY" };
 
 export function activeProvider(): Provider | null {
+  // The public demo never calls a model: every feature uses its offline fallback.
+  if (publicDemo()) return null;
   const has: Record<Provider, boolean> = { anthropic: claudeConfigured(), gemini: geminiConfigured() };
   const want = env().ATLAS_AI_PROVIDER;
   if (want) return has[want] ? want : null;

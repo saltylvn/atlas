@@ -27,7 +27,7 @@ const promo = (fromName: string, fromEmail: string, subject: string) => mail(fro
 
 const prefs: EmailPrefs = {
   stores: ["Trader Joe's", "Amazon", "Costco"],
-  subscriptions: ["Harborview Insurance", "Lakeshore Financial (Car Payment)", "HBO Max", "Apex Fitness", "North Star loan payment"],
+  subscriptions: ["Bayside Insurance", "Lakeshore Financial (Car Payment)", "HBO Max", "Apex Fitness", "Blue Ridge loan payment"],
   unsubscribed: [],
 };
 
@@ -88,11 +88,11 @@ describe("Reading a bill email", () => {
 
 describe("Finance bot report", () => {
   const items = [
-    mail("Harborview", "billing@email.harborview.com", "Your payment of $142.18 is due Nov 20"),
-    mail("Lakeshore Financial", "noreply@lakeshorefinancial.com", "Payment failed: action required"),
-    mail("Lakeshore Financial", "noreply@lakeshorefinancial.com", "Your statement is ready", { receivedAt: "2026-11-10T12:00:00Z" }),
+    mail("Bayside", "billing@email.bayside.example", "Your payment of $142.18 is due Nov 20"),
+    mail("Lakeshore Financial", "noreply@lakeshorefinancial.example", "Payment failed: action required"),
+    mail("Lakeshore Financial", "noreply@lakeshorefinancial.example", "Your statement is ready", { receivedAt: "2026-11-10T12:00:00Z" }),
     mail("Chase", "no.reply.alerts@chase.com", "Your credit card statement is ready"),
-    mail("NorthStar Financial", "info@northstarfinancial.com", "Thank you for your payment"),
+    mail("BlueRidge Financial", "info@blueridgefinancial.example", "Thank you for your payment"),
     promo("Costco", "costco@online.costco.com", "Black Friday savings: up to 40% off"),
     promo("Costco", "costco@online.costco.com", "Weekly deals: 10% off"),
     promo("Amazon.com", "store-news@amazon.com", "Today's deals: 25% off kitchen"),
@@ -102,7 +102,7 @@ describe("Finance bot report", () => {
     // Old mail does not count.
     mail("Discover", "alerts@discover.com", "Payment past due", { receivedAt: "2026-08-01T12:00:00Z" }),
   ];
-  const renewals = [renewal("Harborview car insurance", { dueOn: "2026-11-18" })];
+  const renewals = [renewal("Bayside car insurance", { dueOn: "2026-11-18" })];
   const r = financeAgentReport({ today: TODAY, items, prefs, renewals, inboxReady: true });
 
   it("puts payment alerts first and groups bills by sender", () => {
@@ -115,16 +115,16 @@ describe("Finance bot report", () => {
   });
 
   it("reads amounts and dates, and matches your Renewals list", () => {
-    const prog = r.bills.find((b) => b.name === "Harborview Insurance");
-    expect(prog).toMatchObject({ status: "due", amount: 142.18, dueOn: "2026-11-20", subscription: true, trackedId: "r-Harborview car insurance" });
+    const prog = r.bills.find((b) => b.name === "Bayside Insurance");
+    expect(prog).toMatchObject({ status: "due", amount: 142.18, dueOn: "2026-11-20", subscription: true, trackedId: "r-Bayside car insurance" });
     expect(r.bills.find((b) => b.name === "Chase")).toMatchObject({ status: "statement", trackedId: null, subscription: false });
-    expect(r.bills.find((b) => b.name === "North Star loan payment")?.status).toBe("paid");
+    expect(r.bills.find((b) => b.name === "Blue Ridge loan payment")?.status).toBe("paid");
   });
 
   it("asks before tracking untracked bills, never for paid ones", () => {
     expect(r.report.needsApproval).toEqual(expect.arrayContaining(["Track Lakeshore Financial (Car Payment) in Renewals", "Track Chase in Renewals"]));
-    expect(r.report.needsApproval.join(" ")).not.toContain("Harborview");
-    expect(r.report.needsApproval.join(" ")).not.toContain("North Star");
+    expect(r.report.needsApproval.join(" ")).not.toContain("Bayside");
+    expect(r.report.needsApproval.join(" ")).not.toContain("Blue Ridge");
     expect(r.section.untracked).toBe(2);
     expect(trackSuggestion(r.bills.find((b) => b.name === "Chase")!)).toEqual({ title: "Chase", kind: "bill", dueOn: null, cadence: "monthly" });
     expect(trackSuggestion(r.bills.find((b) => b.name.startsWith("Lakeshore"))!).kind).toBe("renewal");
@@ -137,7 +137,7 @@ describe("Finance bot report", () => {
   });
 
   it("includes Renewals due soon and writes a headline", () => {
-    expect(r.section.dueSoon).toEqual([{ title: "Harborview car insurance", kind: "bill", when: "in 2 days" }]);
+    expect(r.section.dueSoon).toEqual([{ title: "Bayside car insurance", kind: "bill", when: "in 2 days" }]);
     expect(r.report.agent).toBe("finance");
     expect(r.report.headline).toBe("1 payment alert, 1 bill or renewal due soon, 2 bills in your email, 2 deals at stores you keep.");
     expect(r.report.errors).toEqual([]);

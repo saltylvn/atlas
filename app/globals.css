@@ -540,3 +540,8 @@ body[data-navigating]::before {
     opacity: 0.35;
   }
 }
+
+/* The public demo (ATLAS_PUBLIC_DEMO) hides the Apply Queue and every link to it. */
+.public-demo [data-apply-queue] {
+  display: none !important;
+}

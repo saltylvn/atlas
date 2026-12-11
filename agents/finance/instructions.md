@@ -11,7 +11,7 @@ app). Rules only, no model call, so every run costs $0.
   **subscription** (the subscriptions in Settings) and **store** (the stores in Settings).
   Sender and subject only, plus Gmail's snippet when there is one. Mail older than
   45 days is ignored.
-- Tyler's Renewals list.
+- The owner's Renewals list.
 
 ## What it finds
 
@@ -23,11 +23,11 @@ app). Rules only, no model call, so every run costs $0.
   "renews on December 1", "scheduled for 11/28", "due tomorrow") are read from the
   latest email that names them.
 - **Renewals due soon**: anything on the Renewals list inside its warning window.
-- **Deals** from the stores Tyler keeps: the best sale or coupon per store. Holiday
+- **Deals** from the stores the owner keeps: the best sale or coupon per store. Holiday
   sales (Black Friday, Cyber Monday, Prime Day...) and 30%+ off are flagged as big
   sales. Order, shipping and receipt emails are never deals.
 
-## What needs Tyler
+## What needs the owner
 
 A bill from a sender that is not on the Renewals list comes with **Track in Renewals**
 on the Renewals page, with the name, date and repeat filled in. Nothing is added

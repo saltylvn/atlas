@@ -47,6 +47,5 @@ next-env.d.ts
 .env.local
 /data
 
-# LinkedIn option drafts: the HTML is the source. Only the chosen option keeps its render.
-docs/linkedin/options/*.png
-!docs/linkedin/options/f-orchestration*.png
+# Local Claude Code settings
+.claude/

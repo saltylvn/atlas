@@ -1,24 +1,36 @@
 # Atlas 2.0
 
+[![CI](https://github.com/saltylvn/atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/saltylvn/atlas/actions/workflows/ci.yml)
+
 A production multi-agent AI system I designed, built and use every day: my personal chief of staff, delivered as an installable web app. It organizes my week, navigates my career and sharpens my builds.
 
 An orchestrator directs specialist agents that read my calendar, inbox, news feeds and bills, write two briefs a day, track the tech job market, answer questions from my own data with their sources, and mentor me daily. Agents draft, plan and recommend. Nothing leaves the app without my approval.
 
 ![Atlas 2.0: three desks (Daily, Career, Build), the market data pipeline from raw job postings to fit and gaps, the MCP server with its 12 read-only tools, and how it is built](docs/showcase/atlas-2-project.png)
 
-**Status:** live in production for one owner. The deployment sits behind sign-in with two factors, so there is no public demo link. `npm run dev` starts a demo with fictional data and no keys.
+**Live demo:** https://atlas-demo.vercel.app (fictional data, read-only, no sign-in).
 
-## What changed since the last snapshot (refreshed 1 December 2026)
+**Status:** live in production for one owner, behind sign-in with two factors. The demo above runs the same code with `ATLAS_PUBLIC_DEMO=1`: fictional data, nothing saved, no outside calls.
 
-This public repo is a clean-history copy of the private repo, refreshed on 1 December 2026 (earlier copies: 18 and 25 November). The biggest changes since 25 November:
+## Run it
 
-- **A third desk.** The Build desk joins Daily and Career: a build cycle with a checklist per stage, a system design worksheet to answer before the code, and architecture patterns, each with a real example in Atlas.
-- **The whole tech job market, not only my roles.** The Market page shows demand, pay and skills across the market and by place (Salt Lake City first, then Utah, the Western U.S. and U.S. remote), with a reader for the large Salt Lake employers on Workday, a second market bot (the Market Researcher) and a weekly positioning memo.
-- **Target roles, resumes and the Career Map live in Atlas.** Up to six target roles with their titles, a resume per role that is scored with the reasons shown, and a Career Map with a ladder per role. The Notion connection for roles and resumes was retired.
-- **One rule, used everywhere.** One level rule, one pay rule and the same fit rules on every list, so the brief, the Top 10 to apply to, the Market page and the MCP tools cannot disagree.
-- **MCP server:** 12 read-only tools (was 11). `my_projects` gives Claude my GitHub projects as searchable proof.
+Needs Node 24 or later.
+
+```bash
+npm install && npm run dev
+```
+
+Open http://localhost:3000. Demo mode needs no keys: with no Supabase settings Atlas runs on fictional data held in memory, with a banner that says so. `npm run check` runs lint, types and tests; [docs/DEPLOY.md](docs/DEPLOY.md) covers going live and hosting the public demo.
+
+## Highlights
+
+- **Three desks.** Daily, Career and Build: two briefs a day, the tech job market with fit and gaps, and a build cycle with a system design worksheet before the code.
+- **The whole tech job market, not only my roles.** Demand, pay and skills across the market and by place, a second market bot (the Market Researcher) and a weekly positioning memo.
+- **Target roles, resumes and the Career Map live in Atlas.** Up to six target roles, a resume per role scored with the reasons shown, and a ladder per role.
+- **One rule, used everywhere.** One level rule, one pay rule and the same fit rules on every list, so the brief, the Top 10, the Market page and the MCP tools cannot disagree.
+- **MCP server:** 12 read-only tools, including `my_projects`, which gives Claude my GitHub projects as searchable proof.
 - **The same gate locally and in CI:** `npm run ci:local` runs every CI step before a push.
-- **By the numbers:** 2,050 tests, 806 labeled eval cases across 13 suites, 56 migrations and 270+ merged pull requests.
+- **By the numbers:** 2,049 tests, 799 labeled eval cases across 13 suites, and 56 migrations.
 
 ## Three desks
 
@@ -51,7 +63,7 @@ From raw job postings to where the market is going. Every number is arithmetic o
 | Mentor | Three reviews a day. Each insight names the facts it rests on and one action for today, and the agent remembers what was dismissed. | [`lib/agents/mentor.ts`](lib/agents/mentor.ts), [docs/CAREER-DESK.md](docs/CAREER-DESK.md) |
 | Mission Control | A live map of the orchestration drawn from the agents' own activity log, with run traces, Run now and Pause, connection health and the weekly QA review. | [`lib/domain/orchestration.ts`](lib/domain/orchestration.ts) |
 | Human in the loop | Agents draft; I approve and send from my own apps. An outbound kill switch and an append-only audit trail back that up. | [docs/SECURITY.md](docs/SECURITY.md) |
-| Evals and tests | 2,050 tests and 806 labeled eval cases across 13 suites on every pull request, each suite with a bar it must clear. | [`lib/evals/`](lib/evals), [`test/`](test), [docs/EVALS.md](docs/EVALS.md) |
+| Evals and tests | 2,049 tests and 799 labeled eval cases across 13 suites on every pull request, each suite with a bar it must clear. | [`lib/evals/`](lib/evals), [`test/`](test), [docs/EVALS.md](docs/EVALS.md) |
 | Security | Mapped to NIST CSF 2.0: single-owner sign-in with TOTP enforced in the database, row-level security, a nonce-based CSP, a threat model and a written security review. | [docs/NIST-CSF.md](docs/NIST-CSF.md), [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md), [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md) |
 
 Estimated time saved: about 10 hours a week across the daily automations. The per-automation estimates are in [`lib/domain/playbook.ts`](lib/domain/playbook.ts).
@@ -99,7 +111,7 @@ Connectors bring the data in and plain TypeScript turns it into facts. The model
 
 Ask Atlas searches twice (Postgres full-text and pgvector), fuses the two rankings, drops weak matches under a similarity floor of 0.775 and passes the top six passages to the model, which answers from those passages only and lists its sources. Embeddings (`gte-small`, 384 dimensions) are generated inside Supabase, so indexing sends no text to an outside service. [docs/RAG.md](docs/RAG.md) has the eval that set the floor.
 
-The images are simplified: they use sample data and do not show every agent. The image at the top of this page is from 1 December 2026. The older images below it carry the counts of their day (for example 11 MCP tools, now 12).
+The images are simplified: they use sample data and do not show every agent.
 
 ## Engineering practice
 
@@ -113,18 +125,24 @@ The images are simplified: they use sample data and do not show every agent. The
 
 Next.js 16 (App Router, server components, server actions), React 19, TypeScript strict, Tailwind CSS 4, Supabase Postgres and Auth with row-level security, pgvector with `gte-small` embeddings (Supabase Edge Function), Gemini or Claude behind one model router, zod, Vitest, Vercel (hosting and cron), GitHub Actions.
 
+## Docs
+
+**Start here**
+
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): layers, data flow, the agent model, why the planner is not an LLM.
 - [docs/SECURITY.md](docs/SECURITY.md): controls, secrets, the kill switch, incident response and recovery.
+- [docs/EVALS.md](docs/EVALS.md): the eval suites, what each one scores and the bar it must clear.
+- [docs/DEPLOY.md](docs/DEPLOY.md): run it, go live, and host the public demo on Vercel.
+
+**Deep dives**
+
 - [docs/NIST-CSF.md](docs/NIST-CSF.md): every NIST CSF 2.0 function mapped to the code that implements it.
 - [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md): assets, trust boundaries, threats and mitigations.
-- [docs/EVALS.md](docs/EVALS.md): the eval suites, what each one scores and the bar it must clear.
 - [docs/RAG.md](docs/RAG.md): Ask Atlas: what is indexed, hybrid retrieval, grounded answers, and its security review.
 - [docs/CAREER-DESK.md](docs/CAREER-DESK.md): the Career desk: Scout, Analyst, Applications and Mentor, how they hand off, and how the Mentor is kept honest.
 - [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md): Gmail, push, Siri capture, the morning job, applications from email, feeds, boards, calendar.
-- [docs/MCP-CAREER-GUIDE.md](docs/MCP-CAREER-GUIDE.md): the MCP build for job prep: why it is the best way, the stack to showcase, resume lines, the skills to direct it, and the decisions that would make it elite.
 - [docs/MCP-BUILD.md](docs/MCP-BUILD.md): how the MCP server was built, step by step, with the decision log, the security model and how to explain it.
 - [docs/CLAUDE-CONNECTOR.md](docs/CLAUDE-CONNECTOR.md): talk with Claude about the job search (voice included) through Atlas's read-only MCP connector; why the official `@modelcontextprotocol/server` SDK was chosen and Vercel's `mcp-handler` wrapper was not (it adds OpenTelemetry packages Atlas does not need).
-- [docs/PROGRESS.md](docs/PROGRESS.md): the build log, one dated entry per session.
 
 ## Every screen
 
@@ -155,14 +173,7 @@ Three desks in the sidebar (**Daily**, **Career**, **Build**), then System, Data
 
 </details>
 
-## Run it
-
-```bash
-npm install
-npm run dev
-```
-
-Open http://localhost:3000. With no Supabase settings it runs in **demo mode**: fictional data in memory, no sign-in, and a banner that says so. Weather, news and job boards are live public sources.
+## Going live
 
 ```bash
 npm run check   # lint + typecheck + unit tests

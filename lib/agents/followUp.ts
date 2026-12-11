@@ -69,7 +69,7 @@ export async function runFollowUp(
   const { approval, app } = input;
   const { persist } = opts;
   const runId = followUpRunId(approval.id);
-  const name = ctx.settings.displayName?.trim() || "Tyler";
+  const name = ctx.settings.displayName?.trim() || "Sam";
   const company = app.company.replace(/\s+/g, " ").trim();
   const role = spokenRole(app.role);
   const draft = followUpEmail(app, name);

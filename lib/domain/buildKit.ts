@@ -179,7 +179,7 @@ export const STACK: readonly StackItem[] = [
   { layer: "Background jobs", pick: "Inngest", why: "Durable steps, retries and cron, with a run history you can trace.", whenNot: "A single nightly script (a cron route is enough).", alternative: "Vercel cron routes", docs: "https://www.inngest.com/docs" },
   { layer: "Auth", pick: "Better Auth", why: "Open source, runs in your app, your database.", whenNot: "You already use a platform's auth (Supabase Auth in Atlas).", alternative: "Supabase Auth", docs: "https://www.better-auth.com/docs" },
   { layer: "AI model", pick: "Gemini free tier, through one adapter", why: "$0 to start; the adapter lets you switch by config.", whenNot: "Scale or quality needs justify a paid model (your approval first).", alternative: "Claude API", docs: "https://ai.google.dev/gemini-api/docs" },
-  { layer: "Web reading", pick: "Firecrawl", why: "Clean page text with a free monthly quota.", whenNot: "Sites that need a login or clicks.", alternative: "Browserbase, low frequency only", docs: "https://docs.firecrawl.dev" },
+  { layer: "Web reading", pick: "Firecrawl", why: "Clean page text with a free monthly quota.", whenNot: "Sites that need a login or clicks.", alternative: "A hosted headless browser, low frequency only", docs: "https://docs.firecrawl.dev" },
   { layer: "Tests", pick: "Vitest", why: "Fast, TypeScript-native, Jest-compatible.", whenNot: "Browser flows end to end.", alternative: "Playwright for end to end", docs: "https://vitest.dev/guide/" },
   { layer: "CI", pick: "GitHub Actions", why: "Type check, lint and tests on every pull request.", whenNot: "Minutes run out (run the same steps locally with a pre-push hook).", alternative: "A local pre-push gate", docs: "https://docs.github.com/en/actions" },
   { layer: "Errors", pick: "Sentry", why: "Errors with stack traces and the release that caused them.", whenNot: "A tiny script: logs are enough.", alternative: "Vercel runtime logs", docs: "https://docs.sentry.io" },
@@ -212,7 +212,7 @@ export const CLI: readonly CommandGroup[] = [
     commands: [
       { cmd: "pwd", does: "Print the folder you are in." },
       { cmd: "ls -la", does: "List every file, hidden ones too, with details." },
-      { cmd: "cd ~/engineering-projects", does: "Go to a folder (~ is your home folder; cd - goes back)." },
+      { cmd: "cd ~/projects", does: "Go to a folder (~ is your home folder; cd - goes back)." },
       { cmd: "mkdir -p src/lib", does: "Make a folder, and any missing parents." },
       { cmd: "grep -rn \"TODO\" src", does: "Find text in every file under a folder, with line numbers." },
       { cmd: "find . -name \"*.ts\" -not -path \"./node_modules/*\"", does: "Find files by name." },

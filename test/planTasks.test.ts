@@ -9,6 +9,9 @@ import type { TrackedInterview } from "@/lib/domain/types";
 
 const iv = (id: string, start: string, status = "Scheduled"): TrackedInterview => ({ interviewId: id, applicationId: id, company: `Co ${id}`, role: "Software Engineer", round: "Interview 1", start, end: start, status, meetingLink: "" });
 
+// The interviews below are dated Dec 2026; the check for past interviews uses this clock, not the real one.
+const TEST_NOW = new Date("2026-12-01T12:00:00Z");
+
 describe("planTasks", () => {
   it("an insight becomes today's career task", () => {
     const t = insightTask({ action: "Tailor your resume to the Cricut role.", title: "Tailor first" }, "2026-12-01");
@@ -46,19 +49,19 @@ describe("planTasks", () => {
     const store = createMemoryStore(seedState(new Date("2026-12-01T12:00:00Z")));
     const before = (await store.tasks.list()).length;
     const upcoming = [iv("a", "2026-12-04T17:00:00Z"), iv("b", "2026-12-05T17:00:00Z")];
-    expect(await ensurePrepTasks(store, upcoming, "2026-12-01")).toBe(2);
-    expect(await ensurePrepTasks(store, upcoming, "2026-12-01")).toBe(0);
-    expect(await ensurePrepTasks(store, [iv("old", "2026-11-20T17:00:00Z"), iv("x", "2026-12-06T17:00:00Z", "Cancelled")], "2026-12-01")).toBe(0);
+    expect(await ensurePrepTasks(store, upcoming, "2026-12-01", undefined, TEST_NOW)).toBe(2);
+    expect(await ensurePrepTasks(store, upcoming, "2026-12-01", undefined, TEST_NOW)).toBe(0);
+    expect(await ensurePrepTasks(store, [iv("old", "2026-11-20T17:00:00Z"), iv("x", "2026-12-06T17:00:00Z", "Cancelled")], "2026-12-01", undefined, TEST_NOW)).toBe(0);
     expect((await store.tasks.list()).length).toBe(before + 2);
   });
 
   it("a prep task the owner already finished is not made again", async () => {
     const store = createMemoryStore(seedState(new Date("2026-12-01T12:00:00Z")));
     const i = iv("a", "2026-12-04T17:00:00Z");
-    expect(await ensurePrepTasks(store, [i], "2026-12-01")).toBe(1);
+    expect(await ensurePrepTasks(store, [i], "2026-12-01", undefined, TEST_NOW)).toBe(1);
     const [made] = (await store.tasks.list()).filter((t) => t.title.startsWith("Prepare for Interview 1 at Co a"));
     await store.tasks.update(made!.id, { status: "done" });
-    expect(await ensurePrepTasks(store, [i], "2026-12-01")).toBe(0);
+    expect(await ensurePrepTasks(store, [i], "2026-12-01", undefined, TEST_NOW)).toBe(0);
   });
 
   it("an interview that has already ended gets no prep task", async () => {
@@ -71,7 +74,7 @@ describe("planTasks", () => {
   it("two interviews with the same title in one run make one task", async () => {
     const store = createMemoryStore(seedState(new Date("2026-12-01T12:00:00Z")));
     const same = [iv("a", "2026-12-04T17:00:00Z"), { ...iv("a", "2026-12-04T17:00:00Z"), interviewId: "dup" }];
-    expect(await ensurePrepTasks(store, same, "2026-12-01")).toBe(1);
+    expect(await ensurePrepTasks(store, same, "2026-12-01", undefined, TEST_NOW)).toBe(1);
   });
 
   it("a prep title drops the role when it is blank or not listed", () => {
@@ -85,42 +88,42 @@ describe("planTasks", () => {
   it("a deleted prep task is not made again at the next sync", async () => {
     const store = createMemoryStore(seedState(new Date("2026-12-01T12:00:00Z")));
     const i = iv("a", "2026-12-04T17:00:00Z");
-    expect(await ensurePrepTasks(store, [i], "2026-12-01")).toBe(1);
+    expect(await ensurePrepTasks(store, [i], "2026-12-01", undefined, TEST_NOW)).toBe(1);
     const [made] = (await store.tasks.list()).filter((t) => t.title.startsWith("Prepare for Interview 1 at Co a"));
     await store.tasks.remove(made!.id);
-    expect(await ensurePrepTasks(store, [i], "2026-12-01")).toBe(0);
+    expect(await ensurePrepTasks(store, [i], "2026-12-01", undefined, TEST_NOW)).toBe(0);
     expect((await store.tasks.list()).some((t) => t.title.startsWith("Prepare for Interview 1 at Co a"))).toBe(false);
   });
 
   it("a renamed prep task is not made again either", async () => {
     const store = createMemoryStore(seedState(new Date("2026-12-01T12:00:00Z")));
     const i = iv("a", "2026-12-04T17:00:00Z");
-    await ensurePrepTasks(store, [i], "2026-12-01");
+    await ensurePrepTasks(store, [i], "2026-12-01", undefined, TEST_NOW);
     const [made] = (await store.tasks.list()).filter((t) => t.title.startsWith("Prepare for Interview 1 at Co a"));
     await store.tasks.update(made!.id, { title: "Mock the Co a panel" });
-    expect(await ensurePrepTasks(store, [i], "2026-12-01")).toBe(0);
+    expect(await ensurePrepTasks(store, [i], "2026-12-01", undefined, TEST_NOW)).toBe(0);
   });
 
   it("a second interview with the same round, company and role on another day gets its own task", async () => {
     const store = createMemoryStore(seedState(new Date("2026-12-01T12:00:00Z")));
     const first = iv("a", "2026-12-04T17:00:00Z");
     const second = { ...iv("a", "2026-12-08T17:00:00Z"), interviewId: "a-2" };
-    expect(await ensurePrepTasks(store, [first], "2026-12-01")).toBe(1);
-    expect(await ensurePrepTasks(store, [first, second], "2026-12-01")).toBe(1);
+    expect(await ensurePrepTasks(store, [first], "2026-12-01", undefined, TEST_NOW)).toBe(1);
+    expect(await ensurePrepTasks(store, [first, second], "2026-12-01", undefined, TEST_NOW)).toBe(1);
     expect((await store.tasks.list()).filter((t) => t.title === "Prepare for Interview 1 at Co a (Software Engineer)").map((t) => t.day).sort()).toEqual(["2026-12-03", "2026-12-07"]);
   });
 
   it("the sync makes no prep task for an interview linked to no application", async () => {
     const store = createMemoryStore(seedState(new Date("2026-12-01T12:00:00Z")));
     const loose = { ...iv("m", "2026-12-04T17:00:00Z"), applicationId: "", company: "Mock practice", role: "" };
-    expect(await ensurePrepTasks(store, [loose], "2026-12-01")).toBe(0);
+    expect(await ensurePrepTasks(store, [loose], "2026-12-01", undefined, TEST_NOW)).toBe(0);
   });
 
   it("an existing prep task with the same title and day is recorded, not duplicated", async () => {
     const store = createMemoryStore(seedState(new Date("2026-12-01T12:00:00Z")));
     const i = iv("a", "2026-12-04T17:00:00Z");
     await store.tasks.create(prepTask(i, "2026-12-01")!);
-    expect(await ensurePrepTasks(store, [i], "2026-12-01")).toBe(0);
+    expect(await ensurePrepTasks(store, [i], "2026-12-01", undefined, TEST_NOW)).toBe(0);
     expect(preppedFrom((await store.agentRunState.get(PREP_TASKS_RUN))?.state.answer)).toEqual(["a"]);
   });
 
@@ -141,7 +144,7 @@ describe("planTasks", () => {
     expect(preppedFrom(JSON.stringify(["cal:a", "x".repeat(301), 1, "", "cal:b"]))).toEqual(["cal:a", "cal:b"]);
     const store = createMemoryStore(seedState(new Date("2026-12-01T12:00:00Z")));
     const long = { ...iv("a", "2026-12-04T17:00:00Z"), interviewId: `cal:${"y".repeat(300)}` };
-    await ensurePrepTasks(store, [long, iv("b", "2026-12-05T17:00:00Z")], "2026-12-01");
+    await ensurePrepTasks(store, [long, iv("b", "2026-12-05T17:00:00Z")], "2026-12-01", undefined, TEST_NOW);
     expect(preppedFrom((await store.agentRunState.get(PREP_TASKS_RUN))?.state.answer)).toEqual(["b"]);
   });
 

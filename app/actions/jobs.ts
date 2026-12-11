@@ -8,6 +8,7 @@ import { MINUTES_SAVED } from "@/lib/domain/agents";
 import { JOB_BOARDS } from "@/lib/domain/types";
 import { WORKDAY_SLUG, workdaySlugFrom } from "@/lib/domain/workday";
 import { firstIssue, formObject, id, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 // A Workday board takes its careers address or "tenant.wdN/site"; every other board, a plain slug.
 const NewWatch = z
@@ -23,6 +24,7 @@ const NewWatch = z
   });
 
 export async function addWatch(_: unknown, fd: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = NewWatch.safeParse(formObject(fd));
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store } = await getContext();
@@ -36,6 +38,7 @@ export async function addWatch(_: unknown, fd: FormData): Promise<ActionResult> 
 }
 
 export async function removeWatch(watchId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(watchId);
   if (!p.success) return { ok: false, error: "Bad id" };
   const { store } = await getContext();
@@ -54,6 +57,7 @@ const DraftCopied = z.object({
  * Nothing is sent: the owner pastes it into their own mail app.
  */
 export async function recordJobDraftCopied(itemId: string, company: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = DraftCopied.safeParse({ itemId, company });
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store } = await getContext();

@@ -8,6 +8,7 @@ import { rateLimit } from "@/lib/security/rateLimit";
 import { decide, isPlainOrigin, type Claims } from "@/lib/supabase/gate";
 import { createUserClient } from "@/lib/supabase/server";
 import { afterSignIn } from "@/lib/mcp/consentReturn";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 async function clientIp(): Promise<string> {
   const h = await headers();
@@ -25,6 +26,7 @@ async function isOwnerSession(db: Awaited<ReturnType<typeof createUserClient>>):
 }
 
 export async function signInWithGoogle(): Promise<void> {
+  if (publicDemo()) return;
   if (mode() !== "live") redirect("/");
   if (!rateLimit(`login:${await clientIp()}`, 10, 15 * 60_000).allowed) redirect("/login?error=rate_limited");
   const h = await headers();
@@ -46,6 +48,7 @@ export async function signInWithGoogle(): Promise<void> {
 }
 
 export async function startEnrollment(): Promise<{ ok: true; factorId: string; qr: string; secret: string } | { ok: false; error: string }> {
+  if (publicDemo()) return demoRefusal();
   if (!rateLimit(`mfa-enroll:${await clientIp()}`, 6, 10 * 60_000).allowed) return { ok: false, error: "Too many attempts. Wait 10 minutes." };
   const db = await createUserClient();
   if (!(await isOwnerSession(db))) return { ok: false, error: "Sign in first." };
@@ -62,6 +65,7 @@ export async function startEnrollment(): Promise<{ ok: true; factorId: string; q
 }
 
 export async function verifyTotp(factorId: string, code: string): Promise<{ ok: false; error: string } | never> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ factorId: z.uuid(), code: z.string().regex(/^\d{6}$/) }).safeParse({ factorId, code });
   if (!p.success) return { ok: false, error: "Enter the 6-digit code." };
   if (!rateLimit(`mfa:${await clientIp()}`, 8, 10 * 60_000).allowed) return { ok: false, error: "Too many attempts. Wait 10 minutes." };
@@ -74,6 +78,7 @@ export async function verifyTotp(factorId: string, code: string): Promise<{ ok: 
 }
 
 export async function signOutToLogin(): Promise<void> {
+  if (publicDemo()) return;
   if (mode() === "live") {
     const db = await createUserClient();
     await db.auth.signOut();

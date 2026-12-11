@@ -16,7 +16,7 @@ Press the **A** in your toolbar, then **Help me apply on this page**. A panel op
   job-application sites below (an Ashby form embedded on a company's site, for example).
 - **Finds the job** from the page's own data (the posting's structured data, the site's own title and
   company), or from your Apply Queue, never by guessing from the tab's title.
-- **Asks Atlas to answer.** The Apply Agent answers in this order: your answer bank, your answers in
+- **Asks Atlas to answer.** The Form Answerer answers in this order: your answer bank, your answers in
   Setup (work authorization, sponsorship, Gender, "how did you hear"), then Gemini for the lists and
   open questions nothing else answers. Gemini may only pick one of the form's own choices, must cite
   your resume or a fact you wrote, and leaves a question blank when it cannot back it up.
@@ -40,13 +40,16 @@ consent question for you. You press the site's own Submit.
 - **Atlas**: with a key you make in Atlas **Settings > Atlas Autofill**. Atlas keeps only its
   fingerprint. The key can only ask Atlas to answer a form, fetch your resume, and save an answer you
   corrected. Disconnect in Settings and it stops working at once. Each answered form is logged under
-  the Apply Agent and counts toward a daily cap of 20 forms with Gemini.
+  the Form Answerer and counts toward a daily cap of 20 forms with Gemini.
 - **Job sites**: the tab you are on when you press Help me apply, plus the frames of these
   job-application sites: Ashby, Greenhouse, Lever, Workday, JazzHR, Pinpoint, BambooHR, Workable,
   iCIMS, SmartRecruiters, Recruitee, Teamtailor, Gem, LinkedIn, Indeed and Glassdoor.
 
 ## Build it (once)
 
+0. Point it at your deployment: replace `https://atlas.example.com` (a placeholder) with your
+   Atlas address in `manifest.json` and in the `ATLAS` constant of `background.js`, `popup.js`
+   and the "Mark submitted" link in `panel.js`.
 1. Install **Xcode** from the Mac App Store (free), open it once, and accept the license.
 2. In Xcode, **Settings > Accounts**, add your Apple ID. A free account is enough for your
    own Mac.
@@ -56,14 +59,15 @@ consent question for you. You press the site's own Submit.
    scripts/build-safari-extension.sh
    ```
 
-   It wraps this folder in a small Mac app project at `~/engineering-projects/AtlasAutofill` and opens it in Xcode.
+   It wraps this folder in a small Mac app project at `$ATLAS_AUTOFILL_DIR` (default
+   `~/AtlasAutofill`) and opens it in Xcode.
 4. In Xcode, press ⌘1 and click the blue **Atlas Autofill** project at the top of the list.
    Under **TARGETS** there are two: **Atlas Autofill** and **Atlas Autofill Extension**. For
    each, open **Signing & Capabilities**, tick **Automatically manage signing**, and choose
    your Personal Team. Press **Run** (⌘R). If macOS asks for a password to use the signing
    key, it is your Mac login password; choose **Always Allow**. The app opens; you can close it.
 5. In Safari, **Settings > Extensions**, tick **Atlas Autofill**. Allow it on
-   atlas-optim.vercel.app when Safari asks. If it is not listed: **Settings > Advanced**,
+   your Atlas address when Safari asks. If it is not listed: **Settings > Advanced**,
    tick **Show features for web developers**, then **Develop > Allow Unsigned Extensions**.
 6. In Atlas, open **Settings** and press **Connect Atlas Autofill**. The extension picks up the
    key from that page (or paste it into the popup). Then open **Career > Apply** once so it copies

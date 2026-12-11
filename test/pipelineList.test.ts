@@ -248,7 +248,7 @@ describe("The Pipeline page", () => {
     // The Safari extension reads these two ids on any page it runs on; Setup is under /career.
     expect(setup).toContain('id="atlas-autofill-data"');
     expect(setup).toContain('id="atlas-autofill-status"');
-    expect(JSON.parse(read("extension/safari/manifest.json")).content_scripts[0].matches).toContain("https://atlas-optim.vercel.app/career*");
+    expect(JSON.parse(read("extension/safari/manifest.json")).content_scripts[0].matches).toContain("https://atlas.example.com/career*");
     for (const f of ["components/ApprovalQueue.tsx", "app/(app)/(career)/roles/page.tsx", "app/(app)/(career)/career/setup/page.tsx", "app/(app)/(career)/career/page.tsx"]) expect(read(f)).not.toMatch(/\/applications#(answers|autofill)/);
     expect(read("app/actions/career.ts")).toContain('revalidatePath("/career/setup");');
   });

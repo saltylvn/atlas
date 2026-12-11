@@ -1,7 +1,7 @@
 import "server-only";
 import { sendNotification } from "web-push";
 import type { Store } from "@/lib/data/store";
-import { env } from "@/lib/env";
+import { env, publicDemo } from "@/lib/env";
 
 // Web push to the installed iPhone/iPad app (iOS 16.4+, Home Screen apps only).
 // Payloads are end-to-end encrypted to the device by the Web Push protocol (RFC 8291);
@@ -22,6 +22,7 @@ export function isAllowedEndpoint(raw: string): boolean {
 
 export function pushConfigured(): boolean {
   const e = env();
+  if (publicDemo(e)) return false;
   return Boolean(e.VAPID_PUBLIC_KEY && e.VAPID_PRIVATE_KEY && e.ATLAS_OWNER_EMAIL);
 }
 

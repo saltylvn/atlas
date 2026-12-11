@@ -6,6 +6,7 @@ import { audit } from "@/lib/audit";
 import { getContext } from "@/lib/context";
 import { PROJECT_KINDS, PROJECT_STATUSES } from "@/lib/domain/types";
 import { firstIssue, formObject, id, localDay, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 const NewProject = z.object({
   title: z.string().trim().min(1).max(160),
@@ -28,6 +29,7 @@ function refresh() {
 }
 
 export async function createProject(_: unknown, fd: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = NewProject.safeParse({ link: "", reviewOn: "", ...formObject(fd) });
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store } = await getContext();
@@ -39,6 +41,7 @@ export async function createProject(_: unknown, fd: FormData): Promise<ActionRes
 }
 
 export async function setProjectStatus(projectId: string, status: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ projectId: id, status: z.enum(PROJECT_STATUSES) }).safeParse({ projectId, status });
   if (!p.success) return { ok: false, error: "Bad input" };
   const { store } = await getContext();
@@ -48,6 +51,7 @@ export async function setProjectStatus(projectId: string, status: string): Promi
 }
 
 export async function deleteProject(projectId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(projectId);
   if (!p.success) return { ok: false, error: "Bad id" };
   const { store } = await getContext();

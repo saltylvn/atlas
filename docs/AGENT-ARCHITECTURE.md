@@ -4,8 +4,8 @@ How Atlas's agents are built (owner's direction, 23 Nov 2026). An agent gets sma
 systems architecture, not prompt tweaking. These five levers are rules for every agent; the
 "In Atlas" lines say how each one is applied here, and what is still to build.
 
-The goal they serve: get Tyler an engineering job at his pay target, as soon as possible,
-by focusing on the best-fit roles, closing his gaps, and reading the market correctly.
+The goal they serve: get the owner an engineering job at their pay target, as soon as possible,
+by focusing on the best-fit roles, closing their gaps, and reading the market correctly.
 
 ---
 
@@ -22,7 +22,7 @@ Atlas calls something an **agent** only when it does all four:
    unexpected shape), it reads the failure, changes its input or its approach, and tries a valid
    alternative.
 4. **Scoped autonomy.** Its room to act is bounded: least-privilege tools, a step cap and a call
-   budget, checks in code, and Tyler's approval before anything leaves the app.
+   budget, checks in code, and the owner's approval before anything leaves the app.
 
 Not agents, and labeled honestly as **workflows** or **assistants**:
 
@@ -114,12 +114,12 @@ Smart agents check their own work before finishing.
 - Writer and judge are separate calls; the judge has a written checklist and its score is stored
   in the trace. Below the bar, the writer gets one revision with the judge's notes.
 - The Career Mentor's advice is graded by rules (`gradeInsight`: one step, evidenced, doable
-  today, not a repeat of what Tyler did); advice below the bar gets one rewrite with the notes,
+  today, not a repeat of what the owner did); advice below the bar gets one rewrite with the notes,
   in two slots a day (draft -> critique -> refine).
 - Memory (`agent_memory`): funnel findings and Action Taken notes become lessons, kept 21 days
   and renewed while later results say the same thing (`lib/domain/gapPlan.ts`). The Mentor and
   Pitch read them.
-- Agents only draft inside Atlas. Nothing is sent, submitted or deleted outside the app; Tyler
+- Agents only draft inside Atlas. Nothing is sent, submitted or deleted outside the app; the owner
   approves and acts.
 
 ## 5. Measure against real failures

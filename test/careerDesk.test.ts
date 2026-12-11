@@ -8,7 +8,7 @@ import type { Context } from "@/lib/context";
 import { createMemoryStore, seedState } from "@/lib/data/memory";
 import { AGENTS } from "@/lib/domain/agents";
 import { MAP_GROUPS, MAP_NODES, node } from "@/lib/domain/orchestration";
-import { AGENT_IDS } from "@/lib/domain/types";
+import { AGENT_FOLDER, AGENT_IDS } from "@/lib/domain/types";
 
 const read = (p: string) => readFileSync(join(__dirname, "..", p), "utf8");
 const NOW = new Date("2026-11-16T16:00:00Z");
@@ -20,11 +20,11 @@ function demo(time = "09:00"): Context {
 }
 
 describe("The Career desk roster", () => {
-  it("has eleven agents: four on the Career desk, every specialist reporting to the Chief of Staff, and the QA and Apply Agents to you", () => {
+  it("has eleven agents: four on the Career desk, every specialist reporting to the Chief of Staff, and the QA Agent and the Form Answerer to you", () => {
     expect(AGENTS.map((a) => a.id).sort()).toEqual([...AGENT_IDS].sort());
     expect(AGENTS.filter((a) => a.desk === "career").map((a) => a.id)).toEqual(["scout", "analyst", "career", "mentor"]);
     expect(AGENTS.filter((a) => !["chief-of-staff", "qa", "apply"].includes(a.id)).every((a) => a.reportsTo === "chief-of-staff")).toBe(true);
-    // The Apply Agent acts outside Atlas only on your go-ahead, so it answers to you, not to the orchestrator.
+    // The Form Answerer acts outside Atlas only on your go-ahead, so it answers to you, not to the orchestrator.
     expect(AGENTS.find((a) => a.id === "apply")!.reportsTo).toBeNull();
     // The reviewer is independent: it reviews the Chief of Staff too, and never uses the model it audits.
     expect(AGENTS.find((a) => a.id === "qa")).toMatchObject({ reportsTo: null, status: "live" });
@@ -47,7 +47,7 @@ describe("The Career desk roster", () => {
   });
 
   it("gives each agent written instructions", () => {
-    for (const id of AGENT_IDS) expect(read(`agents/${id}/instructions.md`).length, id).toBeGreaterThan(200);
+    for (const id of AGENT_IDS) expect(read(`agents/${AGENT_FOLDER[id] ?? id}/instructions.md`).length, id).toBeGreaterThan(200);
   });
 });
 

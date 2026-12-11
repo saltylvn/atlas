@@ -1,4 +1,4 @@
-import { applySuite } from "./suites/apply";
+import { formAnswerSuite } from "./suites/formAnswers";
 import { calendarSuite } from "./suites/calendar";
 import { careerSuite } from "./suites/career";
 import { analystSuite, applyCases, mentorSuite, scoutSuite } from "./suites/careerDesk";
@@ -35,8 +35,8 @@ export const SUITES: readonly EvalSuite[] = [chiefOfStaffSuite, calendarSuite, n
   { ...mentorSuite, cases: [...mentorSuite.cases, ...roleCases] },
   // The Pipeline: what kind each job email is and which application it belongs to, by rules alone.
   pipelineSuite,
-  // The one agent that acts outside Atlas: every limit it must keep is a case.
-  applySuite,
+  // The Form Answerer (Atlas Autofill): every limit it must keep is a case.
+  formAnswerSuite,
   // The reviewer is reviewed too: a week with one thing wrong must raise exactly that.
   qaSuite,
 ];

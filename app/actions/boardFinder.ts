@@ -6,6 +6,7 @@ import { audit } from "@/lib/audit";
 import { getContext } from "@/lib/context";
 import { rateLimit } from "@/lib/security/rateLimit";
 import { firstIssue, formObject, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 const Input = z.object({
   company: z.string().trim().min(1, "Name the company").max(80),
@@ -14,6 +15,7 @@ const Input = z.object({
 
 /** Finds a company's public job board. It adds nothing: you press Watch on what it found. */
 export async function findCompanyBoard(_: unknown, fd: FormData): Promise<ActionResult<FinderResult>> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   const p = Input.safeParse(formObject(fd));
   if (!p.success) return { ok: false, error: firstIssue(p.error) };

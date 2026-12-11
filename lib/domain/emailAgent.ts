@@ -59,7 +59,7 @@ const GENERIC = new Set(["subscription", "subscriptions", "payment", "payments",
 /**
  * What to look for in a sender for one of your entries. "Disney/Hulu" gives two
  * alternatives; "(Car Payment)" notes are ignored; generic words like "payment" or
- * "subscription" are dropped, so "North Star loan payment" looks for "north star".
+ * "subscription" are dropped, so "Blue Ridge loan payment" looks for "blue ridge".
  */
 export function matchPhrases(entry: string): string[] {
   return entry
@@ -70,9 +70,9 @@ export function matchPhrases(entry: string): string[] {
 }
 
 /**
- * The phrase and its shorter leading parts that are still distinctive: "harborview
- * insurance" also tries "harborview"; "shiny bubble car wash" also tries "shiny bubble"
- * (but not "shiny": a single word must be at least 6 letters).
+ * The phrase and its shorter leading parts that are still distinctive: "bayside
+ * insurance" also tries "bayside"; "sunny bubble car wash" also tries "sunny bubble"
+ * (but not "sunny": a single word must be at least 6 letters).
  */
 function candidates(phrase: string): string[] {
   const words = phrase.split(" ");
@@ -84,7 +84,7 @@ function candidates(phrase: string): string[] {
   return out;
 }
 
-/** True when the sender's name or domain carries the entry ("north star" matches northstarfinancial.com). */
+/** True when the sender's name or domain carries the entry ("blue ridge" matches blueridgefinancial.example). */
 export function senderMatches(entry: string, item: Pick<InboxItem, "fromName" | "fromEmail">): boolean {
   const name = ` ${norm(item.fromName)} `;
   const domain = norm(senderKey(item.fromEmail)).replace(/ /g, "");
@@ -157,7 +157,7 @@ function kindFromHeaders(item: Pick<InboxItem, "fromEmail" | "subject" | "catego
 // Finance
 
 const FINANCE_DOMAIN =
-  /^(chase|bankofamerica|bofa|wellsfargo|capitalone|americanexpress|aexp|discover|citi|citibank|usbank|ally|schwab|fidelity|vanguard|paypal|venmo|sofi|synchrony|syf|navyfederal|mountainamerica|macu|americafirst|zionsbank|goldmansachs|marcus|apple|irs|intuit|turbotax|experian|equifax|transunion|creditkarma|northstarfinancial|northstar|lakeshorefinancial|harborview|geico|statefarm|allstate)\.[a-z.]+$/;
+  /^(chase|bankofamerica|bofa|wellsfargo|capitalone|americanexpress|aexp|discover|citi|citibank|usbank|ally|schwab|fidelity|vanguard|paypal|venmo|sofi|synchrony|syf|navyfederal|goldmansachs|marcus|apple|irs|intuit|turbotax|experian|equifax|transunion|creditkarma|northstarfinancial|northstar|lakeshorefinancial|harborview|geico|statefarm|allstate)\.[a-z.]+$/;
 const FINANCE_SUBJECT = /\b(statement|bill(ing)?|payment|autopay|auto-pay|invoice|balance|due date|past due|credit card|deposit|withdrawal|transaction|account alert|overdraft|transfer|tax(es)?|premium|policy|loan)\b/i;
 const BILLING = /\b(membership|prime|subscription|renew(al|s|ed)?|billing|payment|charge|plan|receipt|invoice|statement|due|policy|premium)\b/i;
 

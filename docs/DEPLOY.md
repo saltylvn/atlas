@@ -1,6 +1,23 @@
 # Going live
 
-Supabase (database + auth) and Vercel (hosting), the same stack as your other apps. About 30 minutes.
+Supabase (database + auth) and Vercel (hosting). About 30 minutes.
+
+## Public demo on Vercel
+
+A read-only copy anyone can open, with fictional data and no secrets. It needs no Supabase project.
+
+1. In Vercel: **Add New → Project**, import `saltylvn/atlas` from GitHub (or your fork). The Hobby (free) plan is enough.
+2. Under **Environment Variables**, set exactly one: `ATLAS_PUBLIC_DEMO` = `1`. Add nothing else: no Supabase, model, Gmail or push keys.
+3. Deploy. Check `/` shows the "Demo with fictional data" banner and `/login` answers 404.
+
+What the flag guarantees (`lib/env.ts`, `proxy.ts`, `lib/publicDemo.ts`; tested in `test/publicDemo.test.ts`):
+
+- Demo mode with the fictional seed in `lib/data/memory.ts`, even if database settings are present.
+- No outside calls: the Supabase clients refuse, Gmail/IMAP, push, Claude and Gemini report off, and `safeFetch` refuses every request. Model features use their offline fallback; weather, news and job feeds show as unavailable.
+- Every server action returns "Demo is read-only" before it opens the store.
+- Sign-in, MFA, OAuth, setup and every machine route (cron, capture, extension, MCP, exports) answer 404. Kept: the pages, `/api/health`, two read-only routes the pages call, and the public MCP demo at `/api/mcp-demo` (fictional and rate-limited).
+- A dismissible banner on every page.
+- The Apply Queue (the approvals card on Career, the Ready for you card and every link to the queue) is hidden, and the MCP demo leaves out `apply_queue` and `job_snapshot`.
 
 ## 1. Supabase
 

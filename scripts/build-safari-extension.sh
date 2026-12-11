@@ -5,7 +5,7 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
-out="${ATLAS_AUTOFILL_DIR:-$HOME/engineering-projects/AtlasAutofill}"
+out="${ATLAS_AUTOFILL_DIR:-$HOME/AtlasAutofill}"
 
 if ! xcrun --find safari-web-extension-converter >/dev/null 2>&1; then
   echo "Xcode is needed. Install it from the Mac App Store, open it once, then run:"

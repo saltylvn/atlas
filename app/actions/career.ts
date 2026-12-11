@@ -46,6 +46,7 @@ import { applyFacts } from "@/lib/domain/outcomes";
 import { resumeTexts } from "@/lib/domain/resumeScore";
 import type { Store } from "@/lib/data/store";
 import type { JobMatch } from "@/lib/domain/types";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 // The Applications Agent's owner actions. Nothing here applies to a job: Atlas is on
 // Semi-Automation, so you open the posting and submit yourself, then mark it submitted.
@@ -64,6 +65,7 @@ function refresh() {
  * is taken back. Thumbs also steer how later matches are ranked. See `thumbStep`.
  */
 export async function rateMatch(matchId: string, rating: number): Promise<ActionResult<{ queued: boolean }>> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ matchId: id, rating: z.union([z.literal(-1), z.literal(0), z.literal(1), z.literal(2)]) }).safeParse({ matchId, rating });
   if (!p.success) return { ok: false, error: "Bad input" };
   const ctx = await getContext();
@@ -95,6 +97,7 @@ export async function rateMatch(matchId: string, rating: number): Promise<Action
  * submitted, and LinkedIn, Indeed and Glassdoor are never read.
  */
 export async function readPostingsNow(): Promise<ActionResult<{ read: number }>> {
+  if (publicDemo()) return demoRefusal();
   if (!rateLimit("read-postings", 6, 10 * 60_000).allowed) return { ok: false, error: "Read a lot just now. Try again in a few minutes." };
   const ctx = await getContext();
   // The demo has no key and reaches no site: it reads a made-up posting, so the kit shows what a read adds.
@@ -114,6 +117,7 @@ export async function readPostingsNow(): Promise<ActionResult<{ read: number }>>
  * one-search version instead.
  */
 export async function researchCompany(approvalId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(approvalId);
   if (!p.success) return { ok: false, error: "Bad input" };
   if (!rateLimit("brief-research", 6, 10 * 60_000).allowed) return { ok: false, error: "Researched a lot just now. Try again in a few minutes." };
@@ -141,6 +145,7 @@ export async function researchCompany(approvalId: string): Promise<ActionResult>
  * 👎 so Atlas shows fewer like it (`notAGoodFit`).
  */
 export async function markNotAGoodFit(approvalId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(approvalId);
   if (!p.success) return { ok: false, error: "Bad input" };
   const { store, now } = await getContext();
@@ -157,6 +162,7 @@ export async function markNotAGoodFit(approvalId: string): Promise<ActionResult>
  * drop it.
  */
 export async function decideApproval(approvalId: string, decision: "submitted" | "approve" | "reject"): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ approvalId: id, decision: z.enum(["submitted", "approve", "reject"]) }).safeParse({ approvalId, decision });
   if (!p.success) return { ok: false, error: "Bad input" };
   const { store, today, now } = await getContext();
@@ -233,6 +239,7 @@ const Flags = z.object({ applicationId: id, tailored: z.boolean().nullable(), wa
  * this job, and whether you knew someone there. The funnel compares reply rates by both.
  */
 export async function setApplicationFlags(applicationId: string, flags: { tailored: boolean | null; warm: boolean | null }): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = Flags.safeParse({ applicationId, ...flags });
   if (!p.success) return { ok: false, error: "Bad input" };
   const { store } = await getContext();
@@ -254,6 +261,7 @@ const NewApplication = z.object({
 
 /** Adds an application you made outside Atlas. */
 export async function addApplication(_: unknown, fd: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = NewApplication.safeParse(formObject(fd));
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store, today, now } = await getContext();
@@ -277,6 +285,7 @@ export async function addApplication(_: unknown, fd: FormData): Promise<ActionRe
 
 /** Moves an application to another column on the board. */
 export async function setApplicationStatus(appId: string, status: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ appId: id, status: z.enum(APPLICATION_STATUSES) }).safeParse({ appId, status });
   if (!p.success) return { ok: false, error: "Bad input" };
   const { store, today, now } = await getContext();
@@ -297,6 +306,7 @@ export async function setApplicationStatus(appId: string, status: string): Promi
  * offered for that email: it is worked out again here, not taken from the page.
  */
 export async function placeJobMail(messageId: string, choice: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ messageId: z.string().min(1).max(200), choice: z.union([z.literal("new"), id]) }).safeParse({ messageId, choice });
   if (!p.success) return { ok: false, error: "Bad input" };
   const ctx = await getContext();
@@ -328,6 +338,7 @@ export async function placeJobMail(messageId: string, choice: string): Promise<A
  * them. The only thing a session may change on a notification (docs/design-pipeline.md, 5.7).
  */
 export async function markHeardBackSeen(applicationId?: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ applicationId: id.optional() }).safeParse({ applicationId });
   if (!p.success) return { ok: false, error: "Bad input" };
   const { store, now } = await getContext();
@@ -341,6 +352,7 @@ export async function markHeardBackSeen(applicationId?: string): Promise<ActionR
  * name it. The target role is worked out from the title unless you pick one.
  */
 export async function setApplicationRole(appId: string, role: string, targetRole: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ appId: id, role: z.string().trim().min(2).max(160), targetRole: z.string().trim().max(80) }).safeParse({ appId, role, targetRole });
   if (!p.success) return { ok: false, error: "Type the role, between 2 and 160 characters." };
   const { store, settings } = await getContext();
@@ -364,6 +376,7 @@ export async function setApplicationRole(appId: string, role: string, targetRole
  * cannot make an interview invite: it is logged as a reply (docs/design-pipeline.md, 13).
  */
 export async function findPastApplications(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   if (!rateLimit("find-past-applications", 3, 10 * 60_000).allowed) return { ok: false, error: "Try again in a few minutes." };
   const ctx = await getContext();
   let items;
@@ -397,6 +410,7 @@ export async function findPastApplications(): Promise<ActionResult> {
 
 /** Saves your answer bank. Unknown questions are ignored; each answer is kept short. */
 export async function saveAnswers(answers: Record<string, string>): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const ids = ANSWER_BANK.map((q) => q.id);
   const p = z.record(z.string(), z.string().max(3000)).safeParse(answers);
   if (!p.success) return { ok: false, error: "Each answer can be up to 3,000 characters." };
@@ -412,6 +426,7 @@ export async function saveAnswers(answers: Record<string, string>): Promise<Acti
 
 /** Saves which skills you already have, so Atlas can tell your skill gaps apart. */
 export async function setSkills(have: string[]): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const known = new Set(SKILLS.map((x) => x.name));
   const p = z.array(z.string().max(60)).max(80).safeParse(have);
   if (!p.success) return { ok: false, error: "Bad input" };
@@ -425,6 +440,7 @@ export async function setSkills(have: string[]): Promise<ActionResult> {
 
 /** How a job match fits your resume, and which resume to send. A read: it changes nothing. */
 export async function matchFit(matchId: string): Promise<ActionResult<FitResult>> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(matchId);
   if (!p.success) return { ok: false, error: "Bad input" };
   const ctx = await getContext();
@@ -445,6 +461,7 @@ export async function matchFit(matchId: string): Promise<ActionResult<FitResult>
  * Career Mentor's next reviews; addresses and phone numbers are stripped before it is stored.
  */
 export async function setInsightStatus(insightId: string, status: string, note?: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ insightId: id, status: z.enum(["new", "done", "dismissed"]), note: z.string().max(2000).optional() }).safeParse({ insightId, status, note });
   if (!p.success) return { ok: false, error: "Bad input" };
   const { store } = await getContext();
@@ -457,6 +474,7 @@ export async function setInsightStatus(insightId: string, status: string, note?:
 
 /** A Mentor insight's "do today" as today's Plan task, never twice while the first is open. */
 export async function insightToPlan(insightId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(insightId);
   if (!p.success) return { ok: false, error: "Bad input" };
   const { store, today } = await getContext();
@@ -472,6 +490,7 @@ export async function insightToPlan(insightId: string): Promise<ActionResult> {
 
 /** A follow-up due on an application as today's Plan task, never twice while the first is open. */
 export async function followUpToPlan(applicationId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(applicationId);
   if (!p.success) return { ok: false, error: "Bad input" };
   const { store, today } = await getContext();
@@ -494,6 +513,7 @@ const InterviewId = z.string().min(1).max(300);
  * interview is recorded as prepped, so the hourly sync never adds it again (lib/agents/prepTasks.ts).
  */
 export async function prepToPlan(interviewId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = InterviewId.safeParse(interviewId);
   if (!p.success) return { ok: false, error: "Bad input" };
   const ctx = await getContext();
@@ -520,6 +540,7 @@ export async function prepToPlan(interviewId: string): Promise<ActionResult> {
 
 /** Your LinkedIn headline and About, pasted for the Career Mentor to review. Addresses, links and phone numbers are stripped before it is stored. */
 export async function saveProfileText(text: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.string().max(12_000).safeParse(text);
   if (!p.success) return { ok: false, error: "Keep it under 12,000 characters" };
   const { store } = await getContext();
@@ -543,6 +564,7 @@ const SavedJob = z.object({
  * text, puts the job in the Apply Queue as an apply kit, and never opens the link itself.
  */
 export async function saveJob(_: unknown, fd: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = SavedJob.safeParse(formObject(fd));
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const ctx = await getContext();
@@ -594,6 +616,7 @@ export async function saveJob(_: unknown, fd: FormData): Promise<ActionResult> {
  * for comes from your settings. Nothing is applied to or sent.
  */
 export async function findMoreJobs(): Promise<ActionResult<{ found: number }>> {
+  if (publicDemo()) return demoRefusal();
   // The feeds are cached for about half an hour, so pressing again soon reads nothing new.
   if (!rateLimit("find-more-jobs", 6, 10 * 60_000).allowed) return { ok: false, error: "Searched a lot just now. Try again in a few minutes." };
   const ctx = await getContext();
@@ -619,6 +642,7 @@ export async function findMoreJobs(): Promise<ActionResult<{ found: number }>> {
  * drafts are returned to the form for you to edit; nothing is saved until you press Save.
  */
 export async function draftAnswersFromResume(): Promise<ActionResult<{ drafts: Record<string, string>; from: string }>> {
+  if (publicDemo()) return demoRefusal();
   if (!rateLimit("answer-drafts", 6, 10 * 60_000).allowed) return { ok: false, error: "Drafted a lot just now. Try again in a few minutes." };
   const ctx = await getContext();
   let text = DEMO_RESUME_TEXT;
@@ -643,6 +667,7 @@ export async function draftAnswersFromResume(): Promise<ActionResult<{ drafts: R
 
 /** "What I'd bring" to one queued job, drafted by the AI model from your resume passages. Shown to copy; never stored. */
 export async function draftBringForApproval(approvalId: string): Promise<ActionResult<{ text: string }>> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(approvalId);
   if (!p.success) return { ok: false, error: "Bad input" };
   if (!rateLimit("answer-draft", 6, 60_000).allowed) return { ok: false, error: "That is a lot of drafts. Try again in a minute." };

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { publicDemo } from "@/lib/env";
 import { RewriteFollowUp } from "@/components/client/RewriteFollowUp";
 import type { Context } from "@/lib/context";
 import { PERFECT } from "@/lib/domain/applications";
@@ -52,6 +53,8 @@ function LevelPill({ title, detail, maxYears, stage }: { title: string; detail: 
 }
 
 export async function ApprovalQueue({ ctx }: { ctx: Pick<Context, "store" | "settings" | "now" | "mode" | "today"> }) {
+  // The public demo hides the Apply Queue: its redesign is still open (docs/DEPLOY.md, Public demo).
+  if (publicDemo()) return null;
   const { store, settings, now, mode, today } = ctx;
   const maxYears = maxYearsOf(settings);
   const stage = stageOf(settings);

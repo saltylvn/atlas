@@ -23,7 +23,7 @@ export type BillStatus = "alert" | "due" | "autopay" | "renewal" | "statement" |
 export interface FinanceBill {
   /** The subscription as you wrote it in Settings, or the sender's name. */
   name: string;
-  /** Sender domain, e.g. "harborview.com". */
+  /** Sender domain, e.g. "bayside.example". */
   key: string;
   status: BillStatus;
   /** Dollars, from the latest email that names an amount. */
@@ -285,7 +285,7 @@ const STATUS_LABEL: Record<BillStatus, string> = {
   paid: "Paid",
 };
 
-/** One line for a bill: "Harborview: Due $142.18 on 2026-11-20". */
+/** One line for a bill: "Bayside: Due $142.18 on 2026-11-20". */
 export function billLine(b: FinanceBill): string {
   const bits = [STATUS_LABEL[b.status], b.amount !== null ? money(b.amount) : "", b.dueOn ? `on ${b.dueOn}` : ""].filter(Boolean).join(" ");
   return `${b.name}: ${bits}`;
