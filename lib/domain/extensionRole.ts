@@ -3,7 +3,7 @@
 //
 // Rules first, the model only when the rules cannot decide (lib/agents/extensionRole.ts):
 //   1. the role you picked in the panel's Role list;
-//   2. the role your Apply Queue gave this job;
+//   2. the role your Jobs you want gave this job;
 //   3. the job title matched to your roles' titles (roleFor, the Scout's own rule);
 //   4. the model's guess from the title and the posting, one of your roles or nothing;
 //   5. your first role.
@@ -24,7 +24,7 @@ export interface RolePick {
 /** What the panel says under the Role list. */
 export const ROLE_HOW: Record<RoleHow, string> = {
   you: "You picked it",
-  queue: "From your Apply Queue",
+  queue: "From your jobs you want",
   title: "The job title matches it",
   ai: "Guessed by AI from the page",
   first: "Your first role: nothing on the page decided it",

@@ -9,7 +9,7 @@ import { followUpsDue } from "./careerPrep";
 import { prepOnPlan, prepTask, shownRole } from "./planTasks";
 import { referralsFor } from "./referrals";
 import type { TopJob } from "./topTen";
-import type { Application, Approval, Contact, LocalDate, TrackedInterview } from "./types";
+import type { Application, Contact, LocalDate, TrackedInterview } from "./types";
 
 /** How many jobs the card asks you to apply to. */
 export const HUNT_APPLY = 3;
@@ -19,8 +19,8 @@ export const HUNT_DAYS = 7;
 export interface HuntToday {
   apply: TopJob[];
   interviews: { interviewId: string; company: string; role: string; round: string; start: string; prepOnPlan: boolean }[];
-  /** Due a follow-up with no draft yet (Add to Plan), or with a draft still waiting in the Apply Queue (draft: true). */
-  followUps: { id: string; company: string; role: string; draft: boolean }[];
+  /** Applications quiet for a week: a reminder to follow up yourself. */
+  followUps: { id: string; company: string; role: string }[];
   referrals: { name: string; contactId: string; jobId: string; company: string; title: string }[];
   appliedToday: number;
   goal: number;
@@ -31,7 +31,6 @@ export interface HuntInput {
   top: readonly TopJob[];
   interviews: readonly TrackedInterview[];
   applications: readonly Application[];
-  approvals: readonly Approval[];
   contacts: readonly Contact[];
   tasks: readonly { title: string; status: string; day?: string | null }[];
   /** Interview ids already given a prep task (lib/agents/prepTasks.ts loadPrepped). */
@@ -66,12 +65,8 @@ export function huntToday(input: HuntInput): HuntToday {
     })
     .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
 
-  // Due with no draft yet, then those whose follow-up draft waits in the Apply Queue (the hourly sync drafts one for each due application).
-  const waiting = new Set(input.approvals.filter((a) => a.kind === "follow-up" && a.status === "pending" && a.applicationId).map((a) => a.applicationId!));
-  const followUps = [
-    ...followUpsDue([...input.applications], [...input.approvals], today).map((a) => ({ id: a.id, company: a.company, role: a.role, draft: false })),
-    ...input.applications.filter((a) => a.status === "applied" && waiting.has(a.id)).map((a) => ({ id: a.id, company: a.company, role: a.role, draft: true })),
-  ];
+  // Applications quiet for a week: a reminder to follow up yourself.
+  const followUps = followUpsDue([...input.applications], today).map((a) => ({ id: a.id, company: a.company, role: a.role }));
 
   // One line per contact per job, in the order of the jobs; the jobs are the ones on the card.
   const groups = referralsFor(apply, input.contacts.filter((c) => c.name.trim() !== ""));

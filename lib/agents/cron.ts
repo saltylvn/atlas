@@ -66,7 +66,7 @@ export async function handleCron(request: NextRequest, wanted: "morning" | "afte
     }
     const res = await runNightShift(ctx, { trigger: "schedule", persist: store, honorPause: true });
     const failed = "missing" in res && res.missing === "failed";
-    await audit(store, { actor: "system", action: "cron.night", target: "night-shift", detail: "missing" in res ? res.missing : `${res.researched.length} researched, ${res.tailored.length} tailored: ${res.stopped}`.slice(0, 200), outcome: failed ? "error" : "success" });
+    await audit(store, { actor: "system", action: "cron.night", target: "night-shift", detail: "missing" in res ? res.missing : res.stopped.slice(0, 200), outcome: failed ? "error" : "success" });
     return NextResponse.json({ ok: !failed, night: "missing" in res ? res.missing : res.stopped });
   }
   if (wanted === "qa") {

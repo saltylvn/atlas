@@ -97,7 +97,8 @@ export interface QaInput {
   briefs: readonly { forDate: LocalDate; slot: BriefSlot; createdAt: string }[];
   connections: readonly { provider: string; status: "active" | "error"; lastSyncAt: string | null; lastError?: string | null }[];
   applications: readonly { role: string }[];
-  approvals: readonly { status: string; createdAt: string }[];
+  /** Jobs you want and have not applied to. */
+  wanted: readonly { createdAt: string }[];
   /** Career Mentor insights from the last two weeks. */
   insights: readonly { area: string; status: string; forDate: LocalDate }[];
   paused: readonly { agent: AgentId; paused: boolean; updatedAt: string }[];
@@ -344,12 +345,12 @@ export function qaReview(input: QaInput): QaReport {
   check("pipeline", "Every application names its role", unnamed === 0, `${input.applications.length - unnamed} of ${input.applications.length} named`);
 
   const waitDays = (iso: string) => Math.floor((now.getTime() - Date.parse(iso)) / 86_400_000);
-  const old = input.approvals.filter((a) => a.status === "pending" && waitDays(a.createdAt) > 3);
+  const old = input.wanted.filter((a) => waitDays(a.createdAt) > 3);
   if (old.length) {
     const oldest = Math.max(...old.map((a) => waitDays(a.createdAt)));
-    add({ key: "queue:old", area: "pipeline", severity: old.length >= 5 || oldest >= 7 ? "medium" : "low", title: `${plural(old.length, "item")} in your apply queue ${old.length === 1 ? "has" : "have"} waited more than 3 days`, evidence: [`Oldest: ${plural(oldest, "day")}`, `${input.approvals.filter((a) => a.status === "pending").length} waiting in all`], fix: "Clear the oldest first. A 👎 on a job you no longer want takes it out, so the queue stays honest." });
+    add({ key: "queue:old", area: "pipeline", severity: old.length >= 5 || oldest >= 7 ? "medium" : "low", title: `${plural(old.length, "job")} you want ${old.length === 1 ? "has" : "have"} waited more than 3 days`, evidence: [`Oldest: ${plural(oldest, "day")}`, `${input.wanted.length} waiting in all`], fix: "Apply to the oldest first, then press I applied. A 👎 on a job you no longer want keeps the list honest." });
   }
-  check("pipeline", "Nothing has waited long in your apply queue", old.length === 0, `${input.approvals.filter((a) => a.status === "pending").length} waiting, ${old.length} for more than 3 days`);
+  check("pipeline", "Nothing has waited long in the jobs you want", old.length === 0, `${input.wanted.length} waiting, ${old.length} for more than 3 days`);
 
   const dismissed = new Map<string, number>();
   for (const i of input.insights) if (i.status === "dismissed" && i.forDate >= addDays(today, -13)) dismissed.set(i.area, (dismissed.get(i.area) ?? 0) + 1);

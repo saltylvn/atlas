@@ -1,6 +1,6 @@
 // What Atlas keeps from a job posting it reads for you. Pure.
 //
-// When you give a job a 👍 its apply kit waits in an apply queue. Atlas then reads the
+// When you give a job a 👍 it waits in Jobs you want. Atlas then reads the
 // full posting (lib/integrations/firecrawl.ts) and adds a few facts to the kit: the
 // experience it asks for, the skills it names, the pay it states, where the work is done,
 // and anything to watch for. You see them before you decide to apply.
@@ -166,7 +166,7 @@ export function postingFacts(raw: string): PostingFacts {
 }
 
 // ---------------------------------------------------------------------------
-// The facts as lines in an apply kit
+// The facts as lines
 
 const HEAD = /^From the posting \(read \d{4}-\d{2}-\d{2}\)/m;
 const NOT_READ = /^Posting not read: /m;

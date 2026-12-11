@@ -11,7 +11,7 @@ import { decideRows, type DecideRow } from "@/lib/domain/marketDecide";
 import { payPrefs, type PayPrefs } from "@/lib/domain/searchProfile";
 import type { TargetRole } from "@/lib/domain/targetRoles";
 import type { TechPosting } from "@/lib/domain/techMarket";
-import type { Application, Approval, Contact, JobMatch, LocalDate } from "@/lib/domain/types";
+import type { Application, Contact, JobMatch, LocalDate } from "@/lib/domain/types";
 import { recentTech } from "@/lib/marketData";
 
 // The one loader for career data. Each agent, page and MCP tool used to read matches, postings,
@@ -25,7 +25,6 @@ export const CAREER_WINDOWS = { matches: 45, postings: 35, active: 7 } as const;
 
 export interface CareerContext {
   today: LocalDate;
-  kits: Approval[];
   /** Matches shown in the last CAREER_WINDOWS.matches days. */
   matches: JobMatch[];
   /** Jobs you marked Perfect fit, however long ago. */
@@ -45,7 +44,7 @@ export interface CareerContext {
   gaps: MarketGap[];
   /** Everyone in your contacts, for who you know at a company (lib/domain/referrals.ts). */
   contacts: Contact[];
-  /** The reads that failed ("approvals", "matches", "perfect", "postings", "report", "applications", "contacts", "skills"); what they cover is empty above. */
+  /** The reads that failed ("matches", "perfect", "postings", "report", "applications", "contacts", "skills"); what they cover is empty above. */
   failed: string[];
 }
 
@@ -56,8 +55,7 @@ export async function loadCareerContext(ctx: Pick<Context, "mode" | "userId" | "
     failed.push(name);
     return empty;
   };
-  const [kits, matches, perfect, postings, report, applications, contacts, mySkills] = await Promise.all([
-    ctx.store.approvals.list().catch(soft<Approval[]>("approvals", [])),
+  const [matches, perfect, postings, report, applications, contacts, mySkills] = await Promise.all([
     ctx.store.jobMatches.since(addDays(ctx.today, -CAREER_WINDOWS.matches)).catch(soft<JobMatch[]>("matches", [])),
     ctx.store.jobMatches.perfect().catch(soft<JobMatch[]>("perfect", [])),
     opts.postings === false ? Promise.resolve<TechPosting[]>([]) : recentTech(ctx, addDays(ctx.today, -CAREER_WINDOWS.postings)).catch(soft<TechPosting[]>("postings", [])),
@@ -75,7 +73,6 @@ export async function loadCareerContext(ctx: Pick<Context, "mode" | "userId" | "
   const gaps = report?.report.gaps ?? [];
   return {
     today: ctx.today,
-    kits,
     matches,
     perfect,
     postings,

@@ -17,7 +17,7 @@ Calendar    News    Finance    Email      Applications   Scout ──▶ Analyst
 | --- | --- | --- | --- | --- |
 | **Scout** | Record the market: every full-time posting that is one of your roles, with pay, place and skills. No opinions. | Rules, $0 | Every 2-hour sync | `market_postings` |
 | **Analyst** | Demand and pay per role, the skills asked for most, where you fit best, your gaps. | Rules for every number; the model may word it | Once a day, with the morning brief | `market_reports` |
-| **Applications** (id `career`) | The day's picks (full-time roles only), resume match, apply kits, tracking, follow-ups. | Rules; the model for the fit check | With each brief | `job_matches`, `applications`, `approvals` |
+| **Applications** (id `career`) | The day's picks (full-time roles only), resume match, Jobs you want, tracking, follow-ups. | Rules; the model for the fit check | With each brief | `job_matches`, `applications` |
 | **Mentor** | Review the whole hunt and say the one or two things that matter most. Advises only. | Rules for facts; the model for judgment | Morning brief, 2 PM brief, about 6 PM | `mentor_insights` |
 
 Rules that keep it reliable:
@@ -78,9 +78,7 @@ part-time and hourly postings are left out by every agent. The day has a small p
 (3 applications by default):
 
 - **Apply today** (Career page): the best new matches, at most what is left of the
-  plan, one per company, never one you passed on. A 👍 sends a job to the Approval
-  Queue as an apply kit: the listing, the matched resume, your answers tailored to the
-  job, and **How do I fit?**.
+  plan, one per company, never one you passed on. A 👍 saves a job to **Jobs you want**: the listing, the matched resume and **How do I fit?**. When you have applied on the company's site, press **I applied** and it goes on the Pipeline.
 - **Find more jobs for Atlas to apply for** and **Find more jobs to apply for on MacBook** (the two search buttons above Good fits, and a link from each brief's matches): a search you start
   yourself, when you have time to review more than the briefs brought. One press sets the
   Career desk to work: the Scout records the postings, the Analyst refreshes its report when
@@ -89,16 +87,9 @@ part-time and hourly postings are left out by every agent. The day has a small p
   days, and no brief counts or repeats them. Press again for the next 5; when every
   posting that fits has been shown, it says so. The feeds are cached for about half an
   hour, so pressing again right away draws from the same postings, further down the list.
-- **The posting, read for you**: a 👍 puts the job's apply kit in the Apply Queue, and
-  the Applications Agent then reads the full posting through Firecrawl and adds what it
-  asks for to the kit: experience, skills, pay, remote or hybrid or on-site, and what to
-  watch for (for example "asks for more experience than a junior to mid level role
-  usually does"). You see it before you spend time applying. Only facts found by rules are
-  kept; the posting's own text is never stored or given to a model. Never LinkedIn, Indeed
-  or Glassdoor. Free plan, 1,000 pages a month; see [INTEGRATIONS.md](INTEGRATIONS.md).
 - **Save a job**: LinkedIn, Indeed and Glassdoor have no public feed and forbid
   scraping, so those jobs come in by paste. You give the link and the description; Atlas
-  reads the skills and pay from the text, builds the kit, and never opens the link.
+  reads the skills and pay from the text, saves it to Jobs you want, and never opens the link.
 - **You submit.** There is no auto-apply: most forms forbid it, and a wrong application
   cannot be recalled.
 
@@ -168,12 +159,12 @@ An answer outside those bounds is dropped and the rules' proposal stands. If Gem
   resume sync set up, the Applications Agent mirrors it from Figma each evening, so you
   only edit the design (see [INTEGRATIONS.md](INTEGRATIONS.md), "Figma and the resume sync").
 - **LinkedIn text** pasted on Growth. Nothing is read from LinkedIn.
-- **Answers** in the answer bank (Career, Setup), so every apply kit is ready to paste. Contact
-  details are kept for autofill only; every other answer goes in each kit. **Draft from my
+- **Answers** in the answer bank (Career, Setup), so every answer is ready to paste. Contact
+  details are kept for autofill only; every other answer is offered for each job. **Draft from my
   resume** fills the empty boxes from your Master Resume in Notion, by rules and in its own
   words; nothing is saved until you press Save. Work authorization, salary and "why
   are you looking" are never drafted, and demographic or EEO questions are not in the bank
-  at all. In the Apply Queue each job's kit also offers the summary of the resume that
+  at all. On a job you want, the answers also offer the summary of the resume that
   matches its role, beside your own intro, and **Draft with AI** writes "what I'd bring"
   for that job from your resume passages: one budgeted call, citations checked, every
   number checked against the resume, shown to copy and never stored.

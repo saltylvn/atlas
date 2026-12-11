@@ -41,12 +41,12 @@ export async function qaInput(ctx: Context, persist: Store): Promise<QaInput> {
   // A day more than the window, so a run that started just before it still pairs with its end.
   const since = new Date(now.getTime() - (QA_WINDOW_DAYS + 1) * 86_400_000).toISOString();
   const days = Array.from({ length: QA_WINDOW_DAYS }, (_, i) => addDays(from, i));
-  const [runs, briefs, connections, applications, approvals, insights, paused, aiCalls, earlier, refused] = await Promise.all([
+  const [runs, briefs, connections, applications, wanted, insights, paused, aiCalls, earlier, refused] = await Promise.all([
     store.agentRuns.since(since).catch(() => []),
     Promise.all(days.map((d) => store.briefs.forDate(d).catch(() => []))).then((rows) => rows.flat().map((b) => ({ forDate: b.forDate, slot: b.slot, createdAt: b.createdAt }))),
     store.connections.list().catch(() => []),
     store.applications.list().catch(() => []),
-    store.approvals.list().catch(() => []),
+    store.jobMatches.since(addDays(today, -45)).then((rows) => rows.filter((m) => m.status === "pursuing" && m.rating >= 1)).catch(() => []),
     store.mentor.since(addDays(today, -13)).catch(() => []),
     store.agentState.list().catch(() => []),
     store.aiUsage.since(since).catch(() => []),
@@ -67,7 +67,8 @@ export async function qaInput(ctx: Context, persist: Store): Promise<QaInput> {
         briefsSaved: briefs.length,
         briefsMarked: days.reduce((sum, d) => sum + briefedSlots(ledger, d, settings.timezone).length, 0),
         insights,
-        approvals,
+        wanted,
+        applied: applications.filter((a) => (a.appliedOn ?? "") >= from).length,
         due: contactsDue(contacts, today).length,
         handedOff: messages.filter((m) => m.status === "handed_off").map((m) => m.handedOffAt),
       }),
@@ -82,7 +83,7 @@ export async function qaInput(ctx: Context, persist: Store): Promise<QaInput> {
     briefs,
     connections,
     applications,
-    approvals,
+    wanted,
     insights,
     paused,
     aiCalls,

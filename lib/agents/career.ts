@@ -11,16 +11,13 @@ import { heardAt } from "@/lib/domain/pipeline";
 import type { Scorecard } from "@/lib/domain/careerPrep";
 import { candidates, careerAgentReport, notFullTimeCount, payLabel, pick, roleFor, seniorCount, tasteFrom, type Candidate, type CareerAgentResult, type CareerPrefs } from "@/lib/domain/careerAgent";
 import { MORE_COUNT, MORE_LOCAL_SEATS, ON_DEMAND_SLOT } from "@/lib/domain/moreMatches";
-import { acceptPolish, emailDate, followUpEmail, followUpsDue, isOldFollowUp, isScorecardDay, spokenRole, weeklyScorecard, type FollowUp } from "@/lib/domain/careerPrep";
-import { takeAiCall } from "@/lib/ai/budget";
-import { structuredWithin } from "@/lib/ai/model";
-import { followUpData, followUpTask, FollowUpOut } from "@/lib/ai/prompts";
+import { followUpsDue, isScorecardDay, weeklyScorecard, type FollowUp } from "@/lib/domain/careerPrep";
 import { prefsFrom, tagInbox } from "@/lib/domain/emailAgent";
 import { readVerdict, roleFromText } from "@/lib/domain/jobMailText";
 import { readJobMailTexts } from "@/lib/connections/google";
 import { MAX_TEXTS_PER_RUN } from "@/lib/integrations/gmailImap";
 import { addDays } from "@/lib/domain/dates";
-import { applyFacts, levelOf, linkKit } from "@/lib/domain/outcomes";
+import { applyFacts, levelOf, linkWanted } from "@/lib/domain/outcomes";
 import { resumeTexts } from "@/lib/domain/resumeScore";
 import { contactForCompany } from "@/lib/domain/career";
 import { extractSkills, isFirstWeekdayOfMonth, portfolioProject, skillDemand, skillGaps, type PortfolioProject } from "@/lib/domain/skills";
@@ -161,17 +158,16 @@ export async function readNewJobMail(ctx: Context, persist: Store): Promise<JobM
  * applying" email adds the application; replies, interview invites and rejections move
  * it along. `persist` writes; nothing is logged twice.
  */
-/** Facts for an email-logged application from the queued job it matches, or none (lib/domain/outcomes.ts). */
+/** Facts for an email-logged application from the wanted job it matches, or none (lib/domain/outcomes.ts). */
 async function linkerFor(persist: Store): Promise<(a: Pick<Application, "company" | "appliedOn" | "role"> & { createdAt?: string }) => Partial<Application>> {
-  const [kits, matches, rows, contacts] = await Promise.all([
-    persist.approvals.list().catch(() => []),
+  const [matches, rows, contacts] = await Promise.all([
     persist.jobMatches.since(addDays(new Date().toISOString().slice(0, 10), -30)).catch(() => []),
     persist.knowledge.bySource("resume", 400).catch(() => []),
     persist.contacts.list().catch(() => []),
   ]);
   const resumes = resumeTexts(rows);
   return (a) => {
-    const m = linkKit({ ...a, createdAt: a.createdAt ?? new Date().toISOString() }, kits, matches);
+    const m = linkWanted({ ...a, createdAt: a.createdAt ?? new Date().toISOString() }, matches);
     if (!m) return { level: levelOf(a.role || "") };
     const f = applyFacts({ title: m.title, postedAt: m.postedAt, role: m.role, resumes, knowSomeone: Boolean(contactForCompany(m.company, contacts)) });
     return { level: f.level, postedOn: f.postedOn, resumeVersion: f.resumeVersion, ...(f.warm ? { warm: true } : {}) };
@@ -183,7 +179,7 @@ async function linkerFor(persist: Store): Promise<(a: Pick<Application, "company
  * (one event per email, whether or not it moved anything). Returns the board afterwards.
  */
 export async function saveTracked(persist: Store, changes: Tracked, apps: Application[]): Promise<{ board: Application[]; added: ApplicationEvent[] }> {
-  // An application logged from a "thank you for applying" email takes the facts of the queued
+  // An application logged from a "thank you for applying" email takes the facts of the wanted
   // job it most likely was (Step 0: level, posting date, resume version, warm).
   const link = changes.create.length ? await linkerFor(persist) : null;
   for (const a of changes.create) await persist.applications.create(link ? { ...a, ...link(a) } : a);
@@ -284,60 +280,6 @@ export const lookUpNote = (r: { looked: number; found: number; skipped?: string 
 /** Rewrites one follow-up with the model, or returns null to keep the rules' draft. */
 export type FollowUpPolisher = (draft: FollowUp, facts: { company: string; role: string; appliedOn: string; name: string }) => Promise<FollowUp | null>;
 
-const POLISH_WAIT_MS = 12_000;
-
-/**
- * The model's pass over a follow-up: better wording, same facts. Gated like every model call
- * (kill switch, daily limit); anything short of a clean answer keeps the rules' draft.
- */
-function modelPolisher(ctx: Pick<Context, "settings">, persist: Store): FollowUpPolisher {
-  return async (draft, facts) => {
-    const gate = await takeAiCall(persist, ctx.settings, "follow-up");
-    if (!gate.allowed) return null;
-    const res = await structuredWithin(POLISH_WAIT_MS, FollowUpOut, followUpTask(), followUpData(draft, facts));
-    return res.ok ? res.value : null;
-  };
-}
-
-/** One application's follow-up: the rules write it, the model may polish it, and the rules decide whether the polish is kept. */
-async function writeFollowUp(a: Pick<Application, "company" | "role" | "appliedOn">, name: string, polish: FollowUpPolisher): Promise<FollowUp> {
-  const draft = followUpEmail(a, name);
-  const facts = { company: a.company.replace(/\s+/g, " ").trim(), role: spokenRole(a.role), appliedOn: emailDate(a.appliedOn), name: name.trim() || "Sam" };
-  const polished = await polish(draft, facts).catch(() => null);
-  return (polished && acceptPolish(draft, polished, facts)) || draft;
-}
-
-/**
- * Queues one follow-up in the Apply Queue for each application quiet for a week (at most 5
- * a run), and writes again any waiting draft the older template wrote. Never sends anything.
- */
-export async function queueFollowUps(ctx: Pick<Context, "settings" | "today">, persist: Store, polish: FollowUpPolisher = modelPolisher(ctx, persist)): Promise<number> {
-  const [apps, approvals] = await Promise.all([persist.applications.list(), persist.approvals.list()]);
-  const name = ctx.settings.displayName;
-  // Drafts still waiting that doubled words or printed raw dates: at most 5 a run.
-  for (const old of approvals.filter((p) => p.kind === "follow-up" && p.status === "pending" && isOldFollowUp(p.detail)).slice(0, 5)) {
-    const app = apps.find((x) => x.id === old.applicationId);
-    if (!app) continue;
-    const mail = await writeFollowUp(app, name, polish);
-    await persist.approvals.update(old.id, { detail: `Subject: ${mail.subject}\n\n${mail.body}`.slice(0, 4000) });
-  }
-  const due = followUpsDue(apps, approvals, ctx.today).slice(0, 5);
-  for (const a of due) {
-    const mail = await writeFollowUp(a, name, polish);
-    await persist.approvals.create({
-      kind: "follow-up",
-      title: `Follow up with ${a.company}`.slice(0, 300),
-      detail: `Subject: ${mail.subject}\n\n${mail.body}`.slice(0, 4000),
-      url: a.url,
-      matchId: null,
-      applicationId: a.id,
-      status: "pending",
-      decidedAt: null,
-    });
-  }
-  return due.length;
-}
-
 /**
  * Finds and stores this brief's matches. `persist` is the store that may write matches:
  * the owner-scoped service store in live mode (the owner's session may only rate them),
@@ -345,9 +287,9 @@ export async function queueFollowUps(ctx: Pick<Context, "settings" | "today">, p
  */
 export async function careerAgentWork(ctx: Context, slot: BriefSlot, persist: Store, t: Tracer = NO_TRACE, read: FeedReader = fetchJobFeeds): Promise<CareerAgentResult> {
   const prefs = careerPrefs(ctx.settings);
-  const [watches, seen, rated, contacts, approvals, todays] = await t.step(
+  const [watches, seen, rated, contacts, todays] = await t.step(
     "Load your watchlist, thumbs and matches already shown",
-    () => Promise.all([ctx.store.watches.list(), persist.jobMatches.keys(), ctx.store.jobMatches.rated(), ctx.store.contacts.list(), ctx.store.approvals.list(), persist.jobMatches.since(ctx.today)]),
+    () => Promise.all([ctx.store.watches.list(), persist.jobMatches.keys(), ctx.store.jobMatches.rated(), ctx.store.contacts.list(), persist.jobMatches.since(ctx.today)]),
     ([w, s, r]) => `${w.length} watched companies, ${s.size} matches never to repeat, ${r.length} thumbs`,
   );
   // A second run in the same brief (Run Now) only tops its list up to PER_BRIEF.
@@ -363,7 +305,7 @@ export async function careerAgentWork(ctx: Context, slot: BriefSlot, persist: St
   // Rejections you asked to hold are told here, once.
   const held = await briefHeld(persist, ctx.now).catch(() => null);
   await t.step("Look up missing roles in the application emails (read-only, rules only)", () => lookUpRoles(ctx, persist).catch(() => ({ looked: 0, found: 0, skipped: "lookup failed" })), lookUpNote);
-  const followUps = await t.step("Queue follow-ups for quiet applications", () => queueFollowUps(ctx, persist).catch(() => 0), (n) => `${n} queued for your approval`);
+  const followUps = await t.step("Count applications quiet for a week", async () => followUpsDue(await persist.applications.list(), ctx.today).length, (n) => `${n} due a follow-up from you`);
   const scorecard = isScorecardDay(ctx.today) ? weeklyScorecard(await persist.applications.list(), ctx.today) : undefined;
   const project = isFirstWeekdayOfMonth(ctx.today)
     ? portfolioProject(skillGaps(skillDemand(await persist.jobMatches.since(addDays(ctx.today, -60)), prefs.roles, (await loadMySkills(ctx)).have)))
@@ -372,7 +314,7 @@ export async function careerAgentWork(ctx: Context, slot: BriefSlot, persist: St
   const chosen = pick(ranked, room, seen, LOCAL_SEATS);
   t.note("Filter by role, level, full-time, place and pay, then rank and pick", `${note}; picked ${chosen.length} (${PER_BRIEF} at most)`);
   const added = await persist.jobMatches.add(chosen.map((c) => matchRow(c, ctx.today, slot)));
-  const pending = approvals.filter((a) => a.status === "pending").length + followUps;
+  const pending = [...already, ...added].filter((m) => m.status === "pursuing" && m.rating >= 1).length;
   return briefMatches([...already, ...added], slot, contacts, pending, feeds.failed, feeds.sourceCount, tracked, { followUps, scorecard, project, targetSalary: prefs.targetSalary, held, rules: fitRulesOf(ctx.settings) });
 }
 
@@ -518,12 +460,12 @@ export function briefMatches(
 
 /** Today's preview: the matches already stored for this slot. Never fetches feeds. */
 export async function storedMatches(ctx: Context, slot: BriefSlot): Promise<CareerAgentResult> {
-  const [today, contacts, approvals] = await Promise.all([ctx.store.jobMatches.since(ctx.today), ctx.store.contacts.list(), ctx.store.approvals.list()]);
+  const [today, contacts] = await Promise.all([ctx.store.jobMatches.since(ctx.today), ctx.store.contacts.list()]);
   return briefMatches(
     today.filter((m) => m.shownOn === ctx.today && m.shownSlot === slot),
     slot,
     contacts,
-    approvals.filter((a) => a.status === "pending").length,
+    today.filter((m) => m.status === "pursuing" && m.rating >= 1).length,
     [],
     0,
     undefined,

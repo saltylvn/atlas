@@ -6,7 +6,7 @@ A production multi-agent AI system I designed, built and use every day: my perso
 
 An orchestrator directs specialist agents that read my calendar, inbox, news feeds and bills, write two briefs a day, track the tech job market, answer questions from my own data with their sources, and mentor me daily. Agents draft, plan and recommend. Nothing leaves the app without my approval.
 
-![Atlas 2.0: three desks (Daily, Career, Build), the market data pipeline from raw job postings to fit and gaps, the MCP server with its 12 read-only tools, and how it is built](docs/showcase/atlas-2-project.png)
+![Atlas 2.0: three desks (Daily, Career, Build), the market data pipeline from raw job postings to fit and gaps, the MCP server with its 10 read-only tools, and how it is built](docs/showcase/atlas-2-project.png)
 
 **Live demo:** https://atlas-demo-eight-fawn.vercel.app (fictional data, read-only, no sign-in).
 
@@ -28,9 +28,9 @@ Open http://localhost:3000. Demo mode needs no keys: with no Supabase settings A
 - **The whole tech job market, not only my roles.** Demand, pay and skills across the market and by place, a second market bot (the Market Researcher) and a weekly positioning memo.
 - **Target roles, resumes and the Career Map live in Atlas.** Up to six target roles, a resume per role scored with the reasons shown, and a ladder per role.
 - **One rule, used everywhere.** One level rule, one pay rule and the same fit rules on every list, so the brief, the Top 10, the Market page and the MCP tools cannot disagree.
-- **MCP server:** 12 read-only tools, including `my_projects`, which gives Claude my GitHub projects as searchable proof.
+- **MCP server:** 10 read-only tools, including `my_projects`, which gives Claude my GitHub projects as searchable proof.
 - **The same gate locally and in CI:** `npm run ci:local` runs every CI step before a push.
-- **By the numbers:** 2,049 tests, 799 labeled eval cases across 13 suites, and 56 migrations.
+- **By the numbers:** 1,928 tests, 763 labeled eval cases across 13 suites, and 56 migrations.
 
 ## Three desks
 
@@ -63,7 +63,7 @@ From raw job postings to where the market is going. Every number is arithmetic o
 | Mentor | Three reviews a day. Each insight names the facts it rests on and one action for today, and the agent remembers what was dismissed. | [`lib/agents/mentor.ts`](lib/agents/mentor.ts), [docs/CAREER-DESK.md](docs/CAREER-DESK.md) |
 | Mission Control | A live map of the orchestration drawn from the agents' own activity log, with run traces, Run now and Pause, connection health and the weekly QA review. | [`lib/domain/orchestration.ts`](lib/domain/orchestration.ts) |
 | Human in the loop | Agents draft; I approve and send from my own apps. An outbound kill switch and an append-only audit trail back that up. | [docs/SECURITY.md](docs/SECURITY.md) |
-| Evals and tests | 2,049 tests and 799 labeled eval cases across 13 suites on every pull request, each suite with a bar it must clear. | [`lib/evals/`](lib/evals), [`test/`](test), [docs/EVALS.md](docs/EVALS.md) |
+| Evals and tests | 1,928 tests and 763 labeled eval cases across 13 suites on every pull request, each suite with a bar it must clear. | [`lib/evals/`](lib/evals), [`test/`](test), [docs/EVALS.md](docs/EVALS.md) |
 | Security | Mapped to NIST CSF 2.0: single-owner sign-in with TOTP enforced in the database, row-level security, a nonce-based CSP, a threat model and a written security review. | [docs/NIST-CSF.md](docs/NIST-CSF.md), [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md), [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md) |
 
 Estimated time saved: about 10 hours a week across the daily automations. The per-automation estimates are in [`lib/domain/playbook.ts`](lib/domain/playbook.ts).
@@ -92,7 +92,7 @@ Five AI agents run on one loop of 118 lines. Each cycle the model returns one ac
   <img alt="The Atlas MCP server: one call end to end from Claude on an iPhone, the one-time OAuth sign-in, where the server sits in Atlas, five decisions with reasons, and the limits on every call" src="docs/showcase/atlas-mcp-server.png">
 </picture>
 
-Claude reads Atlas through a remote MCP server: 12 read-only tools behind OAuth 2.1 with PKCE, a stateless endpoint, and an audit row for every call. A test fails the build if a tool ever writes. How it was built, and every decision: [docs/MCP-BUILD.md](docs/MCP-BUILD.md).
+Claude reads Atlas through a remote MCP server: 10 read-only tools behind OAuth 2.1 with PKCE, a stateless endpoint, and an audit row for every call. A test fails the build if a tool ever writes. How it was built, and every decision: [docs/MCP-BUILD.md](docs/MCP-BUILD.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/showcase/atlas-mcp-server-technical.png">
@@ -155,7 +155,7 @@ Three desks in the sidebar (**Daily**, **Career**, **Build**), then System, Data
 | --- | --- | --- |
 | **Today** | The 9:00 AM and 2:00 PM briefs (a lighter one on Saturday, none on Sunday): the Hot List first, then calendar and week ahead, email, 9 stories, bills and the job search. Below: now / next, today's top three, people to reach, routines, time saved | Chief of Staff |
 | **Growth** | **Daily mentoring** first: your Mentor's three reviews of the day (morning priority, midday check, evening review), each insight with the facts it rests on and Done / Not useful. Then the Analyst's market report for your roles, your skill gaps, your GitHub projects, and your LinkedIn text for review | Mentor, Analyst |
-| **Career** | The job hunt, start to finish. **Good fits** first: a 👍 sends a job to the **Apply Queue** (open it on your MacBook, apply on their site with Atlas Autofill, mark submitted); follow-ups to send wait there too. Save a job from LinkedIn, Indeed or Glassdoor by pasting it. Inside it: Target roles, Applications and the Job watchlist | Applications |
+| **Career** | The job hunt, start to finish. **Good fits** first: a 👍 saves a job to **Jobs you want** (apply on their site with Atlas Autofill, then press **I applied** and it goes on the Pipeline); quiet applications are listed for a follow-up you write yourself. Save a job from LinkedIn, Indeed or Glassdoor by pasting it. Inside it: Target roles, Applications and the Job watchlist | Applications |
 | **Market** | The tech job market from the Scout's postings: demand, pay and skills by role and place, each figure with its sample size, and how it has moved | Scout, Analyst |
 | **Build** | The build cycle with a checklist per stage, a system design worksheet to answer before the code, and patterns worth naming, each with a real example in Atlas | – |
 | **People** | Keeping in touch by text. **Share a thought or idea**: write it once, pick who gets it, and each person gets their own draft in your words. Keep-in-touch cadences and birthdays, a composer that drafts texts and emails (the AI model or an offline drafter) and hands them to Messages / Mail, contacts by circle. Atlas never sends: you do | Email |

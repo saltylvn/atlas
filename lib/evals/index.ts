@@ -14,10 +14,7 @@ import { pct, runSuite, type EvalSuite, type SuiteResult } from "./types";
 import { gapPlanCases } from "./suites/gapPlan";
 import { prepCases } from "./suites/interviewPrep";
 import { levelCases } from "./suites/levelPolicy";
-import { researchCases } from "./suites/companyResearch";
 import { strategistCases } from "./suites/weeklyPlan";
-import { followUpCases } from "./suites/followUp";
-import { pitchCases } from "./suites/pitch";
 import { sixRolesCases } from "./suites/sixRoles";
 import { memoCases } from "./suites/positioningMemo";
 
@@ -27,7 +24,7 @@ export * from "./types";
 export const EVAL_TASK = "Agent evals";
 
 /** One suite per agent, in roster order, then Ask Atlas (the Chief of Staff answers questions too). */
-export const SUITES: readonly EvalSuite[] = [chiefOfStaffSuite, calendarSuite, newsSuite, emailSuite, { ...careerSuite, cases: [...careerSuite.cases, ...applyCases, ...pitchCases, ...gapPlanCases, ...sixRolesCases, ...prepCases, ...levelCases, ...researchCases, ...strategistCases, ...followUpCases, ...memoCases] }, financeSuite,
+export const SUITES: readonly EvalSuite[] = [chiefOfStaffSuite, calendarSuite, newsSuite, emailSuite, { ...careerSuite, cases: [...careerSuite.cases, ...applyCases, ...gapPlanCases, ...sixRolesCases, ...prepCases, ...levelCases, ...strategistCases, ...memoCases] }, financeSuite,
   retrievalSuite,
   // Which roles to target: reading GitHub projects, the role outlook, and the Career Mentor's proposal.
   { ...scoutSuite, cases: [...scoutSuite.cases, ...portfolioCases] },

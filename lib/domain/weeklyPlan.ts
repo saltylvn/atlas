@@ -12,7 +12,7 @@
 import { CRANE } from "./build";
 import { z } from "zod";
 import { numbersIn } from "./careerMap";
-import { itemProblem, type Fact } from "./companyResearch";
+import { itemProblem, type Fact } from "./citations";
 import { addDays, mondayOf, weekdayIndex, weekdayName } from "./dates";
 import type { LocalDate, Task } from "./types";
 
@@ -175,14 +175,14 @@ export const moveDayName = (weekOf: LocalDate, day: number) => weekdayName(addDa
 
 export interface WeekSnapshot {
   funnel: { sent: number; judged: number; replied: number; rejected: number; replyRate: number; findings: string[] };
-  queue: { waiting: number; aboveYourLevel: number; picks: { title: string; why: string }[]; prepared: number };
+  jobs: { wanted: number; picks: { title: string; why: string }[] };
   applications: { applied: number; interview: number; offer: number; interviews: string[] };
   market: { headline: string; focus: string[] } | null;
   proof: { skill: string; assignedOn: string } | null;
   proofDone: number;
 }
 
-export type SnapshotPart = "funnel" | "queue" | "applications" | "market" | "proof";
+export type SnapshotPart = "funnel" | "jobs" | "applications" | "market" | "proof";
 
 /** One part of the snapshot as plain lines. Each becomes a fact with an id. */
 export function snapshotLines(s: WeekSnapshot, part: SnapshotPart): string[] {
@@ -190,12 +190,9 @@ export function snapshotLines(s: WeekSnapshot, part: SnapshotPart): string[] {
     const f = s.funnel;
     return [`Applications sent: ${f.sent}. With a result so far: ${f.judged}. Replies: ${f.replied}. Rejections: ${f.rejected}. Reply rate: ${Math.round(f.replyRate * 100)}%.`, ...f.findings.slice(0, 4).map((x) => `Finding: ${x}`)];
   }
-  if (part === "queue") {
-    const q = s.queue;
-    return [
-      `Apply Queue: ${q.waiting} jobs waiting; ${q.aboveYourLevel} above your level. Today's top picks: ${q.picks.length}, of which ${q.prepared} are researched and tailored.`,
-      ...q.picks.slice(0, 5).map((p, i) => `Top pick ${i + 1}: ${p.title}. ${p.why}`.slice(0, 300)),
-    ];
+  if (part === "jobs") {
+    const j = s.jobs;
+    return [`Jobs you want and have not applied to yet: ${j.wanted}. Today's top picks: ${j.picks.length}.`, ...j.picks.slice(0, 5).map((p, i) => `Top pick ${i + 1}: ${p.title}. ${p.why}`.slice(0, 300))];
   }
   if (part === "applications") {
     const a = s.applications;
@@ -205,7 +202,7 @@ export function snapshotLines(s: WeekSnapshot, part: SnapshotPart): string[] {
   return [s.proof ? `Open proof project: ${s.proof.skill}, assigned ${s.proof.assignedOn}. Proof projects finished: ${s.proofDone}.` : `No proof project is open. Proof projects finished: ${s.proofDone}.`];
 }
 
-const PREFIX: Record<SnapshotPart | "last", string> = { funnel: "a", queue: "q", applications: "i", market: "k", proof: "b", last: "w" };
+const PREFIX: Record<SnapshotPart | "last", string> = { funnel: "a", jobs: "j", applications: "i", market: "k", proof: "b", last: "w" };
 export const factPrefix = (part: SnapshotPart | "last") => PREFIX[part];
 
 /** Last week's moves as lines the agent can cite. */
@@ -218,18 +215,18 @@ export function lastWeekLines(prev: WeeklyPlan["previous"] | null): string[] {
 /**
  * The plan by rules, when no model answers: apply to the picks that are waiting, then the next
  * thing the numbers point at (an interview to prepare, an unfinished move, the proof project),
- * then a look at what the applications say. `facts` must hold the funnel and queue lines.
+ * then a look at what the applications say. `facts` must hold the funnel and jobs lines.
  */
 export function rulesPlan(s: WeekSnapshot, facts: readonly Fact[], prev: WeeklyPlan["previous"] | null = null): PlanOut {
   const first = (prefix: string, match?: RegExp) => facts.find((f) => f.id.startsWith(prefix) && (!match || match.test(f.text)))?.id;
-  const q = first("q") ?? facts[0]?.id ?? "q1";
+  const q = first("j") ?? facts[0]?.id ?? "j1";
   const a = first("a") ?? q;
   const moves: PlanMove[] = [];
-  const picks = Math.min(5, s.queue.picks.length);
+  const picks = Math.min(5, s.jobs.picks.length);
   moves.push(
     picks > 0
-      ? { title: "Apply to your top picks, most prepared first", why: "These are the jobs at your level that Atlas ranked first, and the ones it researched and tailored overnight are quickest to send.", cites: [q], day: 0, minutes: 120 }
-      : { title: "Refill the Apply Queue from Good fits", why: "Nothing at your level is waiting in the queue, so the week starts by choosing jobs worth applying to.", cites: [q], day: 0, minutes: 60 },
+      ? { title: "Apply to your top picks", why: "These are the jobs at your level that Atlas ranked first.", cites: [q], day: 0, minutes: 120 }
+      : { title: "Pick jobs from Good fits", why: "No job at your level is waiting, so the week starts by choosing jobs worth applying to.", cites: [q], day: 0, minutes: 60 },
   );
   const interview = first("i", /^Interview stage/);
   const unfinished = prev?.moves.find((m) => !m.done);
@@ -239,5 +236,5 @@ export function rulesPlan(s: WeekSnapshot, facts: readonly Fact[], prev: WeeklyP
   else if (s.proof) moves.push({ title: `${CRANE} Build your ${s.proof.skill} project`.slice(0, 90), why: "A build project is open, and finishing it closes a skill gap the postings keep asking about.", cites: [first("b") ?? q], day: 1, minutes: 120 });
   else moves.push({ title: "Follow up on applications with no reply", why: "A short, polite follow-up is the cheapest way to turn a silent application into an answer.", cites: [first("i") ?? a], day: 1, minutes: 45 });
   moves.push({ title: "Review what your applications say and adjust", why: "The funnel shows which applications get replies; reading it midweek keeps the rest of the week aimed at what works.", cites: [a], day: 3, minutes: 30 });
-  return { headline: picks > 0 ? "Send your best-prepared applications early, then build on what the replies show." : "Fill the queue with jobs at your level, then apply.", moves };
+  return { headline: picks > 0 ? "Send your best applications early, then build on what the replies show." : "Pick jobs at your level, then apply.", moves };
 }

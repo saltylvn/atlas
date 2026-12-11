@@ -9,7 +9,7 @@
 //   rulesPrep        the version that stands when the model cannot run
 
 import { z } from "zod";
-import { traceClaims } from "./pitch";
+import { traceClaims } from "./claims";
 
 export const MAX_QUESTIONS = 8;
 export const MAX_GAPS = 4;

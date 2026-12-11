@@ -1,8 +1,7 @@
-// The application tracker and apply queue helpers. Pure: no I/O.
+// The application tracker and thumbs helpers. Pure: no I/O.
 
-import type { BriefMatch } from "./careerAgent";
 import { applyEvent, EVENT_LABEL, STAGE_LABEL, stageOf, stageOfStatus, statusOfStage } from "./pipeline";
-import type { Application, ApplicationStage, ApplicationStatus, Approval, EventKind, InboxItem, JobMatch, NewApplicationEvent } from "./types";
+import type { Application, ApplicationStage, ApplicationStatus, EventKind, InboxItem, JobMatch, NewApplicationEvent } from "./types";
 
 /** The Applications board columns, in order. "Saved" holds approved jobs you have not submitted yet. */
 export const BOARD: { status: ApplicationStatus; title: string; color: string }[] = [
@@ -439,61 +438,28 @@ export function mailEvents(placed: Tracked["placed"], idOf: (app: string) => str
 // ---------------------------------------------------------------------------
 // Thumbs on a match
 //
-// One gesture, one meaning: a thumbs up means you want the job, so its apply kit goes to
-// your Apply Queue, on Career. Clearing the thumb, or a
-// thumbs down, takes back a kit still waiting there. A job you already acted on (kept as
-// To submit, or submitted) stays on your Applications board whatever the thumb says.
-// Thumbs keep steering the ranking of later matches, as before.
-// Perfect fit (2) is a stronger thumbs up: queued the same way, listed first in its queue,
-// counted double in ranking, and given to the Career Mentor as a job you most want.
+// A thumbs up means you want the job: it moves to "pursuing", the list of jobs you plan to
+// apply to yourself. Clearing the thumb, or a thumbs down, takes it back to "new". A job you
+// already applied to stays applied whatever the thumb says. Thumbs keep steering the ranking
+// of later matches. Perfect fit (2) is a stronger thumbs up: counted double in ranking and
+// given to the Career Mentor as a job you most want.
 
 export type Thumb = -1 | 0 | 1 | 2;
 /** The rating of a job you marked Perfect fit. */
 export const PERFECT = 2;
 
 export interface ThumbStep {
-  /** Create the apply kit. */
-  queue: boolean;
-  /** Waiting kits to take back. */
-  withdraw: string[];
   /** The match's status afterwards. */
   status: JobMatch["status"];
   /** What to tell you, or "" when there is nothing to say. */
   note: string;
 }
 
-export function thumbStep(match: Pick<JobMatch, "id" | "status">, approvals: readonly Pick<Approval, "id" | "matchId" | "status">[], thumb: Thumb): ThumbStep {
-  const mine = approvals.filter((a) => a.matchId === match.id);
-  const waiting = mine.filter((a) => a.status === "pending").map((a) => a.id);
-  const actedOn = match.status === "applied" || mine.some((a) => a.status === "approved");
+export function thumbStep(match: Pick<JobMatch, "status">, thumb: Thumb): ThumbStep {
   const perfect = thumb === PERFECT;
-  if (actedOn) return { queue: false, withdraw: [], status: match.status, note: perfect ? "Marked a perfect fit. It is already on your Applications board." : thumb === 1 ? "It is already on your Applications board." : "" };
-  if (thumb >= 1) {
-    if (waiting.length) return { queue: false, withdraw: [], status: "pursuing", note: perfect ? "Marked a perfect fit: first in your apply queue." : "Already in your apply queue." };
-    return { queue: true, withdraw: [], status: "pursuing", note: perfect ? "Perfect fit: added first in your apply queue. The Career Mentor will look at how to land it." : "Added to your apply queue." };
-  }
-  return { queue: false, withdraw: waiting, status: "new", note: waiting.length ? "Taken out of your apply queue." : "" };
-}
-
-/**
- * Jobs you gave a 👍 that sit in no queue and were never acted on. Each should have a waiting
- * kit: the invariant is "a thumbs-up you have not applied to is in a queue". A job whose kit
- * you approved, or that is applied or dismissed, has moved on and is left alone.
- */
-export function thumbsWithoutKit<M extends Pick<JobMatch, "id" | "rating" | "status">>(matches: readonly M[], approvals: readonly Pick<Approval, "matchId" | "status">[]): M[] {
-  const held = new Set(approvals.filter((a) => a.matchId && a.status !== "rejected").map((a) => a.matchId));
-  return matches.filter((m) => m.rating >= 1 && (m.status === "new" || m.status === "pursuing") && !held.has(m.id));
-}
-
-/** What the Apply Queue shows for a match you gave a thumbs up (Semi-Automation). */
-export function approvalFor(m: JobMatch | BriefMatch, referral?: string, resumeUrl?: string): { title: string; detail: string } {
-  const lines = [
-    `${m.role} · ${m.payText} · ${m.source}${m.location ? ` · ${m.location}` : ""}`,
-    referral ? `Referral: you know ${referral} there. Ask before you apply.` : "",
-    resumeUrl ? `Resume: ${resumeUrl}` : `Use your ${m.role} resume.`,
-    "Semi-Automation: open the posting, apply on their site, then mark it submitted.",
-  ].filter(Boolean);
-  return { title: `${m.title} at ${m.company}`.slice(0, 300), detail: lines.join("\n").slice(0, 4000) };
+  if (match.status === "applied") return { status: "applied", note: perfect ? "Marked a perfect fit. It is already on your Applications board." : thumb === 1 ? "It is already on your Applications board." : "" };
+  if (thumb >= 1) return { status: "pursuing", note: perfect ? "Perfect fit: the Career Mentor will look at how to land it." : "Saved to the jobs you want." };
+  return { status: "new", note: "" };
 }
 
 /** A cell that a spreadsheet will not run as a formula. */

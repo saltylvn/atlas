@@ -1,12 +1,9 @@
-// The Career page's Good fits and Apply Queue. Pure.
+// The Career page's Good fits. Pure.
 //
 // You apply to every job yourself, on your MacBook, with Atlas Autofill in Safari. A 👍 on a good fit
-// puts the job in the Apply Queue; you apply on the company's site and mark it submitted.
+// saves it to the jobs you want; you apply on the company's site and log it with "I applied".
 
-import type { Application, Approval, JobMatch } from "./types";
-
-/** The queue a 👍 sends a job to. */
-export const APPLY_QUEUE = "Apply Queue";
+import type { Application, JobMatch } from "./types";
 
 /** The scorecard's split by who applied: Atlas (a form bot, on rows from before 23 Nov 2026) or you. */
 export interface MethodSplit {
@@ -21,15 +18,6 @@ export function byMethod(apps: readonly Pick<Application, "tier" | "status">[]):
     return { sent: sent.length, answered: sent.filter((a) => a.status !== "applied").length };
   };
   return { atlas: count("auto"), you: count("semi") };
-}
-
-/**
- * A queue's order: jobs you marked Perfect fit first, then the longest-waiting. `perfect` holds
- * the ids of the matches marked so.
- */
-export function perfectFirst<T extends Pick<Approval, "matchId" | "createdAt">>(kits: readonly T[], perfect: ReadonlySet<string>): T[] {
-  const top = (k: T) => (k.matchId && perfect.has(k.matchId) ? 0 : 1);
-  return [...kits].sort((a, b) => top(a) - top(b) || a.createdAt.localeCompare(b.createdAt));
 }
 
 /** The Career page anchor of the Good fits list. */

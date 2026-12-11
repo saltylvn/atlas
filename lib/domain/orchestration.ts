@@ -57,7 +57,7 @@ export const MODEL_NODE = "ai-model";
 export const MCP_NODE = "mcp";
 const box = (id: string, kind: NodeKind, label: string, sub: string, x: number, y: number, w: number, h: number, agentId?: AgentId): MapNode => ({ id, kind, label, sub, x, y, w, h, ...(agentId ? { agent: agentId } : {}) });
 /** Each specialist's job in a few words, short enough to fit its box. */
-const JOB: Record<Exclude<AgentId, "chief-of-staff">, string> = { calendar: "Today, the week", news: "9 stories", finance: "Bills, deals", email: "Inbox, declutter", career: "Queue, kits, 5 agents", scout: "Postings, GitHub", analyst: "Market, funnel, gaps", mentor: "Insights, proof project", qa: "Weekly review of every bot", apply: "Answers forms; you submit" };
+const JOB: Record<Exclude<AgentId, "chief-of-staff">, string> = { calendar: "Today, the week", news: "9 stories", finance: "Bills, deals", email: "Inbox, declutter", career: "Matches, funnel, 2 agents", scout: "Postings, GitHub", analyst: "Market, funnel, gaps", mentor: "Insights, proof project", qa: "Weekly review of every bot", apply: "Answers forms; you submit" };
 
 // The two desks sit side by side, each a 2 by 2 grid. Between a desk's columns runs a
 // corridor, and between its rows a lane, so lines reach the back row without crossing a box.
@@ -90,7 +90,7 @@ export const MAP_GROUPS: readonly MapGroup[] = [
   // The Form Answerer answers forms for Atlas Autofill, on your press; you submit (since 23 Nov 2026 it never applies itself).
   { id: "acts", label: "Answers forms for Autofill · you submit", x: 680, y: 868, w: 596, h: 98, labelBottom: true },
   // Atlas's agents (registry.ts LOOP_AGENTS): the model picks its own tools in a loop. They run under Applications.
-  { id: "agents", label: "AI agents · pick their own tools, in a loop · the night shift runs the Researcher, Tailor and Nudger while you sleep, and the Planner plans your week on Sunday", x: 40, y: 990, w: 1236, h: 104, labelBottom: true },
+  { id: "agents", label: "AI agents · pick their own tools, in a loop · the Coach prepares interviews, and the Planner plans your week on Sunday night", x: 40, y: 990, w: 1236, h: 104, labelBottom: true },
   // Claude reads Atlas through its MCP connector (Step 4, docs/MCP-BUILD.md): read-only, signed in through Supabase Auth.
   { id: "connector", label: "Claude connector (MCP) · read-only · you approve it once", x: 40, y: 1112, w: 1236, h: 104, labelBottom: true },
 ];
@@ -114,7 +114,6 @@ export const MAP_NODES: readonly MapNode[] = [
   // What a run delivers.
   box("out-brief", "output", "Briefs", "Hot List first", 117, 200, 155, 60),
   box("out-pages", "output", "Atlas pages", "Today, Inbox, Jobs…", 282, 200, 155, 60),
-  box("out-approvals", "output", "Apply queues", "Nothing sends alone", 117, 284, 155, 60),
   box("out-phone", "output", "Phone alert", "Urgent only", 282, 284, 155, 60),
   // The orchestrator, and the AI model the marked agents use for judgment.
   box(COS, "orchestrator", profile("chief-of-staff").name, "Routes work and writes the briefs", 660, 255, 420, 100, "chief-of-staff"),
@@ -142,15 +141,12 @@ export const MAP_NODES: readonly MapNode[] = [
   box("apply", "agent", profile("apply").name, JOB.apply, 978, 908, 300, 64, "apply"),
   // The MCP layer, left to right: who signs Claude in, Claude itself, Atlas's MCP server, and what it reads.
   // The agents. No lines: you start them (or the sync does, for a new interview), and they read only your own material.
-  box("loop-research", "loop", "Researcher", "Researches one company", 164, 1036, 228, 60),
-  box("loop-pitch", "loop", "Tailor", "Tailors one application", 411, 1036, 228, 60),
-  box("loop-followup", "loop", "Nudger", "Writes one follow-up", 658, 1036, 228, 60),
-  box("loop-prep", "loop", "Coach", "Prepares one interview", 905, 1036, 228, 60),
-  box("loop-strategist", "loop", "Planner", "Plans your week", 1152, 1036, 228, 60),
+  box("loop-prep", "loop", "Coach", "Prepares one interview", 411, 1036, 228, 60),
+  box("loop-strategist", "loop", "Planner", "Plans your week", 658, 1036, 228, 60),
   box("mcp-auth", "client", "Supabase Auth", "OAuth sign-in, your consent", 190, 1158, 250, 60),
   box("mcp-claude", "client", "Claude", "Chat or voice: web, phone, Code", 500, 1158, 250, 60),
-  box(MCP_NODE, "connector", "MCP server", "/api/mcp · 9 read-only tools", 820, 1158, 250, 60),
-  box("mcp-data", "connector", "Atlas data", "Queue, prep, market, proof…", 1130, 1158, 250, 60),
+  box(MCP_NODE, "connector", "MCP server", "/api/mcp · 10 read-only tools", 820, 1158, 250, 60),
+  box("mcp-data", "connector", "Atlas data", "Matches, prep, market, proof…", 1130, 1158, 250, 60),
 ];
 
 const edge = (from: string, to: string, kind: EdgeKind, label?: string): MapEdge => ({ id: `${from}>${to}`, from, to, kind, ...(label ? { label } : {}) });
@@ -192,7 +188,6 @@ export const MAP_EDGES: readonly MapEdge[] = [
   edge(MODEL_NODE, "apply", "judge", "form answers"),
   edge(COS, "out-brief", "deliver"),
   edge(COS, "out-pages", "deliver"),
-  edge(COS, "out-approvals", "deliver"),
   edge(COS, "out-phone", "deliver"),
   // Claude signs in once through Supabase Auth, then calls Atlas's tools with that token; the tools only read.
   edge("mcp-claude", "mcp-auth", "connect", "sign in, token"),
@@ -335,28 +330,24 @@ export const NODE_FACTS: Record<string, readonly (readonly [string, string])[]> 
   "trigger-you": [["Kind", "Manual: nothing here runs until you press a button"], ["Buttons", "Sync now, Run now, Ask the Career Mentor now, and Refresh and review (Scout, Applications, Analyst, then the Career Mentor)"]],
   "out-brief": [["What", "The Morning, 2:00 PM and Saturday briefs, Hot List first"], ["Catch up", "Today and the two days before it, never before this week's Monday"]],
   "out-pages": [["What", "Today, Inbox, Jobs and the other pages, never more than two hours old"]],
-  "out-approvals": [["What", "Everything that would send, apply or change something"], ["Rule", "Nothing goes out until you approve it"]],
   "out-phone": [["What", "An alert on your phone"], ["When", "Only for something urgent"]],
-  "chief-of-staff": [["Workflows it runs", "Morning brief, 2:00 PM brief, 2-hour sync, evening run, refresh and review: fixed steps, in order"], ["Reads", "Every bot's report"], ["Delivers", "Briefs, Atlas pages, the apply queues, phone alerts"]],
+  "chief-of-staff": [["Workflows it runs", "Morning brief, 2:00 PM brief, 2-hour sync, evening run, refresh and review: fixed steps, in order"], ["Reads", "Every bot's report"], ["Delivers", "Briefs, Atlas pages, phone alerts"]],
   calendar: [["Reads", "Google Calendar, read-only"], ["Gives", "Today and the week ahead, conflicts and interviews"]],
   news: [["Reads", "Allowlisted news feeds"], ["Gives", "Nine stories for the brief"]],
   finance: [["Reads", "Bills and payment alerts from the Email bot, and your Renewals list"], ["Gives", "Bills due and deals"]],
   email: [["Reads", "Gmail, headers only"], ["Hands off", "Job emails to Applications, bills to Finance"]],
   scout: [["Reads", "Job boards on your watchlist, and your GitHub repos once a day"], ["Hands off", "Postings to the Analyst"]],
   analyst: [["Reads", "The Scout's postings, your applications and your GitHub projects"], ["Writes", "The market report, your proof project, lessons from your results, and which role an unclear job title belongs to"], ["Hands off", "The market report and lessons to the Career Mentor"]],
-  career: [["Reads", "Job boards, the resumes you uploaded, and the text of job emails and of emails from companies you applied to, for rejections, interview invites and the role"], ["Level", "Junior to 2 years asked at most; senior roles are ignored"], ["Runs", "Atlas's agents: the Researcher, Tailor, Coach, Planner and Nudger"], ["Never", "Submits an application for you"]],
+  career: [["Reads", "Job boards, the resumes you uploaded, and the text of job emails and of emails from companies you applied to, for rejections, interview invites and the role"], ["Level", "Junior to 2 years asked at most; senior roles are ignored"], ["Runs", "Atlas's agents: the Coach and the Planner"], ["Never", "Submits an application for you"]],
   mentor: [["Reads", "The market report, your proof project, lessons from your results, your Action Taken notes, your GitHub projects and target roles; once a month a web search per role (Firecrawl, snippets only)"], ["Writes", "Role profiles and descriptions; your role order in Atlas only after you approve it"]],
-  qa: [["Reads", "The activity log, saved briefs, eval scores, connections and your queues. Counts and times, never content"], ["Gives", "A ranked weekly review on Mission Control, each finding with a suggested fix"], ["Never", "Changes anything, or uses the AI model"]],
+  qa: [["Reads", "The activity log, saved briefs, eval scores, connections and your lists. Counts and times, never content"], ["Gives", "A ranked weekly review on Mission Control, each finding with a suggested fix"], ["Never", "Changes anything, or uses the AI model"]],
   apply: [["Answers", "The form you are looking at, for Atlas Autofill in Safari: from your answer bank, your fixed answers and your resume"], ["When", "Only when you press Help me apply; you review every answer"], ["Never", "Submits, clicks or signs in anywhere: you submit every application yourself"]],
-  "loop-research": [["Kind", "Agent · tool-using loop with a reviewer and a judge"], ["Does", "Looks one company up on the public web, choosing its own next search or page, and writes what it does, why them, your angle and what to ask"], ["Tools", "readJob, companyNews, searchWeb, readPage, checkLines"], ["Limits", "3 searches, 3 pages, 12 steps and 8 AI calls a run; inside Firecrawl's monthly budget"], ["Runs", "Every night for your top picks (night shift), or Research this company"], ["Never", "Reads LinkedIn, Indeed or Glassdoor, opens a page its own search did not return, or states a number its sources lack"]],
-  "loop-pitch": [["Kind", "Agent · tool-using loop with a reviewer and a judge"], ["Does", "Maps each must-have of one queued job to proof from your resume or names a gap, proposes up to 3 resume swaps in the posting's words, drafts a note"], ["Tools", "readJob, readResume, findEvidence, checkClaims"], ["Limits", "12 steps and 10 AI calls a run; rules version when AI is off"], ["Never", "Edits your resume or sends anything"]],
-  "loop-followup": [["Kind", "Agent · tool-using loop with a reviewer and a judge"], ["Does", "Rewrites a waiting follow-up with one specific, true reason to reply, from saved research or the pitch, and greets someone you know there"], ["Tools", "readApplication, readResearch, readPitch, findPerson, checkDraft"], ["Limits", "10 steps and 6 AI calls a run; two a night; the template stands when it cannot do better"], ["Runs", "Every night (night shift), or Rewrite with agent in the Apply Queue"], ["Never", "Sends an email or uses an email address"]],
-  "loop-strategist": [["Kind", "Agent · tool-using loop with a reviewer and a judge"], ["Does", "Reads your funnel, queue, applications, market, proof project and last week, and proposes exactly three moves for the week, each citing its numbers"], ["Tools", "readFunnel, readQueue, readLastWeek, readApplications, readMarket, readProof, checkPlan"], ["Limits", "12 steps and 9 AI calls a run; rules version when AI is off"], ["Runs", "Sunday night (night shift), or Plan my week on Growth"], ["Never", "Puts anything on your days before you approve"]],
-  "loop-prep": [["Kind", "Agent · tool-using loop with a reviewer and a judge"], ["Does", "Likely questions for one interview, a true story for each from your material, honest gaps, questions to ask"], ["Tools", "readJob, readCompany, findStory, checkClaims"], ["Limits", "14 steps and 10 AI calls a run; one new interview per sync"], ["Never", "Invents a story or a number, or sends anything"]],
+  "loop-strategist": [["Kind", "Agent · tool-using loop with a reviewer and a judge"], ["Does", "Reads your funnel, jobs, applications, market, proof project and last week, and proposes exactly three moves for the week, each citing its numbers"], ["Tools", "readFunnel, readJobs, readLastWeek, readApplications, readMarket, readProof, checkPlan"], ["Limits", "12 steps and 9 AI calls a run; rules version when AI is off"], ["Runs", "Sunday night, or Plan my week on Growth"], ["Never", "Puts anything on your days before you approve"]],
+  "loop-prep": [["Kind", "Agent · tool-using loop with a reviewer and a judge"], ["Does", "Likely questions for one interview, a true story for each from your material, honest gaps, questions to ask"], ["Tools", "readJob, findStory, checkClaims"], ["Limits", "14 steps and 10 AI calls a run; one new interview per sync"], ["Never", "Invents a story or a number, or sends anything"]],
   "mcp-claude": [["What", "Claude on the web, the Mac app, the phone app (voice mode included) or Claude Code, talking with you about your job search"], ["Reads Atlas", "Only through the MCP server, with a token you approved"], ["Never", "Sends, applies or changes anything in Atlas"]],
   "mcp-auth": [["What", "Supabase Auth acting as the OAuth 2.1 server: Claude registers itself, you approve it once on Atlas's consent page"], ["Who", "Only the owner's account, signed in with the second factor"], ["Revoke", "Settings, Connect Claude"]],
-  [MCP_NODE]: [["Endpoint", "/api/mcp, stateless Streamable HTTP, a fresh server per request"], ["Checks", "The OAuth token is the owner's, Claude access is on in Settings, 60 requests per 10 minutes"], ["Tools", "9, all read-only, each with a 10-second limit and an audit entry"], ["Guide", "docs/MCP-BUILD.md"]],
-  "mcp-data": [["Reads", "Apply Queue, applications, the funnel, the market report and role profiles, the proof project, Tailor and Coach packets, resume and project passages"], ["Removed", "Email addresses and phone numbers, before anything leaves Atlas"], ["Never", "A write: the tools file is checked for one in CI"]],
+  [MCP_NODE]: [["Endpoint", "/api/mcp, stateless Streamable HTTP, a fresh server per request"], ["Checks", "The OAuth token is the owner's, Claude access is on in Settings, 60 requests per 10 minutes"], ["Tools", "10, all read-only, each with a 10-second limit and an audit entry"], ["Guide", "docs/MCP-BUILD.md"]],
+  "mcp-data": [["Reads", "Matches, applications, the funnel, the market report and role profiles, the proof project, Coach packets, resume and project passages"], ["Removed", "Email addresses and phone numbers, before anything leaves Atlas"], ["Never", "A write: the tools file is checked for one in CI"]],
   [MODEL_NODE]: [["Guardrails", "Judges inside the rules' bounds. Every change still waits for your approval. The key stays in Vercel and is never logged."]],
   "src-gcal": [["Access", "Read-only"], ["Read by", "Calendar"]],
   "src-feeds": [["Access", "Allowlisted sites only"], ["Read by", "News"]],
@@ -518,7 +509,6 @@ function missionFrom(runs: readonly LiveRun[]): Mission | null {
   if (run.status === "succeeded") {
     delivered.push("out-pages");
     if (missionKind(run.task) === "brief") delivered.push("out-brief");
-    if (members.some((m) => m.agent === "career" && m.status === "succeeded")) delivered.push("out-approvals");
     if (run.steps.some((s) => /ping your phone/i.test(s.name))) delivered.push("out-phone");
   }
   return { kind: missionKind(run.task)!, run, members, delivered };
@@ -628,7 +618,6 @@ const TOUCHES: [RegExp, string[]][] = [
   [/job feeds/i, ["src-boards"]],
   [/github/i, ["src-github"]],
   [/inbox the email (agent|bot) synced|job emails/i, ["email"]],
-  [/queue follow-ups/i, ["out-approvals"]],
   [/save the brief/i, ["out-brief"]],
   [/ping your phone/i, ["out-phone"]],
 ];

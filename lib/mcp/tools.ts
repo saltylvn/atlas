@@ -1,26 +1,20 @@
 import "server-only";
 import { z } from "zod";
-import { pitchRunId } from "@/lib/agents/pitch";
 import { prepRunId } from "@/lib/agents/interviewPrep";
 import type { Context } from "@/lib/context";
-import { parseResearch } from "@/lib/domain/briefResearch";
-import { addDays, daysBetween } from "@/lib/domain/dates";
+import { addDays } from "@/lib/domain/dates";
 import { jobHistory } from "@/lib/domain/jobHistory";
 import { JOB_HISTORY_DAYS } from "@/lib/domain/techMarket";
 import { proofPlan } from "@/lib/domain/gapPlan";
 import { projectName, type PortfolioRepo } from "@/lib/domain/portfolio";
 import { likelyQuestions, parsePrep } from "@/lib/domain/interviewPrep";
 import { scrubPhones } from "@/lib/domain/knowledge";
-import { companyKey, findings, funnel, linkKit } from "@/lib/domain/outcomes";
-import { parsePacket, requirementsOf } from "@/lib/domain/pitch";
+import { findings, funnel, linkWanted } from "@/lib/domain/outcomes";
+import { requirementsOf } from "@/lib/domain/claims";
 import { rerankPassages } from "@/lib/domain/rerank";
 import { fuse, queryTerms } from "@/lib/domain/retrieval";
 import { lensJudgments, lensStats } from "@/lib/domain/roleLens";
-import { queueLevels } from "@/lib/domain/scoutFocus";
-import type { JobMatch } from "@/lib/domain/types";
 import { loadCareerContext } from "@/lib/agents/careerContext";
-import { loadTopTen } from "@/lib/agents/topTen";
-import { backgroundOf, FIT_LABEL, levelRule, maxYearsOf, stageOf } from "@/lib/domain/levelPolicy";
 import { moveDayName, weeklyPlanOf } from "@/lib/domain/weeklyPlan";
 
 // Atlas's MCP tools (Step 4, 24 Nov 2026): what Claude may read when you talk to it about your
@@ -63,7 +57,7 @@ export interface AtlasTool<I extends z.ZodType> {
 const couldNotRead = (failed: string[]) => (failed.length ? { couldNotRead: failed } : {});
 
 const tool = <I extends z.ZodType>(t: AtlasTool<I>) => t;
-const kitId = z.string().regex(/^[A-Za-z0-9-]{1,64}$/);
+const idParam = z.string().regex(/^[A-Za-z0-9-]{1,64}$/);
 
 const INTERVIEWER = [
   "Run a spoken mock interview from this prep. Ask one question at a time and wait for the answer.",
@@ -73,53 +67,6 @@ const INTERVIEWER = [
 ].join(" ");
 
 export const TOOLS = [
-  tool({
-    name: "apply_queue",
-    title: "Apply Queue",
-    description: "Use when asked what to apply to next: Atlas's Top 10 (from the Apply Queue, Good fits and Market, best fit first, with why and the role on Market) and the jobs waiting in the Apply Queue.",
-    input: z.object({}),
-    run: async (ctx) => {
-      const c = await loadCareerContext(ctx);
-      // An empty queue must never stand for a failed read: a tool error reaches Claude as a plain sentence.
-      if (c.failed.includes("approvals")) throw new Error("Could not read the Apply Queue");
-      const { kits, matches } = c;
-      const pending = kits.filter((k) => k.kind === "application" && k.status === "pending");
-      // The same level rule every agent uses (lib/domain/levelPolicy.ts).
-      const maxYears = maxYearsOf(ctx.settings);
-      const stage = stageOf(ctx.settings);
-      const levels = queueLevels(pending, matches, maxYears, stage);
-      const level = new Map(levels.map((l) => [l.kitId, `${FIT_LABEL[l.verdict.fit]}: ${l.verdict.why}`]));
-      return {
-        levelRule: levelRule(maxYears, stage),
-        background: backgroundOf(ctx.settings),
-        topTen: (await loadTopTen(ctx, c)).jobs.map((j, i) => ({ rank: i + 1, title: j.title, company: j.company, url: j.url, source: j.source, why: j.why, market: j.market, fit: j.fit.reasons })),
-        ...couldNotRead(c.failed),
-        waiting: pending.length,
-        aboveYourLevel: levels.filter((l) => l.verdict.fit === "above").length,
-        queue: pending.slice(0, 25).map((k) => ({ kitId: k.id, title: k.title, level: level.get(k.id) ?? "", queuedDaysAgo: daysBetween(k.createdAt.slice(0, 10), ctx.today), url: k.url })),
-      };
-    },
-  }),
-  tool({
-    name: "job_snapshot",
-    title: "One job",
-    description: "Use when asked about one queued job: its posting facts, the Tailor's tailoring (proof per must-have, resume swaps, note) and the company research.",
-    input: z.object({ kitId }),
-    run: async (ctx, { kitId }) => {
-      const kit = await ctx.store.approvals.get(kitId);
-      if (!kit || kit.kind !== "application") return { error: "No job with that kitId. Call apply_queue for the ids." };
-      const [run, briefs] = await Promise.all([ctx.store.agentRunState.get(pitchRunId(kit.id)), ctx.store.applyBriefs.forKits([kit.id])]);
-      const research = parseResearch(briefs.get(kit.id)?.data);
-      return {
-        title: kit.title,
-        url: kit.url,
-        posting: kit.detail.split("\n").slice(0, 20),
-        pitch: run?.status === "done" ? parsePacket(run.state.answer) : "Not tailored yet: press Tailor this job in Atlas.",
-        company: research ? { team: research.team, reportsTo: research.reportsTo, news: research.news.map((n) => n.title), whyThem: research.angle.whyThem.map((w) => w.text), yourAngle: research.angle.yourAngle.map((w) => w.text) } : "No company research yet.",
-        note: WEB_NOTE,
-      };
-    },
-  }),
   tool({
     name: "applications",
     title: "Applications",
@@ -181,14 +128,14 @@ export const TOOLS = [
     name: "interview_prep",
     title: "Interview prep",
     description: "Use when asked to prepare for an interview: the Coach's questions, true stories (situation, task, action, result), honest gaps and questions to ask.",
-    input: z.object({ applicationId: kitId }),
+    input: z.object({ applicationId: idParam }),
     run: async (ctx, { applicationId }) => prepFor(ctx, applicationId),
   }),
   tool({
     name: "practice_interview",
     title: "Practise an interview",
     description: "Use when asked to run a mock interview or practise out loud: the prep for one application plus how to run the practice. Find the applicationId with applications first.",
-    input: z.object({ applicationId: kitId }),
+    input: z.object({ applicationId: idParam }),
     run: async (ctx, { applicationId }) => ({ instructions: INTERVIEWER, ...(await prepFor(ctx, applicationId)) }),
   }),
   tool({
@@ -258,18 +205,11 @@ async function prepFor(ctx: Context, applicationId: string) {
   const packet = run?.status === "done" ? parsePrep(run.state.answer) : null;
   if (packet) return { company: app.company, role: app.role, status: app.status, prep: packet };
   // A lookup, not a windowed read: the application's own match, however long ago it was shown.
-  // Only the kits are needed, so only they are read; a failed read is named, as the loader would.
   const failed: string[] = [];
-  const kits = await ctx.store.approvals.list().catch(() => {
-    failed.push("approvals");
+  const matches = await ctx.store.jobMatches.since("2000-01-01").catch(() => {
+    failed.push("matches");
     return [];
   });
-  // Compared as linkKit compares ("Acme, Inc." is "acme"), whole words only.
-  const who = companyKey(app.company);
-  const own = kits.filter((k) => k.kind === "application" && k.matchId && who && ` ${companyKey(k.title)} `.includes(` ${who} `));
-  const found = await Promise.all(own.map((k) => ctx.store.jobMatches.get(k.matchId!).catch(() => null)));
-  const matches = found.filter((m): m is JobMatch => m !== null);
-  const match = linkKit(app, kits, matches);
-  const kit = match ? kits.find((k) => k.kind === "application" && k.matchId === match.id) : undefined;
-  return { ...couldNotRead(failed), company: app.company, role: app.role, status: app.status, prep: null, note: "The Coach has not run for this application yet (press Prepare in Atlas for stories). Until then, these are the likely questions; use search_material for proof.", likelyQuestions: likelyQuestions(requirementsOf(kit?.detail ?? "", match?.title ?? app.role, match?.skills ?? [])).map((q) => q.question) };
+  const match = linkWanted(app, matches);
+  return { ...couldNotRead(failed), company: app.company, role: app.role, status: app.status, prep: null, note: "The Coach has not run for this application yet (press Prepare in Atlas for stories). Until then, these are the likely questions; use search_material for proof.", likelyQuestions: likelyQuestions(requirementsOf(match?.title ?? app.role, match?.skills ?? [])).map((q) => q.question) };
 }

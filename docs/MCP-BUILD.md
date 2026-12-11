@@ -17,7 +17,7 @@ existing Next.js app on Vercel at $0:
 
 - **Stateless Streamable HTTP endpoint**, built with the official TypeScript SDK.
 - **Supabase Auth as the OAuth 2.1 authorization server**, so no hand-rolled auth.
-- **Nine read-only tools**, enforced by a CI test, with redaction, timeouts, rate limiting and an
+- **Ten read-only tools**, enforced by a CI test, with redaction, timeouts, rate limiting and an
   audit entry per call.
 - **A live view** of the layer on Mission Control's orchestration map.
 
@@ -43,7 +43,7 @@ mandatory.
 ## 3. Requirements
 
 **Functional**
-- Ask Claude about the Apply Queue, one job, applications, the funnel, the market, the proof
+- Ask Claude about applications, the funnel, the market, the proof
   project and interview prep.
 - Practise interviews out loud, hands-free, from Claude's phone app.
 
@@ -94,7 +94,7 @@ mandatory.
 | `lib/mcp/auth.ts` | Pure rules: who gets in, bearer parsing, metadata shape, consent id checks. |
 | `lib/mcp/verify.ts` | Token signature check with Supabase (`getClaims`). |
 | `lib/mcp/server.ts` | The MCP server: registration, annotations, time limit, audit, safe errors. |
-| `lib/mcp/tools.ts` | The 12 tools: zod inputs, one-line "use when", redaction, output cap. |
+| `lib/mcp/tools.ts` | The 10 tools: zod inputs, one-line "use when", redaction, output cap. |
 | `app/oauth/consent/page.tsx`, `app/actions/mcp.ts` | Consent screen, approve or deny, the on/off switch, revoke. |
 | `lib/supabase/gate.ts`, `lib/supabase/proxy.ts`, `lib/mcp/consentReturn.ts` | Public paths; coming back to consent after sign-in and MFA. |
 | `lib/domain/orchestration.ts`, `components/client/LiveMap.tsx`, `lib/agents/live.ts` | The MCP row on Mission Control's live map. |
@@ -144,9 +144,8 @@ Pinned to exactly 2.4.0.
 *Habit: supply-chain hygiene. Audit, then pin.*
 
 ### Step 5: Design the tools for the model
-Nine **snapshot** tools: each returns everything related in one call. For example, `job_snapshot`
-returns the posting facts, Pitch's tailoring and the company research together, instead of three
-getters.
+Ten **snapshot** tools: each returns everything related in one call. For example, `interview_prep`
+returns the likely questions, the stories and the gaps together, instead of three getters.
 - Names are snake_case verbs or nouns.
 - Each description starts "Use when…", because the description is part of the prompt that picks
   the tool.
@@ -268,7 +267,7 @@ Every request passes these layers in order. Each is enough to stop something on 
 2. **Identity:** a valid Supabase signature, an OAuth `client_id`, the owner's id and email, an
    unexpired token.
 3. **Consent:** given only by the owner with the second factor; revocable per app.
-4. **Capability:** nine read-only tools; no write path exists, and CI enforces it.
+4. **Capability:** ten read-only tools; no write path exists, and CI enforces it.
 5. **Data minimization:** no Gmail, contacts or finance; email addresses and phone numbers
    removed; output capped.
 6. **Untrusted input:** zod on every argument; web text labeled as data; no tool can act, so
@@ -300,7 +299,7 @@ Every request passes these layers in order. Each is enough to stop something on 
   shared store.
 - Access tokens last about an hour. Revoking stops refresh at once, but a token already issued
   works until it expires. Shorter token life in Supabase would narrow that.
-- No per-tool scopes yet: one consent covers all twelve tools. With write tools, scopes would split
+- No per-tool scopes yet: one consent covers all ten tools. With write tools, scopes would split
   read from write.
 - Next candidates: a `log_practice_note` write tool with explicit confirmation; MCP resources for
   the resume and the role profiles.
@@ -315,7 +314,7 @@ hands-free mock-interview mode on my phone. It's a stateless Streamable HTTP end
 Next.js app on Vercel, using the official TypeScript SDK. For auth I didn't hand-roll OAuth: I
 used Supabase Auth as an OAuth 2.1 server with dynamic client registration and PKCE. My app only
 hosts the consent screen, and it sits behind my existing owner-plus-MFA gate. The server exposes
-nine read-only tools, and read-only is enforced by a CI test, not a convention. Every call is
+ten read-only tools, and read-only is enforced by a CI test, not a convention. Every call is
 redacted, time-limited, rate-limited and audited, and the whole layer shows live on my system's
 orchestration map. It costs nothing to run."
 

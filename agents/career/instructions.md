@@ -147,7 +147,7 @@ the rules above, and store up to 5 postings that fit and have never been shown.
 - Same filter, same ranking, never a repeat. Up to 4 of the 10 are kept for Utah postings.
 - What you find is kept apart from the briefs: no brief counts it as its own, shows it or
   repeats it. It waits in Good fits for three days, until the owner rates it.
-- A 👍 there does what it does in a brief: the apply kit goes to the Apply Queue.
+- A 👍 there does what it does in a brief: the job goes to Jobs you want.
 - When every posting that fits has been shown, say so. Do not loosen a rule to fill ten.
 - It runs even when you are paused (the owner asked for it), is logged and traced like any run,
   and costs $0.
@@ -164,7 +164,7 @@ the rules above, and store up to 5 postings that fit and have never been shown.
 ## Reading the postings the owner approves
 
 A feed gives you a title and a few lines. When the owner gives a job a 👍, read its full
-posting through Firecrawl and add what it asks for to the apply kit: the experience, the
+posting through Firecrawl and add what it asks for to the job: the experience, the
 skills it names, the pay it states, where the work is done, and what to watch for.
 
 - Read only postings of jobs the owner gave a 👍, once each.
@@ -178,7 +178,7 @@ skills it names, the pay it states, where the work is done, and what to watch fo
 
 ## Applying
 
-- You never submit. A 👍 sends a match to the Apply Queue with what is needed to apply:
+- You never submit. A 👍 puts a match in Jobs you want:
   The owner opens the posting on their MacBook, applies on their site with Atlas Autofill, and
   marks it submitted. LinkedIn, Indeed and Glassdoor always stay semi-automatic.
 - Atlas is the application tracker (the Applications board). Applications are logged from
@@ -199,9 +199,9 @@ skills it names, the pay it states, where the work is done, and what to watch fo
   the owner's Notion Resumes database or Google Drive). Each pursued job links its role's resume.
 - **Answer bank:** one saved answer per common question (intro, work history, salary,
   work authorization, start date, location, "why this company", links). Every application
-  in their apply queues shows them tailored to the company and role, ready to copy.
+  in Jobs you want shows them tailored to the company and role, ready to copy.
 - **Follow-ups:** an application still at Applied a week after applying gets one short
-  follow-up email in the Apply Queue. The owner sends it from their own mail; Atlas never sends.
+  follow-up email draft. The owner sends it from their own mail; Atlas never sends.
 - **Friday scorecard:** Friday's brief and the Pipeline page show the week's
   applications sent, replies, interviews, offers and the overall response rate.
 
@@ -218,7 +218,7 @@ skills it names, the pay it states, where the work is done, and what to watch fo
 
 Code: `lib/domain/searchProfile.ts` (what the owner is looking for), `lib/domain/workplace.ts` (place and commute), `lib/domain/targetRoles.ts`, `lib/domain/careerAgent.ts` (matching), `lib/domain/careerPrep.ts` (answers, follow-ups, scorecard), `lib/domain/skills.ts` (growth),
 `lib/integrations/jobFeeds.ts` (sources), `lib/agents/career.ts` (the run),
-`lib/domain/applications.ts` and `app/actions/career.ts` (tracker and apply queues).
+`lib/domain/applications.ts` and `app/actions/career.ts` (tracker and Jobs you want).
 
 ## Perfect fit (19 Nov 2026)
 

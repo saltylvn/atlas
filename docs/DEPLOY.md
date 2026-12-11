@@ -17,7 +17,7 @@ What the flag guarantees (`lib/env.ts`, `proxy.ts`, `lib/publicDemo.ts`; tested 
 - Every server action returns "Demo is read-only" before it opens the store.
 - Sign-in, MFA, OAuth, setup and every machine route (cron, capture, extension, MCP, exports) answer 404. Kept: the pages, `/api/health`, two read-only routes the pages call, and the public MCP demo at `/api/mcp-demo` (fictional and rate-limited).
 - A dismissible banner on every page.
-- The Apply Queue (the approvals card on Career, the Ready for you card and every link to the queue) is hidden, and the MCP demo leaves out `apply_queue` and `job_snapshot`.
+- Career shows Jobs you want and the "I applied" button, and every action still answers "Demo is read-only". The MCP demo serves the same ten read-only tools.
 
 ## 1. Supabase
 

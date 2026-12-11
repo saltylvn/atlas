@@ -4,9 +4,9 @@ import { mayRead } from "@/lib/domain/postingFacts";
 import { env } from "@/lib/env";
 import { BlockedRequestError, HttpError, safeFetchJson } from "@/lib/security/safeFetch";
 
-// Firecrawl, read-only. Atlas uses it for two things: reading the full posting of a job you
-// gave a 👍 (lib/agents/postingReader.ts), and once a month a web search per target role,
-// whose result snippets the Career Mentor reads to describe the role (lib/agents/roleDescriptions.ts).
+// Firecrawl, read-only. Atlas uses it for two things: finding a company's job board
+// (lib/agents/boardFinder.ts), and once a month a web search per target role, whose result
+// snippets the Career Mentor reads to describe the role (lib/agents/roleDescriptions.ts).
 //
 // - One adapter, one host (api.firecrawl.dev, on the allowlist), through safeFetch.
 // - `mayRead` decides which pages may be read at all. LinkedIn, Indeed, Glassdoor and the

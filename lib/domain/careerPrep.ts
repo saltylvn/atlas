@@ -1,14 +1,14 @@
 // Career Agent, part 5b: the answer bank, application prep, follow-ups and the Friday
 // scorecard. Pure: callers pass the applications, settings and dates in.
 
-import { byMethod, type MethodSplit } from "./applyLane";
+import { byMethod, type MethodSplit } from "./fits";
 import { addDays, daysBetween, weekdayIndex } from "./dates";
-import type { Application, Approval, LocalDate } from "./types";
+import type { Application, LocalDate } from "./types";
 
 // ---------------------------------------------------------------------------
 // Answer bank
 
-/** Where a question is used: "contact" details only by autofill, "common" ones in every apply kit. */
+/** Where a question is used: "contact" details only by autofill, "common" ones in every answer. */
 export type BankTrack = "contact" | "common";
 
 export interface BankQuestion {
@@ -29,12 +29,12 @@ export interface BankQuestion {
  * suggests them. Work authorization is here but is never drafted: only you can say it.
  */
 export const ANSWER_BANK: readonly BankQuestion[] = [
-  // Contact details: used only by the Atlas Autofill extension, never shown in an apply kit.
+  // Contact details: used only by the Atlas Autofill extension, never shown in the answers.
   { id: "fullName", track: "contact", question: "Full name", starter: "", hint: "As you sign applications. Autofill splits it into first and last name when a form asks." },
   { id: "email", track: "contact", question: "Email for applications", starter: "" },
   { id: "phone", track: "contact", question: "Phone", starter: "" },
   { id: "city", track: "contact", question: "City and state", starter: "", hint: "For a short location field, e.g. Denver, CO." },
-  { id: "intro", track: "common", question: "Tell us about yourself", starter: "", hint: "Each apply kit also offers the summary from the resume that matches the job." },
+  { id: "intro", track: "common", question: "Tell us about yourself", starter: "", hint: "Each job also offers the summary from the resume that matches the job." },
   { id: "workHistory", track: "common", question: "Work history (most recent first)", starter: "" },
   { id: "project", track: "common", question: "Tell us about a project you're proud of", starter: "" },
   { id: "aiExperience", track: "common", question: "Describe your experience with AI and LLMs", starter: "" },
@@ -43,7 +43,7 @@ export const ANSWER_BANK: readonly BankQuestion[] = [
   { id: "location", track: "common", question: "Location, remote and relocation", starter: "" },
   { id: "links", track: "common", question: "LinkedIn, GitHub and portfolio", starter: "" },
   { id: "salary", track: "common", question: "Salary expectations", starter: "Flexible for the right role and total package." },
-  { id: "whyCompany", track: "common", question: "Why do you want to work at {company}?", starter: "I'm excited about {company} because ... As a {role}, I'd bring ...", hint: "In your apply queues, Gemini can draft the \"what I'd bring\" half for each job from your resume." },
+  { id: "whyCompany", track: "common", question: "Why do you want to work at {company}?", starter: "I'm excited about {company} because ... As a {role}, I'd bring ...", hint: "On a job you want, Gemini can draft the \"what I'd bring\" half for each job from your resume." },
   { id: "whyLooking", track: "common", question: "Why are you looking for a new role?", starter: "" },
   { id: "yearsExperience", track: "common", question: "Years of relevant experience", starter: "" },
   { id: "heardFrom", track: "common", question: "How did you hear about this job?", starter: "", hint: "Your default answer. Used as written in a text box; when a form offers a list, only if it is exactly one of the choices." },
@@ -51,7 +51,7 @@ export const ANSWER_BANK: readonly BankQuestion[] = [
 
 export const BANK_TRACK_LABEL: Record<BankTrack, string> = { contact: "Contact details (for Safari autofill)", common: "Every application" };
 
-/** The questions an apply kit answers: all but the contact details. */
+/** The questions an application answers: all but the contact details. */
 export const kitQuestions = (): readonly BankQuestion[] => ANSWER_BANK.filter((q) => q.track === "common");
 
 /** Fills {company} and {role} in an answer for one job. */
@@ -98,12 +98,11 @@ export const FOLLOW_UP_AFTER_DAYS = 7;
 
 /**
  * Applications that went quiet: Applied at least a week ago with no movement since, and
- * no follow-up queued for them yet. Each gets one follow-up, never more.
+ * Each is a reminder to follow up yourself.
  */
-export function followUpsDue(apps: Application[], approvals: Pick<Approval, "kind" | "applicationId">[], today: LocalDate): Application[] {
-  const queued = new Set(approvals.filter((a) => a.kind === "follow-up" && a.applicationId).map((a) => a.applicationId!));
+export function followUpsDue(apps: Application[], today: LocalDate): Application[] {
   return apps.filter((a) => {
-    if (a.status !== "applied" || !a.appliedOn || queued.has(a.id)) return false;
+    if (a.status !== "applied" || !a.appliedOn) return false;
     const lastMove = a.statusAt.slice(0, 10) > a.appliedOn ? a.statusAt.slice(0, 10) : a.appliedOn;
     return daysBetween(lastMove, today) >= FOLLOW_UP_AFTER_DAYS;
   });

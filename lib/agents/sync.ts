@@ -1,6 +1,5 @@
 import { watchAllIn } from "./podcastWatch";
 import "server-only";
-import { queueThumbsWithoutKit } from "@/lib/applyQueue";
 import { remindScheduledTexts } from "./peopleReminders";
 import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
@@ -22,7 +21,7 @@ import { sendToAll } from "@/lib/push";
 import { bearerMatches } from "@/lib/security/bearer";
 import { noteRefusedToken } from "@/lib/security/refusedToken";
 import { runCalendarAgent } from "./calendar";
-import { lookUpNote, lookUpRoles, NOT_TRACKED, queueFollowUps, readingNote, readNewJobMail, trackApplications, trackedNote } from "./career";
+import { lookUpNote, lookUpRoles, NOT_TRACKED, readingNote, readNewJobMail, trackApplications, trackedNote } from "./career";
 import { sendHeardBack, sendNote } from "./heardBack";
 import { readWithModel } from "./mailReader";
 import { NOT_READ, readerNote } from "@/lib/domain/mailReader";
@@ -31,14 +30,11 @@ import { runFinanceAgent } from "./finance";
 import { watchdog } from "./watchdog";
 import { isPaused, logRun, NO_MODEL } from "./log";
 import { runNewsAgent } from "./news";
-import { readNote, readPostingsWork } from "./postingReader";
-import { researchWork } from "./briefResearch";
 import { runScout } from "./scout";
 import { portfolioReady, scanPortfolio } from "./portfolio";
 import { SCHEDULED_LIMIT_MS } from "@/lib/domain/deadline";
 import { prepNewInterviews } from "./interviewPrep";
 import { tracer } from "./trace";
-import { clearClosedPostings } from "./stillOpen";
 
 // The 2-hour sync. Monday to Saturday, every two hours from 6 AM to 4 PM, every agent
 // reports to the Chief of Staff, so each page in Atlas is at most two hours old:
@@ -46,8 +42,7 @@ import { clearClosedPostings } from "./stillOpen";
 //   Calendar   reads the calendar, checks conflicts and interviews
 //   News       reads the feeds (a failing feed shows in Errors & alerts)
 //   Career     reads the text of new job emails (rules only), logs applications from
-//              them, queues follow-ups for approval, and reads the postings of jobs you
-//              approved into their apply kits (Firecrawl, inside its free plan)
+//              them
 //   Finance    reads bills, payment alerts and deals from the synced inbox
 //   Scout      records the job market: every posting that is one of your roles
 //   Search     the passages behind Ask Atlas are brought up to date (lib/knowledge)
@@ -98,9 +93,9 @@ export async function runSync(ctx: Context, trigger: Trigger, service: Store | n
       t.step("Ask the Calendar bot", () => runCalendarAgent(ctx, slot, { trigger, interviews: interviewsFrom(snapshot), honorPause }), said),
       t.step("Ask the News bot", () => runNewsAgent(ctx, slot, { trigger, honorPause }), said),
       t.step(
-        "Ask the Applications bot to log applications and queue follow-ups",
+        "Ask the Applications bot to log applications and count follow-ups",
         () => careerInSync(ctx, trigger, honorPause, persist),
-        (c) => (c ? `${c.jobEmails} job emails: ${c.created} new applications, ${c.updated} moved forward, ${c.followUps} follow-ups queued. Job matches come with the briefs.` : "skipped: paused in Mission Control"),
+        (c) => (c ? `${c.jobEmails} job emails: ${c.created} new applications, ${c.updated} moved forward. Job matches come with the briefs.` : "skipped: paused in Mission Control"),
       ),
       t.step("Ask the Finance bot", () => runFinanceAgent(ctx, { trigger, honorPause }), said),
       t.step("Ask the Scout", () => runScout(ctx, { trigger, honorPause, persist }), said),
@@ -155,7 +150,7 @@ export async function runSync(ctx: Context, trigger: Trigger, service: Store | n
     const failed = [email, calendar, news, finance, scout].filter((r) => "missing" in r && r.missing === "failed").length;
     const detail = [
       "missing" in email ? "inbox not synced" : `${email.summary.needsReply} need a reply`,
-      career ? `${career.created} new applications, ${career.followUps} follow-ups` : "",
+      career ? `${career.created} new applications` : "",
       "missing" in finance ? "" : `${finance.section.alerts.length} payment alerts`,
       "missing" in scout ? "" : `${scout.added} new postings recorded`,
       "missing" in calendar || !calendar.section ? "" : `${calendar.section.conflicts.length} calendar conflicts`,
@@ -180,7 +175,7 @@ export async function runSync(ctx: Context, trigger: Trigger, service: Store | n
 export const CAREER_SYNC_TASK = "Applications and follow-ups";
 
 /**
- * The Applications Agent's part: log applications from job emails and queue follow-ups for
+ * The Applications Agent's part: log applications from job emails and count follow-ups for
  * approval. It logs its own run, like every other specialist, so Mission Control's live
  * map shows it working. Null when it is paused.
  */
@@ -208,22 +203,13 @@ async function careerInSync(ctx: Context, trigger: Trigger, honorPause: boolean,
     // left undecided, and in shadow: its readings are stored, shown nowhere and move nothing.
     const reader = ctx.settings.modelReader === true ? await t.step("Ask the AI model about job emails rules could not decide (shadow: stored, not shown)", () => readWithModel(ctx, persist).catch(() => ({ ...NOT_READ, status: "skipped" as const, why: "the reader failed" })), readerNote) : NOT_READ;
     await t.step("Look up missing roles in the application emails (read-only, rules only)", () => lookUpRoles(ctx, persist).catch(() => ({ looked: 0, found: 0, skipped: "lookup failed" })), lookUpNote);
-    const followUps = await t.step("Queue follow-ups for quiet applications", () => queueFollowUps(ctx, persist).catch(() => 0), (n) => `${n} queued for your approval`);
-    // A thumbs-up you have not applied to is always in a queue: one with no kit gets its kit back.
-    await t.step("Queue jobs you gave a thumbs-up that are in no queue", () => queueThumbsWithoutKit(persist, ctx.today, ctx.now).catch(() => 0), (n) => `${n} put back in a queue`);
-    // Jobs in your Apply Queue whose posting came down are cleared (Greenhouse and Lever pages, a few a run).
-    if (ctx.mode === "live") await t.step("Clear queued jobs whose posting is closed", () => clearClosedPostings(persist, ctx.now).catch(() => ({ checked: 0, closed: [] as string[] })), (r) => `${r.checked} checked, ${r.closed.length} closed`);
-    // The postings of jobs you approved since the last sync, read into their kits (Firecrawl, when it is set up).
-    const postings = await readPostingsWork(ctx, persist, {}, t).catch(() => null);
-    // Then the apply briefs still without research: news, the company's own pages, the angle (a few a run, 10 a day).
-    await researchWork(ctx, persist, { limit: 2 }, t).catch(() => null);
     // A new interview gets its prep (Coach, Step 4): one a run, only with a minute to spare.
     const left = (ctx.deadline ?? Date.now() + 90_000) - Date.now();
     if (left > 80_000) await t.step("Prepare for a new interview", () => prepNewInterviews(ctx, persist, Date.now() + Math.min(60_000, left - 20_000)).catch(() => ({ prepared: null, waiting: 0 })), (r) => (r.prepared ? `prepared ${r.prepared}${r.waiting ? `; ${r.waiting} more next run` : ""}` : "no new interviews"));
-    const detail = [`${tracked.created} new applications, ${tracked.updated} moved forward, ${followUps} follow-ups queued`, postings && postings.read + postings.unreadable > 0 ? readNote(postings) : ""].filter(Boolean).join(", ");
+    const detail = `${tracked.created} new applications, ${tracked.updated} moved forward`;
     const usage = reader.sent > 0 ? { model: reader.model, inputTokens: reader.inputTokens, outputTokens: reader.outputTokens, costUsd: reader.costUsd } : NO_MODEL;
     await logRun(ctx, { runId, agent, task, status: "succeeded", trigger, detail, ...usage, ...t.finish() });
-    return { ...tracked, followUps };
+    return { ...tracked };
   } catch (err) {
     await logRun(ctx, { runId, agent, task, status: "failed", trigger, detail: (err as Error).message?.slice(0, 300) || "unknown error", ...NO_MODEL, ...t.finish() });
     throw err;

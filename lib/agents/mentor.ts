@@ -86,7 +86,7 @@ export async function mentorInput(ctx: Context, slot: MentorSlot): Promise<Mento
     store.roleProfiles.recent(20).catch(() => []),
     store.roleDescriptions.recent(20).catch(() => []),
   ]);
-  const { applications, kits: approvals, report: market, perfect, roles } = c;
+  const { applications, report: market, perfect, roles } = c;
   const mine = mySkillsOf(c);
   // The cleaned tech postings seen this week: the wider market, beyond your target roles.
   const postings = postingsSince(c, ACTIVE_DAYS - 1);
@@ -98,7 +98,6 @@ export async function mentorInput(ctx: Context, slot: MentorSlot): Promise<Mento
     slot,
     roles: roles.map((r) => r.name),
     applications,
-    approvals,
     matches: matchesSince(c, 14),
     // A report older than three days describes a market that has moved on.
     market: market && market.forDate >= addDays(today, -3) ? market.report : null,
