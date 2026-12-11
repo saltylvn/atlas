@@ -417,7 +417,7 @@ Phases 0 to 2 are useful with no model at all, and are what the AI phases stand 
 - **Supabase Cron is confirmed for the Free project.** `pg_cron` 1.6.4 and Vault are already
   installed on it; `pg_net` 0.20.4 is available and not enabled yet (the extension list was
   read through Supabase's management API; no SQL was run). Supabase's docs give no plan limit
-  or price for the three. The steps and the SQL are in `docs/WATCH.md`; Tyler runs them.
+  or price for the three. The steps and the SQL are in `docs/WATCH.md`; the owner runs them.
 - **The watch reads job-mail text too, by rules.** 5.8 says "inbox headers, job mail". Each
   email is placed on a timeline once, so one placed by its subject alone ("Update on your
   application") could never be corrected when its text is a rejection. The watch therefore

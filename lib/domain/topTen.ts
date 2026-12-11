@@ -1,6 +1,6 @@
 // The Top 10 to apply to (owner's request, 30 Nov 2026): one ranking of the jobs worth applying
 // to now, from three places, best fit first. Apply, the night shift, the MCP apply_queue tool, the
-// memo and the Mentor all read this one list (docs/superpowers/specs/2026-11-30-fit-rules-and-top-ten-design.md).
+// memo and the Mentor all read this one list.
 //
 //   pool     your Apply Queue, Good fits from the last 14 days, and Market postings seen this week
 //            in your target roles at your level; anything your fit rules hide is left out and counted

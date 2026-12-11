@@ -121,10 +121,8 @@ Next.js 16 (App Router, server components, server actions), React 19, TypeScript
 - [docs/RAG.md](docs/RAG.md): Ask Atlas: what is indexed, hybrid retrieval, grounded answers, and its security review.
 - [docs/CAREER-DESK.md](docs/CAREER-DESK.md): the Career desk: Scout, Analyst, Applications and Mentor, how they hand off, and how the Mentor is kept honest.
 - [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md): Gmail, push, Siri capture, the morning job, applications from email, feeds, boards, calendar.
-- [docs/MCP-CAREER-GUIDE.md](docs/MCP-CAREER-GUIDE.md): the MCP build for job prep: why it is the best way, the stack to showcase, resume lines, the skills to direct it, and the decisions that would make it elite.
 - [docs/MCP-BUILD.md](docs/MCP-BUILD.md): how the MCP server was built, step by step, with the decision log, the security model and how to explain it.
 - [docs/CLAUDE-CONNECTOR.md](docs/CLAUDE-CONNECTOR.md): talk with Claude about the job search (voice included) through Atlas's read-only MCP connector; why the official `@modelcontextprotocol/server` SDK was chosen and Vercel's `mcp-handler` wrapper was not (it adds OpenTelemetry packages Atlas does not need).
-- [docs/PROGRESS.md](docs/PROGRESS.md): the build log, one dated entry per session.
 
 ## Every screen
 

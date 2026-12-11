@@ -1,7 +1,7 @@
 // Fit rules (owner's request, 30 Nov 2026): Tyler picks, per item, Must have, Prefer, Prefer to
 // avoid or Never across five areas (operating system, cloud, CRM, industry, language), and every
 // place Atlas proposes a job uses the same answer: Good fits, the Top 10, the brief, Market, the
-// memo and the Mentor (docs/superpowers/specs/2026-11-30-fit-rules-and-top-ten-design.md).
+// memo and the Mentor.
 //
 //   detect   what a posting names in each area: run once, when a job is found, and stored
 //   judge    that against your rules: run when a job is shown, so a rule change takes effect at once

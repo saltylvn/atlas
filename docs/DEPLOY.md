@@ -1,6 +1,6 @@
 # Going live
 
-Supabase (database + auth) and Vercel (hosting), the same stack as your other apps. About 30 minutes.
+Supabase (database + auth) and Vercel (hosting). About 30 minutes.
 
 ## 1. Supabase
 

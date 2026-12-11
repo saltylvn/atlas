@@ -1,7 +1,7 @@
 #!/bin/sh
 # Scans the commits on this branch that are not on main for committed secrets, with gitleaks:
-# the same tool CI runs. Local, so it works when GitHub's free Actions minutes are used up
-# (they ran out on 24 Nov 2026). Findings are redacted in the output.
+# the same tool CI runs, so you can check before you push without waiting for CI. Findings are
+# redacted in the output.
 #
 # Install once: brew install gitleaks   (MIT licence; 8.30.1 when this was written)
 
