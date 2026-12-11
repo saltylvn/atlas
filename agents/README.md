@@ -16,7 +16,7 @@ agent's behavior is a reviewed pull request, not a hidden prompt edit.
 | [Analyst](analyst/instructions.md) | 8 | Live (Career desk) |
 | [Mentor](mentor/instructions.md) | 9 | Live (Career desk) |
 | [QA](qa/instructions.md) | 10 | Live (reviews the team weekly) |
-| [Apply](apply/instructions.md) | 11 | Live (answers forms for Atlas Autofill; never submits) |
+| [Form Answerer](form-answerer/instructions.md) | 11 | Live (answers forms for Atlas Autofill; never submits) |
 
 ## The search: what every Career desk agent works toward
 

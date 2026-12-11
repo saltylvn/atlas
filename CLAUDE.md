@@ -9,7 +9,7 @@ Personal chief-of-staff PWA for one owner (Tyler): morning brief, week plan, peo
 - Pure logic lives in `lib/domain/` with tests in `test/`. No I/O there.
 - Outbound HTTP only via `lib/security/safeFetch.ts`; a new host goes on `ALLOWED_HOSTS`.
 - Model calls only via `lib/ai/model.ts` (it routes to `claude.ts` or `gemini.ts`), gated by `takeAiCall`, with an offline fallback. AI output is display-only.
-- Bots draft; they never send, submit or delete outside the app. Tyler applies to every job himself on his MacBook, with Atlas Autofill (the Apply bot that submitted forms was removed on 23 Nov 2026).
+- Bots draft; they never send, submit or delete outside the app. The owner applies to every job themselves, with Atlas Autofill; the Form Answerer drafts form answers and never submits.
 - New table: migration with RLS (`owner_id = auth.uid()` and `is_owner_aal2()`), Store collection, demo seed.
 - Secrets: server-only env, listed in `.env.example`, never logged.
 - Mobile-first: 16px inputs, 44px tap targets, test at 375px and 768px.

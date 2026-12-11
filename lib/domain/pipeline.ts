@@ -169,7 +169,7 @@ export function heardAt(events: readonly Happened[], prior: string | null | unde
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 /**
- * An event that did not come from an email: your own click, or the Apply Agent. `ref`
+ * An event that did not come from an email: your own click (or, before 23 Nov 2026, a form bot). `ref`
  * names what caused it, so the same click or run is never logged twice.
  */
 export function ownEvent(
@@ -194,7 +194,7 @@ export function ownEvent(
 }
 
 /**
- * The event for an application that was just put at `stage` by you or the Apply Agent.
+ * The event for an application that was just put at `stage` by you.
  * `before` is the row as it was, or null for a new one. "Saved" and "Applied" are logged
  * as what they are when the timeline would land there anyway; anything else, or a move the
  * forward-only rule would not make by itself, is logged as the stage being set outright.

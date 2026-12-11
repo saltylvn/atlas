@@ -1,7 +1,6 @@
 // The Career page's Good fits and Apply Queue. Pure.
 //
-// You apply to every job yourself, on your MacBook, with Atlas Autofill in Safari (since
-// 23 Nov 2026: the Apply bot that submitted forms for you was removed). A 👍 on a good fit
+// You apply to every job yourself, on your MacBook, with Atlas Autofill in Safari. A 👍 on a good fit
 // puts the job in the Apply Queue; you apply on the company's site and mark it submitted.
 
 import type { Application, Approval, JobMatch } from "./types";
@@ -9,7 +8,7 @@ import type { Application, Approval, JobMatch } from "./types";
 /** The queue a 👍 sends a job to. */
 export const APPLY_QUEUE = "Apply Queue";
 
-/** The scorecard's split by who applied: Atlas (the Apply bot, before it was removed) or you. */
+/** The scorecard's split by who applied: Atlas (a form bot, on rows from before 23 Nov 2026) or you. */
 export interface MethodSplit {
   atlas: { sent: number; answered: number };
   you: { sent: number; answered: number };

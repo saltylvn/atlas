@@ -6,7 +6,7 @@ import type { Usage } from "@/lib/ai/models";
 import { formPickData, formPickTask } from "@/lib/ai/prompts";
 import type { Context } from "@/lib/context";
 import type { Store } from "@/lib/data/store";
-import { buildPacket } from "@/lib/domain/applyPacket";
+import { buildPacket } from "@/lib/domain/formPacket";
 import { asFormQuestions, acceptPicks, FORMS_PER_DAY, draftable, forModel, fromPacket, ownerFacts, PickOut, takeForm, type FormAnswer, type FormRequest } from "@/lib/domain/extensionForm";
 import { fuse, queryTerms } from "@/lib/domain/retrieval";
 import { draftFormAnswer, type FormDrafter } from "@/lib/knowledge/formAnswer";
@@ -16,10 +16,9 @@ import { ROLE_HOW, type RolePick } from "@/lib/domain/extensionRole";
 import { logRun, NO_MODEL } from "./log";
 import { tracer } from "./trace";
 
-// Atlas Autofill asks the Apply Agent to answer one form you are looking at on a job site.
-// This is the Apply Agent's own job (answering a form) without its browser: you fill and
-// submit in your own browser. No new agent.
-//   1. rules: buildPacket, the same rules the Apply Agent uses on Greenhouse;
+// Atlas Autofill asks the Form Answerer to answer one form you are looking at on a job site.
+// You review every answer, then fill and submit in your own browser. Nothing here submits.
+//   1. rules: buildPacket (lib/domain/formPacket.ts);
 //   2. Gemini picks options on the lists nobody's rule answers, from your resume passages and
 //      the facts you wrote, and each pick is checked (acceptPicks);
 //   3. Gemini drafts the open questions from your resumes, as "Draft with AI" does.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPacket, type FormQuestion } from "@/lib/domain/applyPacket";
+import { buildPacket, type FormQuestion } from "@/lib/domain/formPacket";
 import { profileField, profileOf, profileOption } from "@/lib/domain/formProfile";
 
 // The owner's fixed profile answers on forms (23 Nov 2026): phone code 1, country United States

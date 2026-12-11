@@ -2,9 +2,7 @@
 
 Status: **approved by Tyler on 20 Nov 2026** (all eight items in section 12). Phases 0 to 2
 are merged, and the first of Phase 3's two PRs (the reader, in shadow) is built; what changed
-while building is in the decision log (section 13). The system-design skill
-names `docs/design.md` as the output, but that file is the Apply Agent's design, so this feature
-has its own. Outside facts were checked that day; links are in "Sources".
+while building is in the decision log (section 13). This feature has its own design doc. Outside facts were checked that day; links are in "Sources".
 
 ## 1. Pillars
 

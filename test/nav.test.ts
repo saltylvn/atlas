@@ -121,7 +121,7 @@ describe("navigation", () => {
     // Every Career page is its own link in the Career Desk.
     for (const j of CAREER) expect(NAV.some((n) => n.href === j.href)).toBe(true);
     expect(NAV.some((n) => n.href === "/growth")).toBe(true);
-    // Your fixed answers are on Setup; Apply is only for applying. The test application went with the Apply bot.
+    // Your fixed answers are on Setup; Apply is only for applying. The test application went with the removed form bot.
     expect(read("app/(app)/(career)/career/page.tsx")).not.toContain("<EligibilityAnswers");
     expect(read("app/(app)/(career)/career/setup/page.tsx")).toContain("<EligibilityAnswers");
     expect(read("app/(app)/(career)/career/setup/page.tsx")).toContain("<ProfileAnswers");

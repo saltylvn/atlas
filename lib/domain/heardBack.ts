@@ -62,7 +62,7 @@ const isOld = (occurredAt: string, now: Date) => now.getTime() - Date.parse(occu
 
 /**
  * How an event reaches you, or null when it is not an answer from a company: your own moves,
- * the Apply Agent's, a "we received your application", and a model's reading (a suggestion
+ * an old form bot's event, a "we received your application", and a model's reading (a suggestion
  * never pings).
  */
 export function tierFor(e: Happened, policy: NoticePolicy): NoticeTier | null {

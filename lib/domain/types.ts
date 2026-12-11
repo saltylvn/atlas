@@ -258,8 +258,8 @@ export interface Settings {
   /** Career Agent: your answer bank, by question id (lib/domain/careerPrep.ts). */
   careerAnswers?: Record<string, string>;
   /**
-   * Your own answers to eligibility questions, typed by you once. The Apply Agent uses them
-   * as written and never drafts or guesses them (docs/design.md, 5.5). Unset: it stops.
+   * Your own answers to eligibility questions, typed by you once. The Form Answerer uses them
+   * as written and never drafts or guesses them. Unset: it stops.
    */
   careerEligibility?: Eligibility;
   /**
@@ -350,6 +350,13 @@ export interface LedgerEntry {
  */
 export const AGENT_IDS = ["chief-of-staff", "email", "calendar", "news", "finance", "career", "scout", "analyst", "mentor", "qa", "apply"] as const;
 export type AgentId = (typeof AGENT_IDS)[number];
+
+/**
+ * The folder under agents/ holding an agent's instructions, when it is not the id. The Form Answerer
+ * keeps the id "apply": it is stored in the agent run, state and event tables (and their CHECK
+ * constraints), so renaming the id would need a data migration.
+ */
+export const AGENT_FOLDER: Partial<Record<AgentId, string>> = { apply: "form-answerer" };
 
 // ---- career tracker (built by the Career Agent from Atlas's own data) ----
 // lib/domain/careerSnapshot.ts builds this from the Applications board and the
@@ -603,7 +610,7 @@ export type ApplicationStage = (typeof APPLICATION_STAGES)[number];
 export const EVENT_KINDS = ["saved", "applied", "confirmation", "reply", "info_request", "scheduling", "screen", "assessment", "interview", "offer", "rejection", "withdrawn", "follow_up", "stage_set"] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
 
-export const EVENT_SOURCES = ["email", "calendar", "you", "apply-agent", "atlas"] as const;
+export const EVENT_SOURCES = ["email", "calendar", "you", "apply-agent", "atlas"] as const; // "apply-agent": events from the removed form bot (kept: the database allows them)
 export type EventSource = (typeof EVENT_SOURCES)[number];
 
 /** One thing that happened to an application. Rows are only ever added; where it stands is worked out from them. */
@@ -705,7 +712,7 @@ export interface Application {
   source: string;
   url: string;
   payText: string;
-  /** Who submitted it: "semi", you (Semi-Automation); "auto", the Apply Agent after you approved it. */
+  /** Who submitted it: "semi", you; "auto", rows from before 23 Nov 2026, when a form bot (since removed) applied. New rows are always "semi". */
   tier: "semi" | "auto";
   status: ApplicationStatus;
   /** The finer stage. Unset on rows from before the Pipeline; read it with `stageOf` (lib/domain/pipeline.ts), which checks it against `status`. */
@@ -754,7 +761,7 @@ export interface Approval {
   createdAt: string;
 }
 
-// ---- Apply Agent (docs/design.md) ----
+// ---- Form Answerer (Atlas Autofill) ----
 
 /** Your answers to the eligibility questions most forms require. "" means you have not said. */
 export interface Eligibility {
@@ -788,48 +795,9 @@ export interface PacketItem {
   options?: { label: string; value: string }[];
   /** A question Atlas never answers, even with your pick (demographic, SSN, convictions): you apply yourself. */
   locked?: boolean;
-  /** For the resume: which Figma frame it came from, and the fingerprints that prove the file sent is the one approved. */
-  file?: ResumeProof;
   /** The answer, or for a select the option's label. "" for a file or no answer. */
   value: string;
   /** For a select: the option's value as the form expects it. */
   optionValue?: string;
-}
-
-/**
- * Proof that a resume PDF is your Figma frame as it was when you approved it (docs/design.md,
- * 5.6). Taken when the packet is prepared; checked again right before the agent submits.
- */
-export interface ResumeProof {
-  /** The Resumes row the frame came from ("AI Engineer"), and the role it was asked for when that differs. */
-  resume: string;
-  fileKey: string;
-  nodeId: string;
-  /** Fingerprint of the source when the copy was taken: the SHA-256 of the file in Notion (or, on older proofs, of the Figma frame's text). */
-  frameFingerprint: string;
-  /** SHA-256 of the PDF file kept for this application. */
-  pdfSha256: string;
-  bytes: number;
-  /** Where the file is kept in private storage. */
-  path: string;
-  exportedAt: string;
-  /** "notion": the PDF in the Resumes row's Resume file column. Unset on older proofs, which came from a Figma export. */
-  from?: "notion";
-  /** The file's name in Notion. */
-  fileName?: string;
-  /** Whether a job board can read the PDF's text (lib/domain/pdfReadable.ts). */
-  reading?: PdfReading;
-}
-
-/** What Atlas found when it read a resume PDF's text and compared it with the Figma frame. */
-export interface PdfReading {
-  /** good: readable, in order. warn: lines missing or stored in a mixed order. bad: no readable text. unknown: not checked. */
-  verdict: "good" | "warn" | "bad" | "unknown";
-  pages: number;
-  /** Lines of the resume as read from Figma, and how many of them the PDF's text holds. */
-  lines: number;
-  found: number;
-  /** What to know, in plain words. */
-  notes: string[];
 }
 

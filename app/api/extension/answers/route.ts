@@ -4,7 +4,7 @@ import { audit } from "@/lib/audit";
 import { FormRequest } from "@/lib/domain/extensionForm";
 import { cors, extensionContext, preflight } from "@/lib/extensionApi";
 
-// Atlas Autofill sends the questions of the form you are looking at; the Apply Agent answers
+// Atlas Autofill sends the questions of the form you are looking at; the Form Answerer answers
 // what it may (lib/agents/extensionAnswers.ts). Nothing is sent or submitted from here.
 export const maxDuration = 60;
 export const OPTIONS = preflight;

@@ -1,5 +1,5 @@
 // Atlas Autofill's background: the only part that talks to Atlas. It runs the form reader in
-// the tab you are on, asks Atlas (the Apply Agent) to answer the questions, shows the panel,
+// the tab you are on, asks Atlas (the Form Answerer) to answer the questions, shows the panel,
 // and fills what you approve there. It never submits anything.
 //
 // Atlas is reached with the key you connected in Atlas Settings, kept in this extension's own

@@ -16,7 +16,7 @@ Press the **A** in your toolbar, then **Help me apply on this page**. A panel op
   job-application sites below (an Ashby form embedded on a company's site, for example).
 - **Finds the job** from the page's own data (the posting's structured data, the site's own title and
   company), or from your Apply Queue, never by guessing from the tab's title.
-- **Asks Atlas to answer.** The Apply Agent answers in this order: your answer bank, your answers in
+- **Asks Atlas to answer.** The Form Answerer answers in this order: your answer bank, your answers in
   Setup (work authorization, sponsorship, Gender, "how did you hear"), then Gemini for the lists and
   open questions nothing else answers. Gemini may only pick one of the form's own choices, must cite
   your resume or a fact you wrote, and leaves a question blank when it cannot back it up.
@@ -40,7 +40,7 @@ consent question for you. You press the site's own Submit.
 - **Atlas**: with a key you make in Atlas **Settings > Atlas Autofill**. Atlas keeps only its
   fingerprint. The key can only ask Atlas to answer a form, fetch your resume, and save an answer you
   corrected. Disconnect in Settings and it stops working at once. Each answered form is logged under
-  the Apply Agent and counts toward a daily cap of 20 forms with Gemini.
+  the Form Answerer and counts toward a daily cap of 20 forms with Gemini.
 - **Job sites**: the tab you are on when you press Help me apply, plus the frames of these
   job-application sites: Ashby, Greenhouse, Lever, Workday, JazzHR, Pinpoint, BambooHR, Workable,
   iCIMS, SmartRecruiters, Recruitee, Teamtailor, Gem, LinkedIn, Indeed and Glassdoor.

@@ -93,13 +93,6 @@ A feed gives Atlas a job's title and its first few lines. When you give a job a 
 - **Setup:** create a free Firecrawl account, copy the API key, add `FIRECRAWL_API_KEY` in Vercel and redeploy. Without it everything else works and the queue says how to turn it on.
 - **Security:** one host, `api.firecrawl.dev`, through `safeFetch`. The request asks for the page's main text only, with `proxy: "basic"`: Firecrawl's default would retry a blocked page through proxies built to get past bot protection, and Atlas leaves such a page unread instead. The key is tainted against reaching the browser and never logged; errors shown are fixed text. Each run is logged, traced (site names only) and audited. Code: `lib/integrations/firecrawl.ts`, `lib/domain/postingFacts.ts`, `lib/agents/postingReader.ts`.
 
-## Browserbase (removed 23 Nov 2026)
-
-Atlas no longer applies for you, so the Apply Agent's cloud browser is gone: its adapter, its
-host on the allowlist (`api.browserbase.com`) and its keys (`BROWSERBASE_API_KEY`,
-`BROWSERBASE_PROJECT_ID`). Delete the keys in Vercel. The `apply_runs` table and the private
-`resumes` bucket stay, read by nothing, as the record of what it sent.
-
 ## The Mentor's role proposals, and the second Notion write
 
 Each morning the Mentor checks whether your target roles are in the right order (see [CAREER-DESK.md](CAREER-DESK.md)). A proposal changes nothing. When you approve one on Target roles:

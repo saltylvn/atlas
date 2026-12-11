@@ -1,6 +1,6 @@
 // Your fixed profile answers for application forms: the phone number's country code, your
 // country, city, school, degree, discipline and graduation year. Typed once in Settings and
-// used as written by Atlas Autofill and the Apply Agent (owner's request, 23 Nov 2026). Pure.
+// used as written by Atlas Autofill and the Form Answerer (owner's request, 23 Nov 2026). Pure.
 //
 // A form asks these in a text box, a list, or a search box. In a box the answer is typed as
 // saved. In a list, Atlas picks the choice that says the same thing ("United States" or, failing

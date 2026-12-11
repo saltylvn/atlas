@@ -87,7 +87,7 @@ export const MAP_GROUPS: readonly MapGroup[] = [
   { id: "sources", label: "Sources · outside Atlas", x: 40, y: 712, w: 1236, h: 134, labelBottom: true },
   // Two agents sit apart. The QA Agent reads the activity log every agent writes, and reports to you.
   { id: "quality", label: "Quality · reviews the team every Sunday", x: 40, y: 868, w: 596, h: 98, labelBottom: true },
-  // The Apply Agent answers forms for Atlas Autofill, on your press; you submit (since 23 Nov 2026 it never applies itself).
+  // The Form Answerer answers forms for Atlas Autofill, on your press; you submit (since 23 Nov 2026 it never applies itself).
   { id: "acts", label: "Answers forms for Autofill · you submit", x: 680, y: 868, w: 596, h: 98, labelBottom: true },
   // Atlas's agents (registry.ts LOOP_AGENTS): the model picks its own tools in a loop. They run under Applications.
   { id: "agents", label: "AI agents · pick their own tools, in a loop · the night shift runs the Researcher, Tailor and Nudger while you sleep, and the Planner plans your week on Sunday", x: 40, y: 990, w: 1236, h: 104, labelBottom: true },
@@ -188,7 +188,7 @@ export const MAP_EDGES: readonly MapEdge[] = [
   edge(MODEL_NODE, "analyst", "judge", "report wording"),
   edge(MODEL_NODE, "career", "judge", "job fit, drafts"),
   edge(MODEL_NODE, "mentor", "judge", "insights, role order"),
-  // The Apply Agent's one use of the model: a draft answer to a form's own open question.
+  // The Form Answerer's one use of the model: a draft answer to a form's own open question.
   edge(MODEL_NODE, "apply", "judge", "form answers"),
   edge(COS, "out-brief", "deliver"),
   edge(COS, "out-pages", "deliver"),
@@ -271,7 +271,7 @@ export function route(e: MapEdge): Point[] {
     }
     case "judge": {
       if (b.id === COS) return [[a.x - a.w / 2, b.y], [b.x + b.w / 2, b.y]];
-      // A box below the desks (the Apply Agent): down the desk's right edge, then in from the right.
+      // A box below the desks (the Form Answerer): down the desk's right edge, then in from the right.
       if (b.y > SOURCE_BUS) return [[JUDGE_X, bottom(a)], [JUDGE_X, b.y], [b.x + b.w / 2, b.y]];
       if (!backRow(b)) return [[b.x + 91, bottom(a)], [b.x + 91, top(b)]];
       if (b.x + b.w / 2 >= JUDGE_X - 20) return [[JUDGE_X, bottom(a)], [JUDGE_X, b.y], [b.x + b.w / 2, b.y]];

@@ -1,5 +1,5 @@
-// The Apply Agent's packet: one answer for each question an application form asks, and the
-// reasons it must stop instead (docs/design.md, section 5.5). Pure.
+// The Form Answerer's packet: one answer for each question an application form asks, and the
+// reasons it must stop instead. Atlas Autofill shows it; you review and submit yourself. Pure.
 //
 // Who answers what:
 //   contact details, links and the answer-bank questions   your answer bank, as you wrote it
@@ -32,7 +32,7 @@ export interface FormQuestion {
 
 export interface Packet {
   items: PacketItem[];
-  /** Why the agent cannot submit this form as it stands. Empty means it can, once you approve. */
+  /** Why the form needs you before it is complete: a required question nobody may answer for you. */
   stops: string[];
   /** Free-text questions Gemini is to draft from your resumes (part 2). Until drafted, each is a stop. */
   toDraft: string[];
@@ -84,8 +84,6 @@ const PREFERRED_NAME = /preferred (first )?name/;
 
 /** The most choices of one question kept with the packet. */
 const MAX_OPTIONS = 200;
-/** The packet must fit its database column (64 KB); this leaves room. */
-export const MAX_PACKET_CHARS = 48_000;
 
 const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9+]+/g, " ").replace(/\s+/g, " ").trim();
 
@@ -272,72 +270,4 @@ export function buildPacket(input: PacketInput): Packet {
     stop(q, "is a question with no approved answer");
   }
   return { items, stops, toDraft };
-}
-
-/** True when the packet can be submitted once you approve it: nothing stops it. */
-export const packetReady = (p: Pick<Packet, "stops">): boolean => p.stops.length === 0;
-
-// ---------------------------------------------------------------------------
-// After your review
-
-/**
- * What still stands between a packet and submitting it, after your edits in the review. A
- * locked question that is required means you apply yourself; any other required question
- * without an answer needs yours. Checked when you approve and again before the agent submits.
- */
-export function packetProblems(items: readonly PacketItem[], resumeReady: boolean): { blocked: string[]; needsYou: string[] } {
-  const blocked: string[] = [];
-  const needsYou: string[] = [];
-  for (const i of items) {
-    if (!i.required) continue;
-    const label = `"${i.label.slice(0, 80)}"`;
-    if (i.locked && !i.value) blocked.push(`${label} is a question Atlas never answers: apply to this one yourself`);
-    else if (i.kind === "file") {
-      if (i.source !== "resume") (RESUME.test(words(i.label)) ? needsYou : blocked).push(RESUME.test(words(i.label)) ? `${label} needs the resume PDF, which is not ready: prepare this application again` : `${label} asks for a file Atlas does not have`);
-      else if (!resumeReady) needsYou.push(`${label} needs the resume PDF, which is not ready`);
-    } else if (!i.value.trim()) needsYou.push(`${label} needs an answer`);
-    else if ((i.kind === "select" || i.kind === "multiselect") && i.options?.length && !i.options.some((o) => o.label === i.value)) needsYou.push(`${label} needs one of the form's own choices`);
-  }
-  return { blocked, needsYou };
-}
-
-/**
- * Your edit to one answer in the review. You may change any answer except a locked one; for a
- * select, only to one of the form's own choices. The edited answer is then yours ("you").
- */
-export function editAnswer(items: readonly PacketItem[], name: string, value: string): PacketItem[] | null {
-  const at = items.findIndex((i) => i.name === name);
-  const item = items[at];
-  if (!item || item.locked || item.kind === "file") return null;
-  const text = value.replace(/\u0000/g, "").trim().slice(0, 4000);
-  let next: PacketItem;
-  if (item.kind === "select" || item.kind === "multiselect") {
-    const opt = (item.options ?? []).find((o) => o.label === text);
-    if (!opt && text !== "") return null;
-    next = { ...item, source: text ? "you" : "none", value: opt?.label ?? "", ...(opt ? { optionValue: opt.value } : {}) };
-    if (!opt) delete next.optionValue;
-  } else next = { ...item, source: text ? "you" : "none", value: text };
-  return items.map((i, n) => (n === at ? next : i));
-}
-
-/**
- * The packet, small enough to store. A form with very long choice lists (every country, twice)
- * loses the choices of questions that are optional and unanswered first, then of answered ones:
- * the answers themselves are never cut.
- */
-export function fitPacket(items: readonly PacketItem[]): PacketItem[] {
-  const size = (list: readonly PacketItem[]) => JSON.stringify(list).length;
-  let out = [...items];
-  const drop = (when: (i: PacketItem) => boolean) => {
-    for (let n = out.length - 1; n >= 0 && size(out) > MAX_PACKET_CHARS; n--) {
-      const i = out[n]!;
-      if (!i.options || !when(i)) continue;
-      const { options: _options, ...rest } = i;
-      out = out.map((x, at) => (at === n ? rest : x));
-    }
-  };
-  drop((i) => !i.required && !i.value);
-  drop((i) => Boolean(i.value));
-  drop(() => true);
-  return out;
 }

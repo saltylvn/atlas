@@ -16,7 +16,7 @@ function refresh() {
 const Eligible = z.object({ authorized: z.enum(["yes", "no", ""]), sponsorship: z.enum(["yes", "no", ""]), workedHere: z.enum(["yes", "no", ""]), gender: z.enum(["male", "female", "nonbinary", ""]).default("") });
 
 /**
- * Your fixed answers to the eligibility questions most forms require. The Apply Agent uses
+ * Your fixed answers to the eligibility questions most forms require. The Form Answerer uses
  * them exactly as saved, and never drafts or guesses one. "" means you have not said, and a
  * form that requires it then waits for you.
  */
@@ -44,7 +44,7 @@ const Profile = z.object({
 
 /**
  * Your fixed profile answers for forms: phone code, country, city, school, degree, discipline
- * and graduation year. Atlas Autofill and the Apply Agent use them as written; in a list they
+ * and graduation year. Atlas Autofill and the Form Answerer use them as written; in a list they
  * pick the choice that says the same thing, or leave it for you.
  */
 export async function saveFormProfile(input: Record<string, string>): Promise<ActionResult> {
