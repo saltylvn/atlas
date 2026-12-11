@@ -604,14 +604,14 @@ export function careerAgentReport(input: CareerAgentInput): CareerAgentResult {
           ? [`From your email: ${input.tracked.created} application${input.tracked.created === 1 ? "" : "s"} logged, ${input.tracked.updated} moved on the board.`]
           : []),
         ...(input.held ? [input.held] : []),
-        ...(input.followUps ? [`${input.followUps} follow-up${input.followUps === 1 ? "" : "s"} drafted for applications quiet for a week; in the Apply Queue.`] : []),
+        ...(input.followUps ? [`${input.followUps} application${input.followUps === 1 ? "" : "s"} quiet for a week: time to follow up.`] : []),
         ...(input.scorecard
           ? [`This week: ${input.scorecard.sent} sent, ${input.scorecard.replies} replies, ${input.scorecard.interviews} interviews, ${input.scorecard.offers} offers (${input.scorecard.responseRate}% response rate overall).`]
           : []),
         ...(input.project ? [`Portfolio project this month (closes your ${input.project.skill} gap): ${input.project.title}. Details on the Growth page.`] : []),
         ...referrals.map((m) => `Referral: you know ${m.referral} at ${m.company}; ask before applying.`),
       ],
-      needsApproval: input.pendingApprovals ? [`${input.pendingApprovals} item${input.pendingApprovals === 1 ? "" : "s"} waiting in your apply queues`] : [],
+      needsApproval: input.pendingApprovals ? [`${input.pendingApprovals} job${input.pendingApprovals === 1 ? "" : "s"} you want, not applied to yet`] : [],
       errors,
     },
   };

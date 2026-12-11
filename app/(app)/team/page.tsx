@@ -192,7 +192,7 @@ export default async function TeamPage() {
           Claude connector (MCP)
         </h2>
         <p className="mt-2 text-sm text-ink-2">
-          Claude reads Atlas through a read-only MCP server at /api/mcp: 12 tools over your weekly plan, Apply Queue, applications, two years of job history, funnel, market, build project and interview prep, by text or voice. You approve each app once, with your second factor, and can turn it off or revoke it in Settings. It cannot apply, send or change anything.
+          Claude reads Atlas through a read-only MCP server at /api/mcp: 10 tools over your weekly plan, applications, two years of job history, funnel, market, build project and interview prep, by text or voice. You approve each app once, with your second factor, and can turn it off or revoke it in Settings. It cannot apply, send or change anything.
         </p>
       </section>
 

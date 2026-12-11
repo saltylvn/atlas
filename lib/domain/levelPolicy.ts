@@ -6,7 +6,7 @@
 //
 // Every agent reads this file, so they cannot disagree:
 //   Scout / Applications  which postings become matches (lib/domain/careerAgent.ts `candidates`)
-//   Apply Queue           which queued jobs are flagged and kept out of the Top 10
+//   Jobs you want         which of them are flagged and kept out of the Top 10
 //   Career Mentor         the goal its model is given, and an observation when the queue breaks the rule
 //   Pitch                 says so before tailoring a job above the level
 //   Claude (MCP)          the rule and each queued job's verdict

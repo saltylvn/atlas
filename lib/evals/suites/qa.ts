@@ -54,7 +54,7 @@ function week(today = SUNDAY, time = "18:00"): QaInput {
     briefs,
     connections: [{ provider: "gmail_imap", status: "active", lastSyncAt: at(today === SUNDAY ? "2026-11-21" : today, "16:05"), lastError: "" }],
     applications: [{ role: "AI Engineer" }, { role: "Solutions Engineer" }],
-    approvals: [],
+    wanted: [],
     insights: [],
     paused: [],
     aiCalls: days.flatMap((d) => [at(d, "07:50"), at(d, "13:50")]),
@@ -129,8 +129,7 @@ const cases: EvalCase[] = [
   // Your queues
   { name: "Six applications still say Role not listed", expected: "data:roles medium", actual: found((w) => ({ ...w, applications: [...w.applications, ...Array.from({ length: 6 }, () => ({ role: "Role not listed" }))] })) },
   { name: "One application says Role not listed", expected: "data:roles low", actual: found((w) => ({ ...w, applications: [...w.applications, { role: "Role not listed" }] })) },
-  { name: "Two apply kits have waited eight days", expected: "queue:old medium", actual: found((w) => ({ ...w, approvals: [{ status: "pending", createdAt: at("2026-11-14", "09:00") }, { status: "pending", createdAt: at("2026-11-14", "09:00") }, { status: "pending", createdAt: at(SUNDAY, "09:00") }] })) },
-  { name: "An apply kit decided long ago is not waiting", expected: "none", actual: found((w) => ({ ...w, approvals: [{ status: "approved", createdAt: at("2026-11-01", "09:00") }, { status: "rejected", createdAt: at("2026-11-01", "09:00") }] })) },
+  { name: "Two jobs you want have waited eight days", expected: "queue:old medium", actual: found((w) => ({ ...w, wanted: [{ createdAt: at("2026-11-14", "09:00") }, { createdAt: at("2026-11-14", "09:00") }, { createdAt: at(SUNDAY, "09:00") }] })) },
   { name: "Three Career Mentor insights about the queue were dismissed in two weeks", expected: "mentor:dismissed:queue low", actual: found((w) => ({ ...w, insights: [TUE, WED, "2026-11-12"].map((d) => ({ area: "queue", status: "dismissed", forDate: d })) })) },
 
   // Security: tokens refused at the machine endpoints, counted from the audit trail's throttled records.

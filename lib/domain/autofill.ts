@@ -8,9 +8,9 @@
 // EEO questions) are not in here at all.
 
 import { ANSWER_BANK } from "./careerPrep";
-import { isPostingLine } from "./postingFacts";
 import { coreTitle } from "./similarTitles";
-import type { Approval, JobMatch } from "./types";
+import { PERFECT } from "./applications";
+import type { JobMatch } from "./types";
 
 /** Bumped when the shape changes, so an old extension can say it needs updating. */
 export const AUTOFILL_VERSION = 1;
@@ -104,24 +104,24 @@ export const embedJson = (data: unknown): string =>
   JSON.stringify(data).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
 
 // ---------------------------------------------------------------------------
-// The Apply Queue, for the extension's popup
+// The jobs you want, for the extension's popup
 //
-// The Career page embeds this as JSON beside the queue; the extension's content script reads
-// it there, while you are signed in, and keeps a copy in Safari's extension storage. No token
-// is involved, and the extension asks Atlas for nothing. It holds what you need on a job
-// site: which job, the company and role for your answers, which resume to attach, and what
-// the posting asks for. Never an answer to a question Atlas does not answer for you.
+// The Career page embeds this as JSON beside "Jobs you want"; the extension's content script
+// reads it there, while you are signed in, and keeps a copy in Safari's extension storage. No
+// token is involved, and the extension asks Atlas for nothing. It holds what you need on a job
+// site: which job, the company and role for your answers, which resume to attach, and what the
+// posting asks for. Never an answer to a question Atlas does not answer for you.
 
 /** Bumped when the shape changes. */
 export const QUEUE_VERSION = 1;
-/** The page element the extension reads the queue from, and the one it writes its status to. */
+/** The page element the extension reads the list from, and the one it writes its status to. */
 export const EXTENSION_QUEUE_ID = "atlas-extension-queue";
 export const EXTENSION_STATUS_ID = "atlas-extension-status";
-/** How many jobs the extension is given: the first ones in the queue's order. */
+/** How many jobs the extension is given: the first ones in the list's order. */
 export const QUEUE_MAX = 60;
 
 export interface ExtensionJob {
-  /** The job's id in the queue, so "Mark submitted" can point Atlas at it. */
+  /** The match's id, so "I applied" can point Atlas at it. */
   id: string;
   /** The posting's title and company, as Atlas shows them. */
   title: string;
@@ -145,35 +145,25 @@ export interface ExtensionQueue {
 }
 
 /**
- * The queue as the extension gets it: the application kits waiting in the Apply Queue, in the
- * order the page lists them. `kits` are those kits; `jobs` the match behind each, by match id;
- * `perfect` the ids of matches marked Perfect fit. A kit with no https link is left out: there
- * is nothing to open.
+ * The jobs you want as the extension gets them, in the order the page lists them. A match with
+ * no https link is left out: there is nothing to open.
  */
-export function extensionQueue(kits: readonly Pick<Approval, "id" | "kind" | "title" | "detail" | "url" | "matchId">[], jobs: ReadonlyMap<string, Pick<JobMatch, "title" | "company" | "role">>, perfect: ReadonlySet<string>, now: Date = new Date()): ExtensionQueue {
+export function extensionQueue(matches: readonly Pick<JobMatch, "id" | "title" | "company" | "role" | "url" | "rating">[], now: Date = new Date()): ExtensionQueue {
   const out: ExtensionJob[] = [];
-  for (const kit of kits) {
-    if (kit.kind !== "application" || !/^https:\/\//.test(kit.url)) continue;
-    const job = kit.matchId ? jobs.get(kit.matchId) : undefined;
-    const [fromTitle, ...rest] = kit.title.split(" at ");
-    const title = (job?.title ?? fromTitle ?? kit.title).trim().slice(0, 200);
+  for (const m of matches) {
+    if (!/^https:\/\//.test(m.url)) continue;
+    const title = m.title.trim().slice(0, 200);
     out.push({
-      id: kit.id,
+      id: m.id,
       title,
-      company: (job?.company ?? rest.join(" at ")).trim().slice(0, 160),
+      company: m.company.trim().slice(0, 160),
       role: coreTitle(title).slice(0, 160) || title.slice(0, 160),
-      url: kit.url.slice(0, 600),
-      resume: (job?.role ?? "").slice(0, 80),
-      perfect: Boolean(kit.matchId && perfect.has(kit.matchId)),
-      facts: kit.detail.split("\n").filter(isPostingLine).slice(0, 5).map((l) => l.trim().slice(0, 200)),
+      url: m.url.slice(0, 600),
+      resume: (m.role ?? "").slice(0, 80),
+      perfect: m.rating === PERFECT,
+      facts: [],
     });
     if (out.length >= QUEUE_MAX) break;
   }
   return { v: QUEUE_VERSION, at: now.toISOString(), jobs: out };
 }
-
-/** A job's id as it may appear in a link back to Atlas. */
-export const kitId = (raw: string | undefined): string => (raw && /^[A-Za-z0-9-]{1,64}$/.test(raw) ? raw : "");
-/** Where the extension's "Mark submitted" sends you: the Career page, asking about that one job. */
-export const KIT_CHECK_ID = "kit-check";
-export const kitCheckHref = (id: string): string => `/career?kit=${encodeURIComponent(id)}#${KIT_CHECK_ID}`;

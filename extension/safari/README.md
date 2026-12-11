@@ -1,7 +1,7 @@
 # Atlas Autofill (Safari)
 
 A Safari extension for the jobs you apply to yourself, on your Mac. It is Atlas in your
-toolbar: it shows your **Apply Queue** queue, fills application forms from your answer
+toolbar: it shows your **jobs you want**, fills application forms from your answer
 bank when you press **Fill**, and sends you back to Atlas to mark a job submitted. You review
 every page and submit it yourself. It is semi-automated by design: LinkedIn, Indeed and
 Glassdoor stay semi-automated, and so does everything else.
@@ -15,7 +15,7 @@ Press the **A** in your toolbar, then **Help me apply on this page**. A panel op
   boxes, Yes/No buttons, radios, checkboxes and file uploads, in the page and in the frames of the
   job-application sites below (an Ashby form embedded on a company's site, for example).
 - **Finds the job** from the page's own data (the posting's structured data, the site's own title and
-  company), or from your Apply Queue, never by guessing from the tab's title.
+  company), or from your jobs you want, never by guessing from the tab's title.
 - **Asks Atlas to answer.** The Form Answerer answers in this order: your answer bank, your answers in
   Setup (work authorization, sponsorship, Gender, "how did you hear"), then Gemini for the lists and
   open questions nothing else answers. Gemini may only pick one of the form's own choices, must cite
@@ -27,7 +27,7 @@ Press the **A** in your toolbar, then **Help me apply on this page**. A panel op
 - **Moves the form forward** with **Next step** (Next, Continue, or opening the application from a
   job page). Never on LinkedIn, Indeed or Glassdoor, where it only fills when you press Fill all.
 - **Notices when you are done**: when a job site says your application went in, the popup offers
-  **Mark submitted** for that job in Atlas.
+  **I applied** for that job in Atlas.
 
 ## What it never does
 
@@ -49,7 +49,7 @@ consent question for you. You press the site's own Submit.
 
 0. Point it at your deployment: replace `https://atlas.example.com` (a placeholder) with your
    Atlas address in `manifest.json` and in the `ATLAS` constant of `background.js`, `popup.js`
-   and the "Mark submitted" link in `panel.js`.
+   and the "I applied" link in `panel.js`.
 1. Install **Xcode** from the Mac App Store (free), open it once, and accept the license.
 2. In Xcode, **Settings > Accounts**, add your Apple ID. A free account is enough for your
    own Mac.
@@ -70,8 +70,8 @@ consent question for you. You press the site's own Submit.
    your Atlas address when Safari asks. If it is not listed: **Settings > Advanced**,
    tick **Show features for web developers**, then **Develop > Allow Unsigned Extensions**.
 6. In Atlas, open **Settings** and press **Connect Atlas Autofill**. The extension picks up the
-   key from that page (or paste it into the popup). Then open **Career > Apply** once so it copies
-   your Apply Queue.
+   key from that page (or paste it into the popup). Then open **Career** once so it copies
+   your jobs you want.
 
 After the extension's code changes, run the script again and press Run in Xcode. It updates
 the files inside the existing project and keeps your signing choice; run it with `--fresh`
@@ -79,13 +79,13 @@ to build the project from nothing.
 
 ## Use it
 
-1. Click the **A** in Safari's toolbar. It lists your Apply Queue.
+1. Click the **A** in Safari's toolbar. It lists your jobs you want.
 2. Pick a job. Its posting opens, and the extension remembers that job.
 3. On the application form, click the **A** again: it shows the resume to attach and has
    the company and role filled in. Press **Fill this page**. Fields it filled are outlined
    in purple. On a multi-step form, press Fill on each step.
 4. Attach the resume, review, and submit on the site yourself.
-5. Click the **A** and press **Mark submitted**. Atlas opens and asks you to confirm.
+5. Click the **A** and press **I applied**. Atlas opens on Jobs you want, where you press I applied.
 
-For a job that is not in your queue, the popup still works as before: check the company
+For a job that is not in your jobs you want, the popup still works as before: check the company
 and role it guessed from the page title, and press Fill.

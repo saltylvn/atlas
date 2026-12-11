@@ -208,7 +208,6 @@ export function createSupabaseStore(db: SupabaseClient, ownerId?: string): Store
         return data?.length ?? 0;
       },
     },
-    approvals: table(db, "approvals", scope, stamp),
     jobMatches: {
       async since(day) {
         const { data, error } = await scope(db.from("job_matches").select("*")).eq("type", FULL_TIME).gte("shown_on", day).order("shown_on", { ascending: false }).order("score", { ascending: false }).limit(500);
@@ -589,18 +588,6 @@ export function createSupabaseStore(db: SupabaseClient, ownerId?: string): Store
         if (!data) return;
         const { error: e2 } = await scope(db.from("agent_memory").update({ confirmed: Number(data.confirmed) + 1, expires_on: expiresOn }).eq("id", id));
         if (e2) fail("agent_memory", "update", e2);
-      },
-    },
-    applyBriefs: {
-      async save(approvalId, data, researchedAt) {
-        const { error } = await db.from("apply_briefs").upsert(stamp({ approval_id: approvalId, data, researched_at: researchedAt }), { onConflict: "owner_id,approval_id" });
-        if (error) fail("apply_briefs", "upsert", error);
-      },
-      async forKits(ids) {
-        if (ids.length === 0) return new Map();
-        const { data, error } = await scope(db.from("apply_briefs").select("approval_id, data, researched_at")).in("approval_id", [...ids].slice(0, 200));
-        if (error) fail("apply_briefs", "list", error);
-        return new Map((data ?? []).map((r) => [String(r.approval_id), { data: r.data as unknown, researchedAt: String(r.researched_at) }]));
       },
     },
     careerMaps: {

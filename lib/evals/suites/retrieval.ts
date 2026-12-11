@@ -41,7 +41,7 @@ const CORPUS: KnowledgeDoc[] = [
   doc("project", "pr1", "Project: Kitchen scale app", "side-project, parked. Why: learn Bluetooth on iOS. Next step: decide whether to resume in January."),
   doc("project", "pr2", "Project: n8n certification", "learning, active. Why: automation roles ask for it. Next step: finish module 4 on error handling."),
   doc("brief", "b1", "Morning brief, 2026-11-11: A payment failed and an interview needs an answer", "Lumen Fiber could not charge your card. Dana at Northwind asked about a Thursday interview. Three job matches today, the best is AI Engineer at Halcyon Labs. One calendar conflict at 2 PM."),
-  doc("brief", "b2", "Afternoon brief, 2026-11-10: Quiet afternoon, one follow-up queued", "Nothing urgent. A follow-up to Tidewater is waiting in the Apply Queue. Car insurance is due in ten days."),
+  doc("brief", "b2", "Afternoon brief, 2026-11-10: Quiet afternoon, one follow-up queued", "Nothing urgent. A follow-up to Tidewater is waiting on your list. Car insurance is due in ten days."),
 ];
 
 /** The same fictional corpus and questions, for the live eval that runs the real embedding model. */
@@ -79,7 +79,7 @@ const QUESTIONS: [string, string, string?][] = [
   ["When is Aunt Rosa's birthday?", "p3"],
   ["What is Sam training for?", "p2"],
   ["What did the brief say about a calendar conflict?", "b1"],
-  ["Is a follow-up waiting in the Apply Queue?", "b2"],
+  ["Is a follow-up to Tidewater waiting?", "b2"],
   ["What are the Thanksgiving plans?", "e6"],
   ["Who is the recruiter at Kestrel?", "e4"],
   ["Which jobs pay hourly rates for n8n work?", "j3"],

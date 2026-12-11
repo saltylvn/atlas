@@ -14,7 +14,7 @@ const USED: TabUsage = { today: { saved: 11, briefed: 9 }, growth: { given: 6, a
 describe("the layout the QA bot keeps in mind", () => {
   it("records what the owner asked for: four tabs, each with one job", () => {
     expect(MAIN_TABS.map((t) => t.id)).toEqual(["today", "growth", "career", "people"]);
-    for (const word of ["Today, Growth, Career, People", "Career Mentor", "Good fits", "Apply Queue", "texts", "never rearrange"]) expect(LAYOUT_BRIEF).toContain(word);
+    for (const word of ["Today, Growth, Career, People", "Career Mentor", "Good fits", "Jobs you want", "texts", "never rearrange"]) expect(LAYOUT_BRIEF).toContain(word);
     expect(LAYOUT_SINCE).toBe("2026-11-17");
     const instructions = read("agents/qa/instructions.md");
     for (const word of ["Layout and workflow", "Growth", "Career", "People", "options to look into", "lib/domain/layout.ts"]) expect(instructions).toContain(word);
@@ -50,11 +50,8 @@ describe("the layout the QA bot keeps in mind", () => {
         { status: "replaced", forDate: "2026-11-25" },
         { status: "dismissed", forDate: "2026-11-20" },
       ],
-      approvals: [
-        { status: "pending", createdAt: "2026-11-24T15:00:00.000Z", decidedAt: null },
-        { status: "approved", createdAt: "2026-11-18T15:00:00.000Z", decidedAt: "2026-11-25T15:00:00.000Z" },
-        { status: "rejected", createdAt: "2026-11-10T15:00:00.000Z", decidedAt: "2026-11-12T15:00:00.000Z" },
-      ],
+      wanted: [{ createdAt: "2026-11-24T15:00:00.000Z" }],
+      applied: 1,
       due: 4,
       handedOff: ["2026-11-26T18:00:00.000Z", "2026-11-20T18:00:00.000Z", null],
     });
@@ -71,7 +68,7 @@ describe("the QA review's layout check", () => {
     briefs: [],
     connections: [],
     applications: [],
-    approvals: [],
+    wanted: [],
     insights: [],
     paused: [],
     aiCalls: [],

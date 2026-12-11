@@ -1,7 +1,7 @@
 // Atlas Autofill, the part that runs on Atlas itself: only on atlas.example.com, while you
 // are signed in. It reads what Atlas puts on its pages for the extension and keeps a copy in the
 // extension's own storage, on your Mac:
-//   - your Apply Queue (Career > Apply), for the list in the popup;
+//   - your jobs you want (Career > Jobs you want), for the list in the popup;
 //   - your answer bank (Career > Setup), for the extension's offline fill;
 //   - the key, once, right after you press Connect Atlas Autofill in Settings.
 // It reads the page and writes to its own storage. It changes nothing in Atlas, presses nothing,
@@ -59,7 +59,7 @@
     }
     api.storage.local
       .set({ queue: { v: 1, at: text(data.at, 40) || new Date().toISOString(), jobs } })
-      .then(() => say("atlas-extension-status", `Atlas Autofill copied this queue just now: ${jobs.length} job${jobs.length === 1 ? "" : "s"} to apply to. Open it from the A in Safari's toolbar.`));
+      .then(() => say("atlas-extension-status", `Atlas Autofill copied your jobs you want just now: ${jobs.length} job${jobs.length === 1 ? "" : "s"}. Open it from the A in Safari's toolbar.`));
   }
 
   /** The key, shown once in Settings after Connect. Kept only when it looks like an Atlas Autofill key. */
@@ -77,7 +77,7 @@
   syncAnswers();
   syncQueue();
 
-  // Atlas redraws parts of the page without reloading it: copy the queue again, and catch the key when it appears.
+  // Atlas redraws parts of the page without reloading it: copy the list again, and catch the key when it appears.
   if (typeof MutationObserver === "function") {
     let timer = 0;
     let keyTaken = false;

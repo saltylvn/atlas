@@ -1,4 +1,3 @@
-import { APPLY_QUEUE } from "@/lib/domain/applyLane";
 import Link from "next/link";
 import type { BriefReport, HotKind } from "@/lib/domain/chiefOfStaff";
 import { SLOT_LABEL } from "@/lib/domain/briefSchedule";
@@ -14,7 +13,6 @@ import { FitButton, MatchButtons } from "./client/CareerActions";
 import { ResumeLink } from "./ResumeLink";
 import { ScorecardTiles } from "./ScorecardTiles";
 import { Icon } from "./Icon";
-import { APPROVALS_HREF } from "@/components/ApprovalQueue";
 import { CardHeader, Empty, Pill, hue } from "./ui";
 
 // The Chief of Staff's brief: Hot List first, then each specialist's section.
@@ -148,7 +146,7 @@ export function BriefView({
       {fits.length > 0 && (
         <FitsSection
           title={`Good fits (${fits.length})`}
-          hint={`👍 sends a job to your ${APPLY_QUEUE}, to apply to on your MacBook with the Safari extension`}
+          hint="👍 saves a job to the jobs you want, to apply to on your MacBook with the Safari extension"
           empty="None in this brief."
           matches={fits}
           at={stored?.createdAt ?? r.generatedAt}
@@ -529,8 +527,8 @@ function FitsSection({ title, hint, empty, matches, at, state, links }: { title:
               <Link href={MORE_JOBS_HREF} className="btn btn-ghost btn-sm">
                 Find more
               </Link>
-              <Link data-apply-queue href={APPROVALS_HREF} className="btn btn-ghost btn-sm">
-                Apply queues
+              <Link href="/career" className="btn btn-ghost btn-sm">
+                Apply
               </Link>
             </span>
           ) : undefined

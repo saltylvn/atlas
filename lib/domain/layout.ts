@@ -25,13 +25,13 @@ export const LAYOUT_SINCE: LocalDate = "2026-11-17";
 export const MAIN_TABS: readonly MainTabSpec[] = [
   { id: "today", label: "Today", href: "/", job: "The day at a glance.", holds: "The brief, what needs you, and what the Career Mentor wants you to look at." },
   { id: "growth", label: "Growth", href: "/growth", job: "Getting better: the Career Mentor and daily mentoring.", holds: "The Career Mentor's three reviews a day, your skills and gaps, your projects, your LinkedIn text." },
-  { id: "career", label: "Career", href: "/career", job: "The job hunt, start to finish.", holds: "Good fits, the Apply Queue, the Tracker and Setup." },
+  { id: "career", label: "Career", href: "/career", job: "The job hunt, start to finish.", holds: "Good fits, Jobs you want, the Tracker and Setup." },
   { id: "people", label: "People", href: "/people", job: "Keeping in touch.", holds: "Texts Atlas drafts and you send: check-ins, and a thought or idea shared with a few people." },
 ];
 
 /** What the owner asked for, kept for the QA Agent's review card and its instructions. */
 export const LAYOUT_BRIEF =
-  "Four main tabs, left to right: Today, Growth, Career, People. Growth holds the Career Mentor and daily mentoring. Career is the main job hunt section and holds Good fits and the Apply Queue. People is for semi-automated texts to keep in touch and share thoughts or ideas. The goal is a smoother layout and workflow: suggest options, never rearrange. Since 24 Nov 2026 every page sits under one of four desks, each with its own color: Daily Desk (blue), Career Desk (orange), Data (purple) and System (green).";
+  "Four main tabs, left to right: Today, Growth, Career, People. Growth holds the Career Mentor and daily mentoring. Career is the main job hunt section and holds Good fits and Jobs you want. People is for semi-automated texts to keep in touch and share thoughts or ideas. The goal is a smoother layout and workflow: suggest options, never rearrange. Since 24 Nov 2026 every page sits under one of four desks, each with its own color: Daily Desk (blue), Career Desk (orange), Data (purple) and System (green).";
 
 /** A week of use, per main tab. Counts only. */
 export interface TabUsage {
@@ -39,7 +39,7 @@ export interface TabUsage {
   today: { saved: number; briefed: number };
   /** Career Mentor insights given this week, and how many were marked Done or Not useful. */
   growth: { given: number; answered: number };
-  /** Apply kits and follow-ups queued this week, decided this week, and waiting now. */
+  /** Jobs you want and applications this week, and waiting now. */
   career: { queued: number; decided: number; waiting: number };
   /** People due a check-in now, and messages handed off this week. */
   people: { due: number; sent: number };
@@ -93,7 +93,7 @@ export function tabNotes(u: TabUsage): TabNote[] {
       unused:
         career.waiting >= 1 && career.queued === 0 && career.decided === 0
           ? {
-              title: `Career: ${n(career.waiting, "item")} waited in your apply queues all week, with nothing queued or decided`,
+              title: `Career: ${n(career.waiting, "item")} waited in Jobs you want all week, with nothing applied to`,
               evidence: [`${career.waiting} waiting`, "0 queued and 0 decided this week"],
               options: "Options to look into: show the queue's count on the Career tab; a line on Today while something waits; clear kits older than a week with one button.",
             }
@@ -124,7 +124,10 @@ export function tabUsage(input: {
   briefsSaved: number;
   briefsMarked: number;
   insights: readonly { status: string; forDate: LocalDate }[];
-  approvals: readonly { status: string; createdAt: string; decidedAt?: string | null }[];
+  /** Jobs you want, not applied to yet. */
+  wanted: readonly { createdAt: string }[];
+  /** Applications you logged this week. */
+  applied: number;
   due: number;
   handedOff: readonly (string | null)[];
 }): TabUsage {
@@ -133,9 +136,9 @@ export function tabUsage(input: {
     today: { saved: input.briefsSaved, briefed: Math.min(input.briefsMarked, input.briefsSaved) },
     growth: { given: given.length, answered: given.filter((i) => i.status === "done" || i.status === "dismissed").length },
     career: {
-      queued: input.approvals.filter((a) => a.createdAt >= input.since).length,
-      decided: input.approvals.filter((a) => a.status !== "pending" && (a.decidedAt ?? "") >= input.since).length,
-      waiting: input.approvals.filter((a) => a.status === "pending").length,
+      queued: input.wanted.filter((a) => a.createdAt >= input.since).length,
+      decided: input.applied,
+      waiting: input.wanted.length,
     },
     people: { due: input.due, sent: input.handedOff.filter((at) => at && at >= input.since).length },
   };

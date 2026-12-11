@@ -694,7 +694,7 @@ export interface JobMatch {
   shownSlot: string;
   /** Your thumbs: 1 up, -1 down, 0 not rated. */
   rating: number;
-  /** new, pursuing (a 👍 sent it to an apply queue), applied, or dismissed. */
+  /** new, pursuing (a 👍 put it in Jobs you want), applied, or dismissed. */
   status: "new" | "pursuing" | "applied" | "dismissed";
   /** Skills the posting asks for (lib/domain/skills.ts). Added in part 5c. */
   skills?: string[];
@@ -739,26 +739,6 @@ export interface Application {
   tailored?: boolean | null;
   /** You knew someone there, or were referred. */
   warm?: boolean | null;
-}
-
-export const APPROVAL_KINDS = ["application", "follow-up", "outreach"] as const;
-export type ApprovalKind = (typeof APPROVAL_KINDS)[number];
-
-/** One item waiting on you in an apply queue. */
-export interface Approval {
-  id: string;
-  kind: ApprovalKind;
-  title: string;
-  /** What you are approving, e.g. the posting link and the prepared notes. */
-  detail: string;
-  url: string;
-  /** The match it came from, when there is one. */
-  matchId: string | null;
-  /** The application it is about (follow-ups), when there is one. */
-  applicationId?: string | null;
-  status: "pending" | "approved" | "rejected";
-  decidedAt: string | null;
-  createdAt: string;
 }
 
 // ---- Form Answerer (Atlas Autofill) ----

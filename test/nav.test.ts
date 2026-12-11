@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ASK, firstPage, isSetup, onMore, CAREER, CAREER_HUB, CAREER_HUB_LABEL, CAREER_SETUP, deskOf, DESKS, inCareer, isActive, listed, NAV, PHONE_TABS, CAREER_BEFORE_APPLY, CAREER_AFTER_APPLY } from "@/components/navItems";
@@ -88,26 +88,17 @@ describe("navigation", () => {
     for (const href of ["/inbox", "/plan", "/mission"]) expect(NAV.find((n) => n.href === href)?.mobile).toBe(false);
   });
 
-  it("orders Apply as fits, then the one Apply Queue, and sends old links there", () => {
+  it("orders Apply as fits, then Jobs you want, with no queue page", () => {
     expect(NAV.some((n) => n.href === "/approvals")).toBe(false);
+    expect(existsSync("app/(app)/approvals")).toBe(false);
     const career = read("app/(app)/(career)/career/page.tsx");
-    const queue = career.indexOf("<ApprovalQueue ctx={ctx}");
-    // Good fits is the one list you decide from, first on the page; the Apply Queue is under it.
+    // Good fits is the one list you decide from, first on the page; Jobs you want is under it.
     expect(career.indexOf("id={FITS_ID}")).toBeGreaterThan(career.indexOf("<PageHeader"));
-    expect(career.indexOf("id={FITS_ID}")).toBeLessThan(queue);
+    expect(career.indexOf("id={FITS_ID}")).toBeLessThan(career.indexOf('id="wanted"'));
     // Atlas no longer applies for you (23 Nov 2026): no auto lane, and no "Apply on MacBook".
-    expect(career).not.toContain("ApplyLaneCard");
     expect(career).not.toContain('title="Apply today"');
-    expect(read("components/ApprovalQueue.tsx")).toContain("title={`${APPLY_QUEUE} (${pending.length})`}");
-    expect(read("components/ApprovalQueue.tsx")).not.toContain("Apply on MacBook");
-    expect(read("components/ApprovalQueue.tsx")).not.toContain("Approval Queue (");
-    expect(read("app/(app)/approvals/page.tsx")).toContain("redirect(APPROVALS_HREF)");
-    expect(read("components/ApprovalQueue.tsx")).toContain('APPROVALS_HREF = "/career#approvals"');
-    expect(read("components/client/CareerActions.tsx")).toContain('href="/career#approvals"');
-    // Inbox no longer holds the queue; it only points at it while something waits.
-    const inbox = read("app/(app)/inbox/page.tsx");
-    expect(inbox).not.toContain("<ApprovalQueue");
-    expect(inbox).toContain("href={APPROVALS_HREF}");
+    expect(career).toContain("AppliedButton");
+    expect(read("app/(app)/inbox/page.tsx")).not.toContain("approvals");
   });
 
   it("gives Career its tabs in the owner's order (29 Nov 2026), Pipeline and Tracker in one tab", () => {

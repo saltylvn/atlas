@@ -1,11 +1,11 @@
 // The Top 10 to apply to (owner's request, 30 Nov 2026): one ranking of the jobs worth applying
-// to now, from three places, best fit first. Apply, the night shift, the MCP apply_queue tool, the
+// to now, from three places, best fit first. Apply, the MCP server, the
 // memo and the Mentor all read this one list.
 //
-//   pool     your Apply Queue, Good fits from the last 14 days, and Market postings seen this week
+//   pool     jobs you want, Good fits from the last 14 days, and Market postings seen this week
 //            in your target roles at your level; anything your fit rules hide is left out and counted
-//   one job  the same job from two places shows once: the queued one, else the Good fit
-//   score    the queue's own score (kitScore), a Good fit's fit score, or a base for a Market
+//   one job  the same job from two places shows once: the wanted one, else the Good fit
+//   score    a wanted job's own score (wantedScore), a Good fit's fit score, or a base for a Market
 //            posting, each plus the same level and freshness terms (jobTerms; a posting that states
 //            neither a level nor years is kept, 10 lower), your fit-rule
 //            adjustment, the strength of the job's role on Market (its decide score × 0.2), and a
@@ -21,11 +21,11 @@ import type { MarketGap } from "./market";
 import type { DecideRow } from "./marketDecide";
 import { planTask } from "./positioningMemo";
 import { referralAt, REFERRAL_BONUS } from "./referrals";
-import { jobTerms, kitScore } from "./scoutFocus";
+import { jobTerms, wantedScore } from "./scoutFocus";
 import { AGENCY_PENALTY, isStaffingAgency } from "./staffing";
 import type { TargetRole } from "./targetRoles";
 import { isActive, type TechPosting } from "./techMarket";
-import type { Approval, Contact, JobMatch, LocalDate } from "./types";
+import type { Contact, JobMatch, LocalDate } from "./types";
 
 export const TOP_TEN = 10;
 /** A Market posting has no fit score of its own: this stands in, so it lands near a Good fit with the same signals. */
@@ -36,8 +36,8 @@ export const FIT_DAYS = 14;
 /** A role's Market strength (0 to 100) adds this share to each of its jobs. */
 const STRENGTH = 0.2;
 
-export type TopSource = "queue" | "fit" | "market";
-export const TOP_SOURCE_LABEL: Record<TopSource, string> = { queue: "In your Apply Queue", fit: "Good fit", market: "From Market" };
+export type TopSource = "wanted" | "fit" | "market";
+export const TOP_SOURCE_LABEL: Record<TopSource, string> = { wanted: "A job you want", fit: "Good fit", market: "From Market" };
 
 export interface TopJob {
   id: string;
@@ -52,7 +52,6 @@ export interface TopJob {
   postedAt: string | null;
   /** Where Atlas found it: a board or feed. */
   from: string;
-  kitId: string | null;
   matchId: string | null;
   fingerprint: string | null;
   role: string | null;
@@ -69,7 +68,6 @@ export interface TopJob {
 }
 
 export interface TopTenInput {
-  kits: readonly Approval[];
   matches: readonly JobMatch[];
   perfect: ReadonlySet<string>;
   postings: readonly TechPosting[];
@@ -89,11 +87,6 @@ export interface TopTenInput {
 const k = (n: number) => `$${Math.round(n / 1000)}k`;
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
-/** "Software Engineer at Acme" → its title and company. */
-const split = (t: string) => {
-  const i = t.lastIndexOf(" at ");
-  return i > 0 ? { title: t.slice(0, i), company: t.slice(i + 4) } : { title: t, company: "" };
-};
 const payOf = (p: Pick<TechPosting, "payMin" | "payMax">) => (p.payMin !== null && p.payMax !== null ? (p.payMin === p.payMax ? k(p.payMin) : `${k(p.payMin)} to ${k(p.payMax)}`) : null);
 
 /** A staffing agency's job ranks lower and says why: the same on all three paths. */
@@ -148,20 +141,17 @@ export function topTen(input: TopTenInput): { jobs: TopJob[]; pool: number; hidd
     all.push({ ...rest, why: [...j.why, ...ref.why], ...(ref.referral ? { referral: ref.referral } : {}), score: base + ref.bonus + j.fit.adjust + strength(j.role), market: marketLines(j.role, decided, input.gaps, input.target) });
   };
 
-  // 1. Your Apply Queue.
-  const byId = new Map(input.matches.map((m) => [m.id, m]));
-  for (const kit of input.kits) {
-    const m = kit.matchId ? byId.get(kit.matchId) : undefined;
-    const s = kitScore(kit, m, today, input.perfect, input.maxYears, input.stage);
+  // 1. Jobs you want: a 👍 you have not applied on yet.
+  for (const m of input.matches) {
+    if (m.status !== "pursuing" || m.rating < 1) continue;
+    const s = wantedScore(m, today, input.perfect, input.maxYears, input.stage);
     if (!s) continue;
-    const t = m ? { title: m.title, company: m.company } : split(kit.title);
-    if (!claim(keys(kit.url, t.company, t.title))) continue;
-    const role = m?.role ?? roleFor(t.title, [...roles])?.name ?? null;
-    const agency = agencyTerms(t.company);
-    add({ id: kit.id, source: "queue", ...t, url: kit.url, place: m?.location ?? null, pay: m && /\$\s?\d/.test(m.payText) ? m.payText : null, level: null, years: levelFit({ title: t.title, text: kit.detail }, { ...prefs, target: 0 }).years, postedAt: m?.postedAt ?? null, from: m?.source ?? "Saved by you", kitId: kit.id, matchId: m?.id ?? null, fingerprint: null, role, why: [...s.why, ...agency.why], fit: judge(m?.fitFacts, rules, { title: t.title, company: t.company, skills: m?.skills ?? [] }), base: s.score - agency.penalty });
+    if (!claim(keys(m.url, m.company, m.title))) continue;
+    const agency = agencyTerms(m.company);
+    add({ id: m.id, source: "wanted", title: m.title, company: m.company, url: m.url, place: m.location || null, pay: /\$\s?\d/.test(m.payText) ? m.payText : null, level: null, years: levelFit({ title: m.title, yearsMin: m.fitFacts?.years ?? null }, { ...prefs, target: 0 }).years, postedAt: m.postedAt, from: m.source, matchId: m.id, fingerprint: null, role: m.role, why: [...s.why, ...agency.why], fit: judge(m.fitFacts, rules, { title: m.title, company: m.company, skills: m.skills ?? [] }), base: s.score - agency.penalty });
   }
 
-  // 2. Good fits: not thumbed down, not dismissed, not already queued.
+  // 2. Good fits: not thumbed down, not dismissed, not already wanted.
   const since = addDays(today, -FIT_DAYS);
   for (const m of input.matches) {
     if (m.status !== "new" || m.rating < 0 || m.shownOn < since) continue;
@@ -173,7 +163,7 @@ export function topTen(input: TopTenInput): { jobs: TopJob[]; pool: number; hidd
     const t = jobTerms(m.title, level.years, asked === null && level.fit === "check", m.postedAt, today, input.stage);
     const agency = agencyTerms(m.company);
     const why = [...(input.perfect.has(m.id) ? ["you marked it a Perfect fit"] : []), ...t.why, ...agency.why];
-    add({ id: m.id, source: "fit", title: m.title, company: m.company, url: m.url, place: m.location || null, pay: /\$\s?\d/.test(m.payText) ? m.payText : null, level: null, years: level.years, postedAt: m.postedAt, from: m.source, kitId: null, matchId: m.id, fingerprint: null, role: m.role, why, fit: judge(m.fitFacts, rules, { title: m.title, company: m.company, skills: m.skills ?? [] }), rating: m.rating, base: m.score + t.score + (input.perfect.has(m.id) ? 100 : 0) - agency.penalty });
+    add({ id: m.id, source: "fit", title: m.title, company: m.company, url: m.url, place: m.location || null, pay: /\$\s?\d/.test(m.payText) ? m.payText : null, level: null, years: level.years, postedAt: m.postedAt, from: m.source, matchId: m.id, fingerprint: null, role: m.role, why, fit: judge(m.fitFacts, rules, { title: m.title, company: m.company, skills: m.skills ?? [] }), rating: m.rating, base: m.score + t.score + (input.perfect.has(m.id) ? 100 : 0) - agency.penalty });
   }
 
   // 3. Market: seen this week, in your target roles, at your level.
@@ -186,7 +176,7 @@ export function topTen(input: TopTenInput): { jobs: TopJob[]; pool: number; hidd
     if (!claim(keys(p.url, p.company, p.title))) continue;
     const agency = agencyTerms(p.company);
     const t = jobTerms(p.title, p.yearsMin ?? null, level.fit === "check", p.postedAt, today, input.stage);
-    add({ id: p.fingerprint, source: "market", title: p.title, company: p.company, url: p.url, place: p.mode === "remote" ? "Remote" : p.city ? `${p.city}, UT` : null, pay: payOf(p), level: p.seniority === "unstated" ? null : p.seniority, years: p.yearsMin ?? null, postedAt: p.postedAt, from: p.sources[0] ?? "Market", kitId: null, matchId: null, fingerprint: p.fingerprint, role: role.name, why: [...t.why, ...agency.why], fit: judge(p.fitFacts, rules, { title: p.title, company: p.company, skills: p.skills }), base: MARKET_BASE + t.score - agency.penalty });
+    add({ id: p.fingerprint, source: "market", title: p.title, company: p.company, url: p.url, place: p.mode === "remote" ? "Remote" : p.city ? `${p.city}, UT` : null, pay: payOf(p), level: p.seniority === "unstated" ? null : p.seniority, years: p.yearsMin ?? null, postedAt: p.postedAt, from: p.sources[0] ?? "Market", matchId: null, fingerprint: p.fingerprint, role: role.name, why: [...t.why, ...agency.why], fit: judge(p.fitFacts, rules, { title: p.title, company: p.company, skills: p.skills }), base: MARKET_BASE + t.score - agency.penalty });
   }
 
   const kept = all.filter((j) => !j.fit.hidden);
@@ -206,7 +196,7 @@ function withYears(f: FitFacts, p: Pick<TechPosting, "yearsMin" | "skills">): Fi
 }
 
 /**
- * A Market posting as a Good fit, so you can thumb it into your queue. Its key is the posting's
+ * A Market posting as a Good fit, so you can thumb it into the jobs you want. Its key is the posting's
  * fingerprint: adding it twice finds the first.
  */
 export function matchFromPosting(p: TechPosting, role: string, today: LocalDate): Omit<JobMatch, "id" | "createdAt"> {

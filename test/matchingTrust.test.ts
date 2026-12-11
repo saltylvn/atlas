@@ -1,65 +1,22 @@
 // The final review's fix wave on "Matching you can trust" (30 Nov 2026): each finding has its tests here.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
-import { createMemoryStore, seedState } from "@/lib/data/memory";
+import { describe, expect, it } from "vitest";
 import { candidates, scoreCandidate, tasteFrom, type RawJob } from "@/lib/domain/careerAgent";
 import { detect, type FitRulesT } from "@/lib/domain/fitRules";
 import * as levelPolicy from "@/lib/domain/levelPolicy";
 import { FIT_LABEL, levelFit, levelRule } from "@/lib/domain/levelPolicy";
-import { observe } from "@/lib/domain/mentor";
 import { broadMarket } from "@/lib/domain/mentorMarket";
 import { northStarProgress } from "@/lib/domain/northStarProgress";
-import { jobTerms, queueLevels, splitAbove } from "@/lib/domain/scoutFocus";
+import { jobTerms } from "@/lib/domain/scoutFocus";
 import { REMOTE_BOARDS } from "@/lib/integrations/jobFeeds";
 import { rolesFrom } from "@/lib/domain/targetRoles";
 import type { TechPosting } from "@/lib/domain/techMarket";
-import type { Application, Approval, JobMatch } from "@/lib/domain/types";
+import type { Application } from "@/lib/domain/types";
 import { levelCut, westSnapshot } from "@/lib/domain/west";
-
-vi.mock("@/app/actions/level", () => ({ clearAboveLevel: async () => ({ ok: true }) }));
 
 const read = (p: string) => readFileSync(join(__dirname, "..", p), "utf8");
 const TODAY = "2026-11-30";
-const kit = (id: string, title: string, detail = ""): Approval => ({ id, kind: "application", title, detail, url: "", matchId: null, status: "pending", decidedAt: null, createdAt: "2026-11-29T00:00:00Z" });
-const mentorInput = (approvals: Approval[]) => ({ today: TODAY, slot: "morning", roles: ["Software Engineer 1"], applications: [], approvals, matches: [], market: null, skills: ["TypeScript"], resumes: null, answersWritten: 9, answersTotal: 9, linkedin: "x", plan: 0, prior: [], maxYears: 3 }) as never;
-
-describe("I1: the Clear button only offers what it can clear", () => {
-  const kits = [kit("mid", "Mid-Level Software Engineer at Acme"), kit("sen", "Senior Software Engineer at Beta"), kit("ok", "Software Engineer I at Gamma")];
-
-  it("splits queued jobs above your level into the ones the sweep clears and the ones it leaves", () => {
-    const s = splitAbove(queueLevels(kits, []));
-    expect(s.clear.map((l) => l.kitId)).toEqual(["sen"]);
-    expect(s.keep.map((l) => l.kitId)).toEqual(["mid"]);
-  });
-
-  it("the card shows the button with the clearable count, and lists the rest as yours to reject", async () => {
-    const { LevelNotice } = await import("@/components/LevelNotice");
-    const html = renderToStaticMarkup(createElement(LevelNotice, { levels: queueLevels(kits, []), maxYears: 3, stage: "early" }));
-    expect(html).toContain("Clear it from the queue");
-    expect(html).toContain("reject it yourself in the queue");
-    expect(html).toContain("Mid-Level Software Engineer at Acme");
-    const onlyMid = renderToStaticMarkup(createElement(LevelNotice, { levels: queueLevels([kits[0]!], []), maxYears: 3, stage: "early" }));
-    expect(onlyMid).not.toContain("from the queue</button>");
-    expect(onlyMid).not.toMatch(/Clear (it|all)/);
-    expect(onlyMid).toContain("reject it yourself in the queue");
-  });
-
-  it("the Mentor's action says the same: clear what the button clears, reject the rest yourself", () => {
-    const both = observe(mentorInput(kits)).find((o) => o.id === "targeting:queue-above-level")!;
-    expect(both.metric).toBe("2");
-    expect(both.action).toContain("clear 1 under Your level");
-    expect(both.action).toContain("reject it yourself in the Apply Queue");
-    const mid = observe(mentorInput([kits[0]!])).find((o) => o.id === "targeting:queue-above-level")!;
-    expect(mid.action).not.toContain("under Your level");
-    expect(mid.action).toContain("reject it yourself in the Apply Queue");
-    // All clearable: the action reads as before.
-    const sen = observe(mentorInput([kits[1]!])).find((o) => o.id === "targeting:queue-above-level")!;
-    expect(sen.action).toBe("Open the Apply page and clear it under Your level, so today's applications go to roles asking for 3 years or fewer.");
-  });
-});
 
 describe("I2: the rule sentence matches levelFit", () => {
   it("at early it no longer offers mid-level, and names what is ignored", () => {
@@ -155,25 +112,6 @@ describe("I4b: a seniority read from years does not outrank the years", () => {
   });
 });
 
-describe("I4c: changing the stage never widens what the sweep dismisses", () => {
-  const NOW = new Date("2026-11-30T05:10:00Z");
-  it("at stage entry the sweep leaves a queued job asking 2 years, and the card does not offer to clear it", async () => {
-    const { sweepAboveLevel } = await import("@/lib/levelSweep");
-    const store = createMemoryStore(seedState(NOW));
-    const job = (key: string, title: string) => ({ key, title, company: `Co ${key}`, url: `https://example.com/${key}`, source: "Test", location: "Remote", role: "Software Engineer", payText: "$105k-$125k", postedAt: "2026-11-29T00:00:00Z", score: 70, shownOn: "2026-11-29", shownSlot: "morning", rating: 0, status: "new", skills: [] }) as Omit<JobMatch, "id" | "createdAt">;
-    const [two, senior] = (await store.jobMatches.add([job("a", "Software Engineer"), job("b", "Senior Software Engineer")])) as JobMatch[];
-    const twoKit = await store.approvals.create({ kind: "application", title: "Software Engineer at Co a", detail: "Asks for: 2+ years of experience", url: two!.url, matchId: two!.id, status: "pending", decidedAt: null });
-    await store.approvals.create({ kind: "application", title: "Senior Software Engineer at Co b", detail: "", url: senior!.url, matchId: senior!.id, status: "pending", decidedAt: null });
-    const levels = queueLevels(await store.approvals.list(), [two!, senior!], 3, "entry");
-    expect(levels.find((l) => l.kitId === twoKit.id)?.verdict.fit).toBe("above");
-    expect(splitAbove(levels).clear.map((l) => l.title)).toEqual(["Senior Software Engineer at Co b"]);
-    const r = await sweepAboveLevel(store, { ...(await store.settings.get()), careerStage: "entry" }, "2026-11-30", NOW, "system");
-    expect(r.queue).toEqual(["Senior Software Engineer at Co b"]);
-    expect((await store.approvals.get(twoKit.id))?.status).toBe("pending");
-    expect((await store.jobMatches.get(two!.id))?.status).toBe("new");
-  });
-});
-
 describe("I5: Readiness never counts variable pay", () => {
   const app = (payText: string): Application => ({ id: payText, company: "Acme", role: "Solutions Engineer", payText, status: "applied", appliedOn: "2026-11-10" }) as Application;
   it("an OTE figure does not reach the target; a base range whose top does, does", () => {
@@ -192,18 +130,6 @@ describe("M1: the agency penalty applies once, in the Top 10", () => {
 });
 
 describe("M2, M3, M6, M8: labels and leftovers", () => {
-  it("the card points to Your targets and the Top 10, and says Level not stated", async () => {
-    const { LevelNotice } = await import("@/components/LevelNotice");
-    const html = renderToStaticMarkup(createElement(LevelNotice, { levels: queueLevels([kit("c", "Software Engineer at Acme")], []), maxYears: 3, stage: "early" }));
-    expect(html).not.toContain("Apply to these 5");
-    expect(html).not.toContain("Change the career stage and the years limit in Settings");
-    expect(html).toContain("career stage on Your targets");
-    expect(html).toContain("Top 10");
-    expect(html).toContain("Level not stated");
-    expect(html).not.toContain("check the years asked");
-    expect(read("lib/domain/levelPolicy.ts")).not.toMatch(/\(Settings: entry, early, mid or senior/);
-  });
-
   it("FIT_LABEL.check is Level not stated", () => {
     expect(FIT_LABEL.check).toBe("Level not stated");
   });

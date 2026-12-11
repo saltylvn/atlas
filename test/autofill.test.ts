@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { describe, expect, it } from "vitest";
-import { autofillData, embedJson, extensionQueue, kitCheckHref, kitId, QUEUE_MAX, splitLinks, splitName } from "@/lib/domain/autofill";
+import { autofillData, embedJson, extensionQueue, QUEUE_MAX, splitLinks, splitName } from "@/lib/domain/autofill";
 import { ANSWER_BANK, kitQuestions, prepareAnswers } from "@/lib/domain/careerPrep";
 
 const read = (p: string) => readFileSync(p, "utf8");
@@ -51,7 +51,7 @@ describe("what Atlas gives the extension", () => {
     expect(JSON.parse(evil).fields.intro).toBe("</script><script>alert(1)</script>");
   });
 
-  it("keeps contact details out of every apply kit", () => {
+  it("keeps contact details out of every answer", () => {
     for (const id of ["email", "phone", "fullName", "city"]) expect(kitQuestions().map((q) => q.id)).not.toContain(id);
     expect(prepareAnswers({ email: "sam@example.com", phone: "801-555-0100" }, { company: "Acme", role: "AI Engineer" }).map((a) => a.id)).not.toContain("email");
   });
@@ -158,39 +158,32 @@ describe("the extension's reach", () => {
   });
 });
 
-describe("the Apply on MacBook queue, as the extension gets it", () => {
-  const kit = (id: string, over: Record<string, unknown> = {}) => ({ id, kind: "application" as const, title: "Solutions Engineer II at Acme", detail: "Solutions Engineer · $120k · Jobicy\nAsks for: 3+ years of experience\nSkills it names: Python, RAG\nSemi-Automation: open the posting, apply on their site, then mark it submitted.", url: "https://jobicy.com/jobs/1", matchId: `m-${id}`, ...over });
-  const jobs = new Map([["m-a", { title: "Solutions Engineer II, Platform", company: "Acme", role: "Solutions Engineer" }]]);
+describe("the jobs you want, as the extension gets them", () => {
+  const job = (id: string, over: Record<string, unknown> = {}) => ({ id, title: "Solutions Engineer II, Platform", company: "Acme", role: "Solutions Engineer", url: "https://jobicy.com/jobs/1", rating: 1, ...over });
 
-  it("names the job, the role for your answers, the resume to attach and what the posting asks", () => {
-    const q = extensionQueue([kit("a")], jobs, new Set(["m-a"]), new Date("2026-11-19T20:00:00Z"));
+  it("names the job, the role for your answers and the resume to attach", () => {
+    const q = extensionQueue([job("a", { rating: 2 })], new Date("2026-11-19T20:00:00Z"));
     expect(q).toMatchObject({ v: 1, at: "2026-11-19T20:00:00.000Z" });
-    expect(q.jobs).toEqual([{ id: "a", title: "Solutions Engineer II, Platform", company: "Acme", role: "Solutions Engineer II", url: "https://jobicy.com/jobs/1", resume: "Solutions Engineer", perfect: true, facts: ["Asks for: 3+ years of experience", "Skills it names: Python, RAG"] }]);
+    expect(q.jobs).toEqual([{ id: "a", title: "Solutions Engineer II, Platform", company: "Acme", role: "Solutions Engineer II", url: "https://jobicy.com/jobs/1", resume: "Solutions Engineer", perfect: true, facts: [] }]);
   });
 
-  it("falls back to the kit's own title, and leaves out what cannot be opened or is not a job", () => {
-    const q = extensionQueue([kit("b"), kit("c", { url: "http://insecure.test/job" }), kit("d", { url: "" }), kit("e", { kind: "follow-up" })], jobs, new Set());
+  it("leaves out what cannot be opened", () => {
+    const q = extensionQueue([job("b"), job("c", { url: "http://insecure.test/job" }), job("d", { url: "" })]);
     expect(q.jobs.map((j) => j.id)).toEqual(["b"]);
-    expect(q.jobs[0]).toMatchObject({ title: "Solutions Engineer II", company: "Acme", resume: "", perfect: false });
+    expect(q.jobs[0]).toMatchObject({ perfect: false });
   });
 
   it("keeps the page's order and stops at sixty", () => {
-    const many = Array.from({ length: 70 }, (_, i) => kit(`k${i}`));
-    const q = extensionQueue(many, new Map(), new Set());
+    const many = Array.from({ length: 70 }, (_, i) => job(`k${i}`));
+    const q = extensionQueue(many);
     expect(q.jobs).toHaveLength(QUEUE_MAX);
     expect(q.jobs[0]!.id).toBe("k0");
     // Nothing a question Atlas never answers for you could ride in on.
     expect(Object.keys(q.jobs[0]!).sort()).toEqual(["company", "facts", "id", "perfect", "resume", "role", "title", "url"]);
   });
-
-  it("links back to Atlas by a plain id only", () => {
-    expect(kitCheckHref("a1b2-c3")).toBe("/career?kit=a1b2-c3#kit-check");
-    expect(kitId("a1b2-c3")).toBe("a1b2-c3");
-    for (const bad of [undefined, "", "../etc", "a b", "x".repeat(65), "<script>"]) expect(kitId(bad)).toBe("");
-  });
 });
 
-describe("the extension's copy of the queue", () => {
+describe("the extension's copy of the jobs you want", () => {
   /** Runs sync.js against a pretend Atlas page and returns what it kept and what it wrote on the page. */
   function sync(page: Record<string, string>) {
     const kept: Record<string, unknown> = {};
@@ -206,7 +199,7 @@ describe("the extension's copy of the queue", () => {
   it("keeps well-formed jobs and tells the page it copied them", () => {
     const { kept, status } = sync({ "atlas-extension-queue": JSON.stringify({ v: 1, at: "2026-11-19T20:00:00.000Z", jobs: [good] }) });
     expect(kept.queue!.jobs).toEqual([good]);
-    expect(status["atlas-extension-status"]).toBe("Atlas Autofill copied this queue just now: 1 job to apply to. Open it from the A in Safari's toolbar.");
+    expect(status["atlas-extension-status"]).toBe("Atlas Autofill copied your jobs you want just now: 1 job. Open it from the A in Safari's toolbar.");
     expect(kept.atlas).toBeUndefined();
   });
 
@@ -226,10 +219,10 @@ describe("the extension's copy of the queue", () => {
   it("shows what Atlas gave it as text, and reports back only by opening Atlas", () => {
     const popup = read("extension/safari/popup.js");
     expect(popup).not.toMatch(/innerHTML|insertAdjacentHTML|document\.write/);
-    expect(popup).toContain("`${ATLAS}/career?kit=${encodeURIComponent(job.id)}#kit-check`");
-    // The page that link opens asks you; the link itself changes nothing.
+    expect(popup).toContain("`${ATLAS}/career#wanted`");
+    // The page that link opens has the I applied button; the link itself changes nothing.
     const page = read("app/(app)/(career)/career/page.tsx");
-    expect(page).toContain("Did you apply to this one?");
-    expect(page).toContain("kitId((await searchParams).kit)");
+    expect(page).toContain("AppliedButton");
+    expect(page).not.toContain("searchParams");
   });
 });

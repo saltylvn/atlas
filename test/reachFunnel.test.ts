@@ -145,7 +145,7 @@ describe("the pay row adds up, and the first row names its scope (final review I
 
 describe("the Mentor no longer repeats the funnel (final review I1)", () => {
   it("has no market:funnel observation and reads no funnel", () => {
-    const input: MentorInput = { today: DAY, slot: "evening", roles: ["Software Engineer"], applications: [], approvals: [], matches: [], market: null, skills: [], resumes: null, answersWritten: 9, answersTotal: 9, linkedin: "", plan: 0, prior: [] };
+    const input: MentorInput = { today: DAY, slot: "evening", roles: ["Software Engineer"], applications: [], matches: [], market: null, skills: [], resumes: null, answersWritten: 9, answersTotal: 9, linkedin: "", plan: 0, prior: [] };
     expect(observe(input).some((o) => o.id === "market:funnel")).toBe(false);
     expect(readFileSync("lib/domain/mentor.ts", "utf8")).not.toContain("market:funnel");
     expect(readFileSync("lib/agents/mentor.ts", "utf8")).not.toContain("reachFunnel");
@@ -157,7 +157,7 @@ describe("one boundary for this week (final review M4)", () => {
     const old = posting({ title: "Software Engineer", lastSeen: "2026-11-23", firstSeen: "2026-11-20" });
     const fresh = posting({ title: "Software Engineer", lastSeen: "2026-11-24", firstSeen: "2026-11-20" });
     expect(run({ postings: [old, fresh], target: 0 }).steps[0]!.left).toBe(1);
-    const t = topTen({ kits: [], matches: [], perfect: new Set(), postings: [old, fresh], roles: ROLES, decided: [], gaps: [], rules: DEFAULT_FIT_RULES, today: DAY, maxYears: 3, target: 0, stage: "early" });
+    const t = topTen({ matches: [], perfect: new Set(), postings: [old, fresh], roles: ROLES, decided: [], gaps: [], rules: DEFAULT_FIT_RULES, today: DAY, maxYears: 3, target: 0, stage: "early" });
     const market = t.jobs.filter((j) => j.source === "market").map((j) => j.id);
     expect(market).toEqual([fresh.fingerprint]);
   });

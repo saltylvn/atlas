@@ -26,12 +26,11 @@ import { ROLE_NOT_LISTED } from "./applications";
 import { daysBetween } from "./dates";
 import type { ProofPlan } from "./gapPlan";
 import { levelVerdict, MAX_YEARS_DEFAULT, type CareerStage } from "./levelPolicy";
-import { queueLevels, splitAbove } from "./scoutFocus";
 import type { MarketReport } from "./market";
 import { broadObservations, type BroadMarket } from "./mentorMarket";
 import { biggerPool, type TargetRolesInput } from "./targetRolesBrief";
 import { perfectFitObservations } from "./perfectFit";
-import type { Application, Approval, Contact, JobMatch, LocalDate } from "./types";
+import type { Application, Contact, JobMatch, LocalDate } from "./types";
 
 export type MentorSlot = "morning" | "midday" | "evening";
 export const MENTOR_SLOTS: readonly MentorSlot[] = ["morning", "midday", "evening"];
@@ -80,7 +79,6 @@ export interface MentorInput {
   /** Target roles, first priority first. */
   roles: string[];
   applications: Application[];
-  approvals: Approval[];
   /** Matches shown in the last 14 days. */
   matches: JobMatch[];
   market: MarketReport | null;
@@ -144,7 +142,7 @@ const weeksOpen = (days: number) => `${Math.floor(days / 7)}w`;
 
 /** Everything worth noticing right now. Each rule is small on purpose: one fact, one default action. */
 export function observe(input: MentorInput): Observation[] {
-  const { today, roles, applications, approvals, matches, market, skills, resumes, linkedin, plan } = input;
+  const { today, roles, applications, matches, market, skills, resumes, linkedin, plan } = input;
   const ticked = input.ticked ?? skills;
   const out: Observation[] = [];
   const add = (o: Observation) => out.push({ ...o, severity: Math.max(0, Math.min(100, Math.round(o.severity))) });
@@ -164,23 +162,21 @@ export function observe(input: MentorInput): Observation[] {
   }
   if (plan > 0) {
     if (sentToday.length >= plan) add({ id: "win:plan", area: "win", severity: 38, metric: String(sentToday.length), fact: `You sent ${plural(sentToday.length, "application")} today, which meets the plan of ${plan}.`, action: "Stop here for today. Consistency beats volume." });
-    else add({ id: "activity:today", area: "activity", severity: sentToday.length === 0 ? 52 : 34, metric: String(sentToday.length), fact: `${sentToday.length} of ${plan} planned applications sent today.`, action: `Send ${plural(plan - sentToday.length, "more application")} from your apply queues before the day ends.` });
+    else add({ id: "activity:today", area: "activity", severity: sentToday.length === 0 ? 52 : 34, metric: String(sentToday.length), fact: `${sentToday.length} of ${plan} planned applications sent today.`, action: `Send ${plural(plan - sentToday.length, "more application")} from Jobs you want before the day ends.` });
   }
 
   // --- the jobs you most want: each perfect fit, with what it asks, what you have and its next step
-  for (const o of perfectFitObservations({ today, perfect: input.perfect ?? [], approvals, applications, skills, resumeSkills: resumes?.skills ?? null, contacts: input.contacts ?? [] })) add(o);
+  for (const o of perfectFitObservations({ today, perfect: input.perfect ?? [], applications, skills, resumeSkills: resumes?.skills ?? null, contacts: input.contacts ?? [] })) add(o);
 
-  // --- the queue
+  // --- the jobs you want
   // Jobs you said yes to, waiting for you to apply on your MacBook.
-  const waiting = approvals.filter((a) => a.status === "pending" && a.kind === "application");
+  const waiting = matches.filter((m) => m.status === "pursuing" && m.rating >= 1);
   const fits = matches.filter((m) => m.status === "new" && m.rating === 0 && daysBetween(m.shownOn, today) <= 3).length;
-  if (fits >= 3) add({ id: "queue:fits", area: "queue", severity: 42 + Math.min(fits, 10) * 2, metric: String(fits), fact: `${fits} good fits are waiting for your thumb.`, action: "Open Apply and give each a 👍 or 👎. A 👍 puts the job in the Apply Queue." });
+  if (fits >= 3) add({ id: "queue:fits", area: "queue", severity: 42 + Math.min(fits, 10) * 2, metric: String(fits), fact: `${fits} good fits are waiting for your thumb.`, action: "Open Apply and give each a 👍 or 👎. A 👍 saves the job to the jobs you want." });
   if (waiting.length > 0) {
     const oldest = Math.max(...waiting.map((a) => daysBetween(localDay(a.createdAt), today)));
-    if (waiting.length >= 3 || oldest >= 2) add({ id: "queue:waiting", area: "queue", severity: 40 + waiting.length * 4 + oldest * 4, metric: `${waiting.length}/${oldest}`, fact: `${plural(waiting.length, "apply kit")} ${waiting.length === 1 ? "is" : "are"} waiting in your Apply Queue; the oldest has waited ${plural(oldest, "day")}.`, action: "Clear the oldest first: each kit has the resume and answers ready. Mark the ones you no longer want Not a Good Fit, so the list stays honest." });
+    if (waiting.length >= 3 || oldest >= 2) add({ id: "queue:waiting", area: "queue", severity: 40 + waiting.length * 4 + oldest * 4, metric: `${waiting.length}/${oldest}`, fact: `${plural(waiting.length, "job")} you want ${waiting.length === 1 ? "is" : "are"} not applied to yet; the oldest has waited ${plural(oldest, "day")}.`, action: "Apply to the oldest first, then press I applied so the Pipeline stays true. Give a 👎 to the ones you no longer want, so the list stays honest." });
   }
-  const followUps = approvals.filter((a) => a.status === "pending" && a.kind === "follow-up").length;
-  if (followUps > 0) add({ id: "queue:follow-ups", area: "queue", severity: 44 + followUps * 3, metric: String(followUps), fact: `${plural(followUps, "follow-up email")} ${followUps === 1 ? "is" : "are"} drafted and waiting for you to send.`, action: "Send them. A follow-up a week after applying is the cheapest way to raise your reply rate." });
 
   // --- results
   // An application logged from a confirmation email often has no role: the subject line did
@@ -217,17 +213,8 @@ export function observe(input: MentorInput): Observation[] {
     else if (a.status === "replied" && age <= 2) add({ id: `win:replied:${a.id}`, area: "win", severity: 52, metric: "replied", fact: `${a.company} replied about your ${a.role} application.`, action: "Answer within a day. Speed is a signal they read." });
   }
 
-  // --- your level (lib/domain/levelPolicy.ts): the same rule the Scout, the queue and Pitch use
+  // --- your level (lib/domain/levelPolicy.ts): the same rule the Scout and the Top 10 use
   const maxYears = input.maxYears ?? MAX_YEARS_DEFAULT;
-  // The same split as the Your level card: what its Clear button clears, and what you reject yourself.
-  const { clear, keep } = splitAbove(queueLevels(approvals, [], maxYears, input.stage));
-  const queuedAbove = [...clear, ...keep];
-  if (queuedAbove.length > 0) {
-    const goal = `today's applications go to roles asking for ${maxYears} years or fewer.`;
-    const rest = `${keep.length === 1 ? "It is" : "They are"} left out of the Top 10 but not cleared: reject ${keep.length === 1 ? "it" : "them"} yourself in the Apply Queue`;
-    const action = keep.length === 0 ? `Open the Apply page and clear ${clear.length === 1 ? "it" : "them"} under Your level, so ${goal}` : clear.length === 0 ? `${rest}, so ${goal}` : `Open the Apply page and clear ${clear.length} under Your level. ${keep.length} more ${keep.length === 1 ? "is" : "are"} left out of the Top 10 but not cleared: reject ${keep.length === 1 ? "it" : "them"} yourself in the Apply Queue. Then ${goal}`;
-    add({ id: "targeting:queue-above-level", area: "targeting", severity: 58 + Math.min(12, queuedAbove.length * 2), metric: String(queuedAbove.length), fact: `${plural(queuedAbove.length, "job")} in your Apply Queue ${queuedAbove.length === 1 ? "is" : "are"} above your level: a senior title, or more than ${maxYears} years of experience asked. Those are the applications a screen turns down.`, action });
-  }
   const sentAbove = applications.filter((a) => a.status !== "saved" && a.appliedOn && daysBetween(a.appliedOn, today) <= 14 && levelVerdict(a.role, "", maxYears, null, input.stage).fit === "above");
   const appliedAbove = sentAbove.length >= 2;
   if (appliedAbove) {
@@ -300,7 +287,7 @@ export function observe(input: MentorInput): Observation[] {
   }
   if (input.answersTotal > 0 && input.answersWritten < input.answersTotal) {
     const left = input.answersTotal - input.answersWritten;
-    add({ id: "queue:answers", area: "queue", severity: Math.min(56, 34 + left * 3), metric: String(input.answersWritten), fact: `${input.answersWritten} of ${input.answersTotal} answer-bank questions are written.`, action: "Write the missing answers once. Every apply kit reuses them, so this is the fastest way to make applying quick." });
+    add({ id: "queue:answers", area: "queue", severity: Math.min(56, 34 + left * 3), metric: String(input.answersWritten), fact: `${input.answersWritten} of ${input.answersTotal} answer-bank questions are written.`, action: "Write the missing answers once. Every application reuses them, so this is the fastest way to make applying quick." });
   }
 
   // --- LinkedIn

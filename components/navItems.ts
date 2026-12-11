@@ -109,7 +109,7 @@ export const DESKS: readonly Desk[] = [
     job: "Runs the job hunt",
     color: "var(--c-career)",
     items: [
-      // The hub: good fits, today's five and the Apply Queue. On a phone it is the Career tab.
+      // The hub: good fits, today's five and Jobs you want. On a phone it is the Career tab.
       ...CAREER_BEFORE_APPLY,
       { href: CAREER_HUB, label: CAREER_HUB_LABEL, icon: "jobs", mobile: true },
       ...CAREER_AFTER_APPLY,

@@ -6,7 +6,7 @@ import { audit } from "@/lib/audit";
 // Gated by proxy.ts and again by getContext (owner + MFA).
 export async function GET() {
   const { store, settings, now } = await getContext();
-  const [tasks, goals, contacts, messages, routines, renewals, watches, auditTrail, ledger, applications, approvals, projects, snippets, jobMatches, briefs, agentRuns, inbox, connections] = await Promise.all([
+  const [tasks, goals, contacts, messages, routines, renewals, watches, auditTrail, ledger, applications, projects, snippets, jobMatches, briefs, agentRuns, inbox, connections] = await Promise.all([
     store.tasks.list(),
     store.goals.list(),
     store.contacts.list(),
@@ -17,7 +17,6 @@ export async function GET() {
     store.audit.recent(1000),
     store.ledger.since("1970-01-01T00:00:00Z"),
     store.applications.list(),
-    store.approvals.list(),
     store.projects.list(),
     store.snippets.list(),
     store.jobMatches.since("2000-01-01"),
@@ -44,7 +43,6 @@ export async function GET() {
       snippets,
       ledger,
       applications,
-      approvals,
       jobMatches,
       briefs,
       inbox,

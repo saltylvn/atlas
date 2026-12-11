@@ -4,7 +4,7 @@ import { atlasMcpHandler } from "@/lib/mcp/server";
 import { showcaseContext } from "@/lib/mcp/showcase";
 import { rateLimit } from "@/lib/security/rateLimit";
 
-// The public demo connector: the same nine read-only MCP tools as /api/mcp, over a fictional job
+// The public demo connector: the same ten read-only MCP tools as /api/mcp, over a fictional job
 // search (lib/mcp/showcase.ts). No sign-in, so anyone can add it to their own Claude and try it.
 //
 // Why it is safe to leave open:

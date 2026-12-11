@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { TOOLS } from "@/lib/mcp/tools";
-import type { Application, Approval } from "@/lib/domain/types";
+import type { Application } from "@/lib/domain/types";
 import { CAREER_WINDOWS, loadCareerContext, matchesSince, postingsSince } from "@/lib/agents/careerContext";
 import { loadTopTen } from "@/lib/agents/topTen";
 import { careerPrefs } from "@/lib/agents/career";
@@ -86,28 +86,14 @@ describe("skills are opt-in", () => {
 });
 
 describe("a failed read is named", () => {
-  it("names approvals when they cannot be read and loads the rest", async () => {
+  it("names the report when it cannot be read and loads the rest", async () => {
     const ctx = ctxWith((s) => {
-      s.approvals.list = () => Promise.reject(new Error("down"));
-    });
-    const c = await loadCareerContext(ctx as never);
-    expect(c.failed).toEqual(["approvals"]);
-    expect(c.kits).toEqual([]);
-    expect(c.matches).toHaveLength(3);
-    expect((await loadCareerContext(ctxWith() as never)).failed).toEqual([]);
-  });
-
-  it("apply_queue throws rather than report an empty queue, and names other failed reads", async () => {
-    const tool = TOOLS.find((t) => t.name === "apply_queue")!;
-    const down = ctxWith((s) => {
-      s.approvals.list = () => Promise.reject(new Error("down"));
-    });
-    await expect(tool.run(down as never, {} as never)).rejects.toThrow();
-    const noReport = ctxWith((s) => {
       s.market.latestReport = () => Promise.reject(new Error("down"));
     });
-    expect(await tool.run(noReport as never, {} as never)).toMatchObject({ couldNotRead: ["report"] });
-    expect(await tool.run(ctxWith() as never, {} as never)).not.toHaveProperty("couldNotRead");
+    const c = await loadCareerContext(ctx as never);
+    expect(c.failed).toEqual(["report"]);
+    expect(c.matches).toHaveLength(3);
+    expect((await loadCareerContext(ctxWith() as never)).failed).toEqual([]);
   });
 
   it("market names a failed report", async () => {
@@ -120,13 +106,12 @@ describe("a failed read is named", () => {
 });
 
 describe("interview_prep finds an old application's posting", () => {
-  const prep = async (matchAge: number, withKit = true, appCompany = "Acme", kitTitle = "Platform Engineer at Acme") => {
+  const prep = async (matchAge: number, wanted = true, appCompany = "Acme") => {
     const state = seedState(NOW);
-    const m = { ...match(addDays(TODAY, -matchAge)), company: "Acme", title: "Platform Engineer", skills: ["Kubernetes", "Terraform"] };
+    const m = { ...match(addDays(TODAY, -matchAge)), company: "Acme", title: "Platform Engineer", skills: ["Kubernetes", "Terraform"], rating: wanted ? 1 : 0 };
     state.jobMatches = [m];
     const app = { id: "app-1", company: appCompany, role: "Engineer", appliedOn: addDays(TODAY, -matchAge + 3), createdAt: `${addDays(TODAY, -matchAge + 3)}T00:00:00Z`, status: "interview" } as Application;
     state.applications = [app];
-    state.approvals = withKit ? [{ id: "k1", kind: "application", title: kitTitle, detail: "Must know Kubernetes and Terraform", url: "https://x", matchId: m.id, status: "approved", decidedAt: null, createdAt: m.createdAt } as Approval] : [];
     const ctx = { mode: "demo" as const, userId: null, store: createMemoryStore(state), settings: state.settings, today: TODAY };
     const tool = TOOLS.find((t) => t.name === "interview_prep")!;
     return JSON.stringify(await tool.run(ctx as never, { applicationId: "app-1" } as never));
@@ -136,16 +121,16 @@ describe("interview_prep finds an old application's posting", () => {
     expect(old).toBe(await prep(10));
     expect(old).not.toBe(await prep(90, false));
   });
-  it('links "Acme, Inc." to a kit titled "Software Engineer at Acme" (final review I5)', async () => {
-    const linked = JSON.parse(await prep(10, true, "Acme, Inc.", "Software Engineer at Acme")) as { likelyQuestions: string[] };
-    const generic = JSON.parse(await prep(10, false, "Acme, Inc.", "Software Engineer at Acme")) as { likelyQuestions: string[] };
+  it('links "Acme, Inc." to a job you want at "Acme" (final review I5)', async () => {
+    const linked = JSON.parse(await prep(10, true, "Acme, Inc.")) as { likelyQuestions: string[] };
+    const generic = JSON.parse(await prep(10, false, "Acme, Inc.")) as { likelyQuestions: string[] };
     expect(linked.likelyQuestions).not.toEqual(generic.likelyQuestions);
   });
-  it("reads only the kits, not the whole career context (final review I5)", () => {
+  it("reads only the matches, not the whole career context (final review I5)", () => {
     const src = readFileSync("lib/mcp/tools.ts", "utf8");
     const start = src.indexOf("async function prepFor");
     const body = src.slice(start, src.indexOf("\n}\n", start));
-    expect(body).toContain("ctx.store.approvals.list()");
+    expect(body).toContain("ctx.store.jobMatches.since(");
     expect(body).not.toContain("loadCareerContext(");
   });
 });
@@ -194,7 +179,6 @@ describe("one list from one context", () => {
     const c = await loadCareerContext(ctx as never);
     const pay = payPrefs(ctx.settings);
     const direct = topTen({
-      kits: c.kits,
       matches: c.matches,
       perfect: new Set(c.perfect.map((m) => m.id)),
       postings: postingsSince(c, CAREER_WINDOWS.active),
@@ -223,7 +207,8 @@ describe("one loader (hardening)", () => {
   it("none of the four reads matches or the report on its own", () => {
     for (const f of files) {
       const src = read(f);
-      expect(src, f).not.toContain("jobMatches.since(");
+      // The Coach's lookup in tools.ts (prepFor) reads one old match on purpose, outside the 45-day window.
+      if (f !== "lib/mcp/tools.ts") expect(src, f).not.toContain("jobMatches.since(");
       expect(src, f).not.toContain("market.latestReport(");
     }
   });

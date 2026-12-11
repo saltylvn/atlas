@@ -38,7 +38,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${manrope.variable} ${sourceCode.variable}`}>
-      <body className={publicDemo() ? "public-demo" : undefined}>
+      <body>
         {publicDemo() && <DemoBanner />}
         {children}
       </body>

@@ -1,4 +1,4 @@
-import type { Fact } from "@/lib/domain/companyResearch";
+import type { Fact } from "@/lib/domain/citations";
 import { reviewPlan, rulesPlan, snapshotLines, strategistDue, type PlanOut, type WeekSnapshot } from "@/lib/domain/weeklyPlan";
 import type { EvalCase } from "../types";
 
@@ -8,7 +8,7 @@ import type { EvalCase } from "../types";
 
 const SNAP: WeekSnapshot = {
   funnel: { sent: 12, judged: 8, replied: 2, rejected: 4, replyRate: 0.25, findings: [] },
-  queue: { waiting: 7, aboveYourLevel: 0, picks: [{ title: "Software Engineer I at Larkspur", why: "Fits your level" }], prepared: 1 },
+  jobs: { wanted: 7, picks: [{ title: "Software Engineer I at Larkspur", why: "Fits your level" }] },
   applications: { applied: 6, interview: 1, offer: 0, interviews: ["Support Engineer at Bluebird"] },
   market: null,
   proof: null,
@@ -16,13 +16,13 @@ const SNAP: WeekSnapshot = {
 };
 const FACTS: Fact[] = [
   ...snapshotLines(SNAP, "funnel").map((text, i) => ({ id: `a${i + 1}`, text })),
-  ...snapshotLines(SNAP, "queue").map((text, i) => ({ id: `q${i + 1}`, text })),
+  ...snapshotLines(SNAP, "jobs").map((text, i) => ({ id: `j${i + 1}`, text })),
   ...snapshotLines(SNAP, "applications").map((text, i) => ({ id: `i${i + 1}`, text })),
 ];
 const GOOD: PlanOut = {
-  headline: "Reply rate is 25%: send prepared picks first.",
+  headline: "Reply rate is 25%: send your top picks first.",
   moves: [
-    { title: "Apply to your top picks, most prepared first", why: "7 jobs are waiting at your level.", cites: ["q1"], day: 0, minutes: 120 },
+    { title: "Apply to your top picks, first", why: "7 jobs are waiting at your level.", cites: ["j1"], day: 0, minutes: 120 },
     { title: "Prepare for the Bluebird interview", why: "One application is at interview stage.", cites: ["i2"], day: 1, minutes: 90 },
     { title: "Follow up on applications with no reply", why: "Replies move the funnel.", cites: ["a1"], day: 3, minutes: 45 },
   ],

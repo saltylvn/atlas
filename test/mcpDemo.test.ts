@@ -34,21 +34,17 @@ describe("The public demo connector", () => {
     expect((await rpc("tools/list")).status).toBe(404);
   });
 
-  it("says it is a demo with fictional data, and lists the same twelve read-only tools", async () => {
+  it("says it is a demo with fictional data, and lists the same ten read-only tools", async () => {
     const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } });
     const r = init.body!.result as { serverInfo: { name: string }; instructions: string };
     expect(r.serverInfo.name).toBe("atlas-demo");
     expect(r.instructions).toMatch(/fictional sample data/);
     const tools = ((await rpc("tools/list")).body!.result as { tools: { name: string; annotations: { readOnlyHint: boolean } }[] }).tools;
-    expect(tools).toHaveLength(12);
+    expect(tools).toHaveLength(10);
     expect(tools.every((t) => t.annotations.readOnlyHint)).toBe(true);
   });
 
-  it("has something worth showing in every part: a queue, a tailored job, prep with stories, a proof project, resume search", async () => {
-    const queue = (await call("apply_queue")) as { queue: { kitId: string }[] };
-    expect(queue.queue.length).toBeGreaterThan(0);
-    const jobs = await Promise.all(queue.queue.map((k) => call("job_snapshot", { kitId: k.kitId }) as Promise<{ pitch: unknown }>));
-    expect(jobs.some((j) => typeof j.pitch === "object")).toBe(true);
+  it("has something worth showing in every part: prep with stories, a proof project, resume search", async () => {
     const [app] = (await call("applications", { status: "interview" })) as { applicationId: string }[];
     const practice = (await call("practice_interview", { applicationId: app!.applicationId })) as { instructions: string; prep: { questions: { story: unknown }[] } };
     expect(practice.prep.questions.filter((q) => q.story).length).toBeGreaterThanOrEqual(2);

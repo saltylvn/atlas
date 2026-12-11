@@ -1,6 +1,6 @@
 // Atlas Autofill's popup: connect to Atlas once, then "Help me apply on this page" opens the
-// panel beside the form. It also lists your Apply Queue, so you can open the next job,
-// and offers "Mark submitted" after a job site says your application went in.
+// panel beside the form. It also lists your jobs you want, so you can open the next job,
+// and offers "I applied" after a job site says your application went in.
 
 const api = globalThis.browser ?? globalThis.chrome;
 const ATLAS = "https://atlas.example.com";
@@ -26,7 +26,7 @@ function showJob(job) {
   $("job-open").onclick = () => openTab(job.url);
   $("job-done").onclick = async () => {
     await api.storage.local.remove(["current", "applied"]);
-    openTab(`${ATLAS}/career?kit=${encodeURIComponent(job.id)}#kit-check`);
+    openTab(`${ATLAS}/career#wanted`);
   };
   $("job-clear").onclick = async () => {
     await api.storage.local.remove("current");
@@ -37,7 +37,7 @@ function showJob(job) {
 function showQueue(jobs) {
   $("job").hidden = true;
   $("queue").hidden = false;
-  $("queue-title").textContent = `Apply Queue (${jobs.length})`;
+  $("queue-title").textContent = `Jobs you want (${jobs.length})`;
   $("queue-list").replaceChildren(
     ...jobs.map((job) => {
       const row = el("li");
@@ -52,7 +52,7 @@ function showQueue(jobs) {
       return row;
     }),
   );
-  $("queue-atlas").onclick = () => openTab(`${ATLAS}/career#approvals`);
+  $("queue-atlas").onclick = () => openTab(`${ATLAS}/career#wanted`);
 }
 
 async function main() {
@@ -71,9 +71,9 @@ async function main() {
   }
   if (applied && applied.at && Date.now() - Date.parse(applied.at) < 6 * 3_600_000) {
     $("applied").hidden = false;
-    $("applied").textContent = job ? "A job site said your application went in. Press Mark submitted to move it to Applied." : "A job site said your application went in. Mark it in Atlas if it was a queued job.";
+    $("applied").textContent = job ? "A job site said your application went in. Press I applied on that job in Atlas to move it to Applied." : "A job site said your application went in. Press I applied in Atlas if it was a job you want.";
   }
-  $("synced").textContent = queue ? `Queue copied from Atlas ${ago(queue.at)}: ${jobs.length} job${jobs.length === 1 ? "" : "s"}. Open Career > Apply in Atlas to refresh it.` : "Open Career > Apply in Atlas once, and this extension copies your Apply Queue.";
+  $("synced").textContent = queue ? `Jobs copied from Atlas ${ago(queue.at)}: ${jobs.length}. Open Career in Atlas to refresh them.` : "Open Career in Atlas once, and this extension copies your jobs you want.";
 
   $("assist").onclick = async () => {
     $("assist").disabled = true;

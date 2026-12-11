@@ -121,7 +121,7 @@ export function ProfileTextForm({ text }: { text: string }) {
   );
 }
 
-/** Save a job from a site with no public feed. It goes straight to the Apply Queue as an apply kit. */
+/** Save a job from a site with no public feed. It goes straight to Jobs you want. */
 export function SaveJobForm() {
   const [state, action, pending] = useActionState(saveJob, null as ActionResult | null);
   return (

@@ -6,13 +6,12 @@ import { audit } from "@/lib/audit";
 import type { Context } from "@/lib/context";
 import type { Store } from "@/lib/data/store";
 import { trajectory, type AgentState } from "@/lib/domain/agentState";
-import type { Fact } from "@/lib/domain/companyResearch";
+import { JudgeOut, type Fact } from "@/lib/domain/citations";
+import { loadTopTen } from "@/lib/agents/topTen";
 import { loadCareerContext } from "@/lib/agents/careerContext";
 import { proofPlan } from "@/lib/domain/gapPlan";
-import { backgroundOf, backgroundRule, maxYearsOf, stageOf } from "@/lib/domain/levelPolicy";
+import { backgroundOf, backgroundRule } from "@/lib/domain/levelPolicy";
 import { findings, funnel } from "@/lib/domain/outcomes";
-import { JudgeOut } from "@/lib/domain/pitch";
-import { queueLevels } from "@/lib/domain/scoutFocus";
 import {
   factPrefix,
   lastWeek,
@@ -33,14 +32,13 @@ import {
   type WeekSnapshot,
 } from "@/lib/domain/weeklyPlan";
 import { logRun, NO_MODEL } from "./log";
-import { loadReady } from "./nightShift";
 import { modelDecider } from "./runtime/decide";
 import { runAgent } from "./runtime/loop";
 import { defineTool } from "./runtime/tool";
 
 // The Weekly Strategist (24 Nov 2026): Atlas's fourth agent, on the shared runtime
 // (docs/AGENT-ARCHITECTURE.md). Each Sunday night it reads your job search the way Claude does
-// over MCP (the funnel, the Apply Queue, your applications, the market, your proof project, and
+// over MCP (the funnel, your jobs, your applications, the market, your proof project, and
 // what happened to last week's plan), choosing what to read next, and proposes exactly three
 // moves for the week. Every move cites the numbers it rests on; a rules review and a separate
 // judge check that. You approve the plan; only then do its moves become tasks on your days.
@@ -62,7 +60,7 @@ export const STRATEGIST_JUDGE_CHECKLIST = [
 
 const ROLE = `You are the Planner for an early-career software engineer looking for a job soon.
 Goal: propose exactly ${MOVES} moves for the coming week that most raise the odds of an offer, and a one-line headline.
-Work: read the funnel and the Apply Queue first, then last week's plan; read applications, the market and the proof project when they could change the moves.
+Work: read the funnel and your jobs first, then last week's plan; read applications, the market and the proof project when they could change the moves.
 Each move: a short title starting with a verb, a one-line "why" from the facts, the ids of the facts it rests on ("cites"), a weekday
 ("day": 0 Monday to 4 Friday) and minutes (15 to 240; the three together ${WEEK_MINUTES_MAX} or less). State no number the cited facts lack.
 An interview at hand comes first; a move left unfinished last week carries over before anything new; never repeat a move finished last week.
@@ -81,21 +79,19 @@ export interface StrategistResult {
 /** Everything the agent may read, in one pass over the store. Read-only. */
 export async function loadWeekSnapshot(ctx: Context, persist: Store): Promise<WeekSnapshot> {
   // Read through `persist`, as before: the one loader takes the store it is given.
-  // It never reads postings (the funnel, queue, applications and report only), so it skips that read.
+  // It never reads postings (the funnel, jobs, applications and report only), so it skips that read.
   const c = await loadCareerContext({ mode: ctx.mode, userId: ctx.userId, store: persist, settings: ctx.settings, today: ctx.today }, { postings: false });
-  const { applications: apps, kits, matches, report } = c;
+  const { applications: apps, matches, report } = c;
   const f = funnel(apps, ctx.today);
-  const pending = kits.filter((k) => k.kind === "application" && k.status === "pending");
-  const ready = await loadReady({ mode: ctx.mode, userId: ctx.userId, store: persist, settings: ctx.settings, today: ctx.today }).catch(() => []);
+  const wanted = matches.filter((m) => m.status === "pursuing" && m.rating >= 1);
+  const top = await loadTopTen({ mode: ctx.mode, userId: ctx.userId, store: persist, settings: ctx.settings, today: ctx.today }, c).catch(() => null);
   const proof = proofPlan(ctx.settings.careerProof);
   const interviews = apps.filter((a) => a.status === "interview");
   return {
     funnel: { sent: f.sent, judged: f.judged, replied: f.replied, rejected: f.rejected, replyRate: f.replyRate, findings: findings(f).map((x) => x.text) },
-    queue: {
-      waiting: pending.length,
-      aboveYourLevel: queueLevels(pending, matches, maxYearsOf(ctx.settings), stageOf(ctx.settings)).filter((l) => l.verdict.fit === "above").length,
-      picks: ready.map((r) => ({ title: r.title, why: r.researched || r.pitch ? "Researched or tailored overnight" : "One of today's top picks" })),
-      prepared: ready.filter((r) => r.researched && r.pitch).length,
+    jobs: {
+      wanted: wanted.length,
+      picks: (top?.jobs ?? []).slice(0, 5).map((j) => ({ title: j.company ? `${j.title} at ${j.company}` : j.title, why: "One of today's top picks" })),
     },
     applications: { applied: apps.filter((a) => a.status === "applied").length, interview: interviews.length, offer: apps.filter((a) => a.status === "offer").length, interviews: interviews.slice(0, 3).map((a) => `${a.role} at ${a.company}`) },
     market: report ? { headline: report.summary.headline, focus: report.summary.focus ? [report.summary.focus] : [] } : null,
@@ -146,7 +142,7 @@ export async function runWeeklyStrategist(ctx: Context, opts: { persist: Store; 
 
   const tools = [
     reader("readFunnel", "funnel", "First: applications sent, replies, rejections, reply rate and what the funnel shows.", "read the funnel"),
-    reader("readQueue", "queue", "The Apply Queue: jobs waiting at your level, today's top picks and how many are prepared.", "read the queue"),
+    reader("readJobs", "jobs", "The jobs you want and have not applied to, and today's top picks.", "read the jobs"),
     reader("readLastWeek", "last", "Last week's plan and which moves were finished.", "read last week"),
     reader("readApplications", "applications", "Applications waiting on a reply, at interview stage, or with an offer."),
     reader("readMarket", "market", "The latest market report: what is in demand and the one thing to do about it."),
@@ -180,7 +176,7 @@ export async function runWeeklyStrategist(ctx: Context, opts: { persist: Store; 
     runId,
     agent: "strategist",
     goal: `Plan the week of ${weekOf}: exactly ${MOVES} moves. ${backgroundRule(backgroundOf(settings))}`,
-    checks: ["read the funnel", "read the queue", "read last week"],
+    checks: ["read the funnel", "read the jobs", "read last week"],
     tools,
     budget: { steps: STRATEGIST_LIMITS.steps, calls: STRATEGIST_LIMITS.calls },
     decide: modelDecider(ctx, "strategist", ROLE),
@@ -191,8 +187,8 @@ export async function runWeeklyStrategist(ctx: Context, opts: { persist: Store; 
     now: Date.now,
   });
 
-  // The rules always have the funnel, the queue and last week to stand on.
-  for (const part of ["funnel", "queue", "applications", "proof", "last"] as const) addPart(part);
+  // The rules always have the funnel, the jobs and last week to stand on.
+  for (const part of ["funnel", "jobs", "applications", "proof", "last"] as const) addPart(part);
   const parsed = parsePlanOut(result.state.answer);
   const passed = parsed && reviewPlan(parsed, facts, doneLastWeek).pass ? parsed : null;
   const writer: "model" | "rules" = passed ? "model" : "rules";

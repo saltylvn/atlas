@@ -12,7 +12,6 @@ import type {
   AgentStateRecord,
   Application,
   ApplicationEvent,
-  Approval,
   JobMatch,
   AuditEvent,
   ConnectionInfo,
@@ -90,7 +89,6 @@ export interface MemoryState {
   applications?: Application[];
   applicationEvents?: ApplicationEvent[];
   notifications?: Notice[];
-  approvals?: Approval[];
   inbox: InboxItem[];
   connections: ConnectionInfo[];
   push: PushSubscriptionRecord[];
@@ -108,7 +106,6 @@ export interface MemoryState {
   techPostings?: TechPosting[];
   benchmarks?: BenchmarkPoint[];
   careerMaps?: { week: string; data: unknown }[];
-  applyBriefs?: { approvalId: string; data: unknown; researchedAt: string }[];
   agentStates?: { runId: string; agent: string; status: string; state: AgentState; updatedAt: string }[];
   agentLessons?: Lesson[];
   marketDaily?: DailyRow[];
@@ -206,7 +203,6 @@ export function createMemoryStore(state: MemoryState): Store {
         return unseen.length;
       },
     },
-    approvals: collection((state.approvals ??= [])),
     jobMatches: {
       async since(day) {
         return (state.jobMatches ??= []).filter((m) => m.shownOn >= day).sort((a, b) => b.shownOn.localeCompare(a.shownOn) || b.score - a.score).map((m) => ({ ...m }));
@@ -495,15 +491,6 @@ export function createMemoryStore(state: MemoryState): Store {
           l.confirmed += 1;
           l.expiresOn = expiresOn;
         }
-      },
-    },
-    applyBriefs: {
-      async save(approvalId, data, researchedAt) {
-        state.applyBriefs = [...(state.applyBriefs ?? []).filter((b) => b.approvalId !== approvalId), { approvalId, data: structuredClone(data), researchedAt }];
-      },
-      async forKits(ids) {
-        const want = new Set(ids);
-        return new Map((state.applyBriefs ?? []).filter((b) => want.has(b.approvalId)).map((b) => [b.approvalId, { data: structuredClone(b.data), researchedAt: b.researchedAt }]));
       },
     },
     careerMaps: {
@@ -942,8 +929,6 @@ export function seedState(now: Date = new Date(), timeZone = DEFAULT_SETTINGS.ti
     benchmarks: seedBenchmarks(today),
     // No Career Map in the demo until the Career Mentor builds one (Update now on the Career Map page).
     careerMaps: [],
-    // Filled as you 👍 jobs in the demo: the research runs then, with the news feed and the rules' angle.
-    applyBriefs: [],
     roleSkills: seedRoleSkills(today),
     roleDescriptions: seedRoleDescriptions(today),
     portfolioRepos: seedPortfolio(today),

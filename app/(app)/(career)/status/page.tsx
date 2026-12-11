@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { followUpReplies } from "@/lib/domain/followUpAgent";
 import { getContext } from "@/lib/context";
 import { AutoRefresh } from "@/components/client/AutoRefresh";
 import { RefreshButton } from "@/components/client/RefreshButton";
 import { Icon } from "@/components/Icon";
 import { PageHeader, Pill } from "@/components/ui";
 import { PipelineToggle } from "@/components/PipelineToggle";
-import { actionLabel } from "@/lib/domain/applyLane";
+import { actionLabel } from "@/lib/domain/fits";
 import { addDays, localTime } from "@/lib/domain/dates";
 import { ACTION_STAGES, huntBoard, STAGE_HINT, STAGE_LABEL, STAGES, type BoardCard, type Stage } from "@/lib/domain/huntBoard";
 import { FunnelCard } from "@/components/FunnelCard";
@@ -49,16 +48,12 @@ function Card({ c }: { c: BoardCard }) {
 export default async function StatusBoardPage() {
   const ctx = await getContext();
   const { store, today } = ctx;
-  const [apps, approvals, matches] = await Promise.all([
+  const [apps, matches] = await Promise.all([
     store.applications.list().catch(() => []),
-    store.approvals.list().catch(() => []),
     store.jobMatches.since(addDays(today, -3)).catch(() => []),
   ]);
-  const board = huntBoard({ apps, approvals, matches, today });
+  const board = huntBoard({ apps, matches, today });
   const rate = board.sent ? Math.round((board.answered / board.sent) * 100) : 0;
-  // Do follow-ups work? Replies heard within a week of one you sent, and of those the agent wrote.
-  const agentWritten = new Set((await store.agentRunState.recent("followup", 200).catch(() => [])).filter((r) => r.status === "done").map((r) => r.runId.replace(/^followup:/, "")));
-  const fu = followUpReplies(approvals, apps, agentWritten, today);
 
   return (
     <div className="space-y-4">
@@ -69,19 +64,6 @@ export default async function StatusBoardPage() {
         action={<RefreshButton />}
         sub={`Where every job stands. ${board.sent} sent, ${board.answered} answered (${rate}%). Updated ${localTime(ctx.now, ctx.settings.timezone)}; it refreshes every minute.`}
       />
-
-      {fu.sent > 0 && (
-        <p className="text-sm text-ink-2" aria-label="Follow-ups that got a reply">
-          Follow-ups: <span className="font-medium text-ink">{fu.replied} of {fu.sent}</span> got a reply within a week
-          {fu.agent.sent > 0 && (
-            <>
-              {" "}
-              · written by the Nudger: <span className="font-medium text-ink">{fu.agent.replied} of {fu.agent.sent}</span>
-            </>
-          )}
-          .
-        </p>
-      )}
 
       {/* The funnel at a glance: one number per stage, in the order a job moves. */}
       <ol className="grid grid-cols-3 gap-2 text-center lg:grid-cols-8" aria-label="Jobs in each stage">

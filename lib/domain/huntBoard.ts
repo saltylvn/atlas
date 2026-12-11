@@ -2,7 +2,7 @@
 //
 // A job is in exactly one stage:
 //   fits          good fits, waiting for your thumb
-//   queue         in the Apply Queue: you gave a 👍 and have not applied yet
+//   queue         you gave a 👍 and have not applied yet
 //   applied       sent, and still inside the first week
 //   followUp      sent a week or more ago with no answer: time to follow up
 //   followedUp    you followed up, and it is still inside the two weeks after that
@@ -12,10 +12,10 @@
 //
 // Nothing here applies, sends or changes anything.
 
-import { openFits } from "./applyLane";
+import { openFits } from "./fits";
 import { FOLLOW_UP_AFTER_DAYS } from "./careerPrep";
 import { daysBetween } from "./dates";
-import type { Application, Approval, JobMatch, LocalDate } from "./types";
+import type { Application, JobMatch, LocalDate } from "./types";
 
 /** Silent this long after your follow-up: a dead end. */
 export const NO_LUCK_AFTER_DAYS = 14;
@@ -26,7 +26,7 @@ export type Stage = (typeof STAGES)[number];
 
 export const STAGE_LABEL: Record<Stage, string> = {
   fits: "Good fits",
-  queue: "Apply Queue",
+  queue: "Jobs you want",
   applied: "Applied",
   followUp: "Time to follow up",
   followedUp: "Followed up",
@@ -41,7 +41,7 @@ export const ACTION_STAGES: ReadonlySet<Stage> = new Set<Stage>(["fits", "queue"
 /** What each stage means, in a line, under its title. */
 export const STAGE_HINT: Record<Stage, string> = {
   fits: "Waiting for your 👍 or 👎",
-  queue: "You said yes; apply on your MacBook",
+  queue: "You said yes; apply on your MacBook, then log it",
   applied: "Sent in the last week",
   followUp: `Silent for ${FOLLOW_UP_AFTER_DAYS} days or more`,
   followedUp: "You nudged them; still waiting",
@@ -75,24 +75,22 @@ const ago = (day: LocalDate | null, today: LocalDate): string => {
 };
 const STATUS_NOTE: Partial<Record<Application["status"], string>> = { replied: "replied", interview: "interview", offer: "offer" };
 
-/** The day you sent a follow-up for an application: from the queue's record, or the note Atlas adds when you mark it sent. */
-function followedUpOn(app: Application, approvals: readonly Approval[]): LocalDate | null {
-  const sent = approvals.find((a) => a.kind === "follow-up" && a.applicationId === app.id && a.status === "approved" && a.decidedAt);
-  if (sent?.decidedAt) return sent.decidedAt.slice(0, 10);
+/** The day you followed up on an application, from the note Atlas keeps. */
+function followedUpOn(app: Application): LocalDate | null {
   const noted = [...app.notes.matchAll(/Followed up (\d{4}-\d{2}-\d{2})/g)].at(-1);
   return noted ? noted[1]! : null;
 }
 
 /** Every job in your hunt, sorted into its stage. Newest first inside each stage. */
-export function huntBoard(input: { apps: readonly Application[]; approvals: readonly Approval[]; matches: readonly JobMatch[]; today: LocalDate }): HuntBoard {
-  const { apps, approvals, matches, today } = input;
+export function huntBoard(input: { apps: readonly Application[]; matches: readonly JobMatch[]; today: LocalDate }): HuntBoard {
+  const { apps, matches, today } = input;
   const stages = Object.fromEntries(STAGES.map((s) => [s, [] as BoardCard[]])) as Record<Stage, BoardCard[]>;
 
   for (const m of openFits(matches)) stages.fits.push({ id: m.id, title: m.title, company: m.company, note: m.payText && m.payText !== "salary not listed" ? m.payText : "", by: "", url: m.url });
 
-  // A 👍 puts a job in the Apply Queue, where it waits for you to apply on your MacBook.
-  for (const kit of approvals.filter((a) => a.kind === "application" && a.status === "pending").sort((x, y) => y.createdAt.localeCompare(x.createdAt))) {
-    stages.queue.push({ id: kit.id, title: kit.title, company: "", note: `queued ${ago(kit.createdAt.slice(0, 10), today)}`, by: "", url: kit.url });
+  // A 👍 saves a job to the jobs you want, where it waits for you to apply on your MacBook.
+  for (const m of matches.filter((x) => x.status === "pursuing" && x.rating >= 1).sort((x, y) => y.createdAt.localeCompare(x.createdAt))) {
+    stages.queue.push({ id: m.id, title: m.title, company: m.company, note: `wanted ${ago(m.createdAt.slice(0, 10), today)}`, by: "", url: m.url });
   }
 
   const sent = apps.filter((a) => a.status !== "saved");
@@ -102,7 +100,7 @@ export function huntBoard(input: { apps: readonly Application[]; approvals: read
     if (a.status === "rejected") stages.rejected.push(card(ago(a.statusAt.slice(0, 10), today)));
     else if (a.status !== "applied") stages.talking.push(card(STATUS_NOTE[a.status] ?? a.status));
     else {
-      const nudged = followedUpOn(a, approvals);
+      const nudged = followedUpOn(a);
       const since = a.appliedOn ?? a.statusAt.slice(0, 10);
       if (nudged) (daysBetween(nudged, today) >= NO_LUCK_AFTER_DAYS ? stages.noLuck : stages.followedUp).push(card(`followed up ${ago(nudged, today)}`));
       else (daysBetween(since, today) >= FOLLOW_UP_AFTER_DAYS ? stages.followUp : stages.applied).push(card(`applied ${ago(since, today)}`));

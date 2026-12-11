@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { approvalFor } from "@/lib/domain/applications";
 import { coreTitle, roleTitles, similarTitlesFor, titleCase } from "@/lib/domain/similarTitles";
 import { TARGET_ROLES } from "@/lib/domain/targetRoles";
 
@@ -41,11 +40,6 @@ describe("Similar job titles", () => {
     expect(byName("AI Automation Engineer").similar).toEqual([]);
   });
 
-  it("puts the role's resume link in the approval when you have one", () => {
-    const match = { id: "x", title: "AI Engineer", company: "Acme", url: "https://x", source: "Remote OK", role: "AI Engineer", payText: "$150k", location: "", postedAt: null };
-    expect(approvalFor(match, undefined, "https://drive.google.com/file/d/abc/view").detail).toContain("Resume: https://drive.google.com/file/d/abc/view");
-    expect(approvalFor(match).detail).toContain("Use your AI Engineer resume.");
-  });
 });
 
 describe("Four other names for each target role", () => {

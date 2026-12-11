@@ -81,17 +81,15 @@ Once a day the Scout reads your own repositories and records what each is built 
 - **Setup:** in Vercel add `GITHUB_USER` (your login). That alone reads public repositories. To include private ones add `GITHUB_TOKEN`: a fine-grained personal access token limited to the repositories you choose, with **Contents: Read-only** and **Metadata: Read-only**.
 - **Security:** GET requests only, to `api.github.com` through `safeFetch`; the login and repository names are pattern-checked before they reach a URL. The token is tainted against reaching the browser and never logged; errors shown are fixed text. Code: `lib/integrations/github.ts`, `lib/domain/portfolio.ts`, `lib/agents/portfolio.ts`.
 
-## Firecrawl (read-only): the postings of jobs you approved
+## Firecrawl (read-only): job boards and role descriptions
 
-A feed gives Atlas a job's title and its first few lines. When you give a job a 👍, the Applications Agent reads the full posting through Firecrawl and adds what it asks for to the apply kit, so you see it before you decide to apply.
+Firecrawl does two small jobs: it finds a company's own job board when the free checks cannot, and once a month a web search per target role gives the Career Mentor snippets to describe the role.
 
-- **What is read:** the posting page of a job you gave a 👍, once. Never LinkedIn, Indeed, Glassdoor, Wellfound, YC Work at a Startup, Dice, Welcome to the Jungle or Silicon Slopes (their terms forbid automated reading), and never a page that is not public https. Firecrawl applies each site's robots.txt.
-- **What is kept:** a few lines in the kit: the experience asked for ("3–5 years"), the skills it names (from Atlas's own skill list), the pay it states, whether it is remote, hybrid or on-site, and what to watch for (a security clearance, citizenship, heavy travel, a required computer science degree, more experience than a junior to mid level role asks for). The posting's own text is not stored.
-- **What goes to a model:** nothing from the posting. "Draft with AI" in a kit is given the skill names the rules found, so it searches and writes against what the job really asks for.
-- **When:** right after the 👍 (in the background, so the thumb stays instant), at each 2-hour sync for anything that was missed, and from **Read postings now** in the Apply Queue. A page that will not read is marked in its kit and not tried again.
+- **What is read:** a company's careers page, or the search results for one target role. Never LinkedIn, Indeed, Glassdoor, Wellfound, YC Work at a Startup, Dice, Welcome to the Jungle or Silicon Slopes (their terms forbid automated reading), and never a page that is not public https. Firecrawl applies each site's robots.txt.
+- **What goes to a model:** snippets from the role search, as untrusted text, never as instructions.
 - **Budget:** Firecrawl's free plan is 1,000 pages a month with no card. Atlas stops at 900 a month, 40 a day and 5 a run, and counts in Settings (`firecrawlUsage`). Connectors shows the month's count.
-- **Setup:** create a free Firecrawl account, copy the API key, add `FIRECRAWL_API_KEY` in Vercel and redeploy. Without it everything else works and the queue says how to turn it on.
-- **Security:** one host, `api.firecrawl.dev`, through `safeFetch`. The request asks for the page's main text only, with `proxy: "basic"`: Firecrawl's default would retry a blocked page through proxies built to get past bot protection, and Atlas leaves such a page unread instead. The key is tainted against reaching the browser and never logged; errors shown are fixed text. Each run is logged, traced (site names only) and audited. Code: `lib/integrations/firecrawl.ts`, `lib/domain/postingFacts.ts`, `lib/agents/postingReader.ts`.
+- **Setup:** create a free Firecrawl account, copy the API key, add `FIRECRAWL_API_KEY` in Vercel and redeploy. Without it everything else works.
+- **Security:** one host, `api.firecrawl.dev`, through `safeFetch`. The request asks for the page's main text only, with `proxy: "basic"`: Firecrawl's default would retry a blocked page through proxies built to get past bot protection, and Atlas leaves such a page unread instead. The key is tainted against reaching the browser and never logged; errors shown are fixed text.
 
 ## The Mentor's role proposals, and the second Notion write
 
@@ -113,7 +111,7 @@ Nothing else in Notion is touched, and no row is ever deleted. Code: `app/action
 | Job boards | boards-api.greenhouse.io, api.lever.co, api.ashbyhq.com | 60 min |
 | Job feeds (Career Agent) | remoteok.com (link back to each listing, as its API terms ask), weworkremotely.com (category RSS), hn.algolia.com (the Hacker News "Who is hiring?" thread) | 30-60 min |
 | Google (authenticated) | oauth2.googleapis.com, gmail.googleapis.com | never cached |
-| Firecrawl (authenticated) | api.firecrawl.dev (the postings of jobs you approved; see above) | never cached by Atlas |
+| Firecrawl (authenticated) | api.firecrawl.dev (job boards and role searches; see above) | never cached by Atlas |
 
 Adding a source means adding its host to `ALLOWED_HOSTS` in `lib/security/safeFetch.ts`.
 

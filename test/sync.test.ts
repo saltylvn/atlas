@@ -119,7 +119,7 @@ describe("2-hour sync run", () => {
     const steps = sync.trace!.map((s) => s.name);
     // The inbox comes first; the rest report in parallel, then the urgent check.
     expect(steps[0]).toBe("Ask the Email bot");
-    expect(new Set(steps.slice(1, 6))).toEqual(new Set(["Ask the Calendar bot", "Ask the News bot", "Ask the Applications bot to log applications and queue follow-ups", "Ask the Finance bot", "Ask the Scout"]));
+    expect(new Set(steps.slice(1, 6))).toEqual(new Set(["Ask the Calendar bot", "Ask the News bot", "Ask the Applications bot to log applications and count follow-ups", "Ask the Finance bot", "Ask the Scout"]));
     expect(steps[6]).toBe("Check for anything urgent");
     // Each specialist logged its own run too.
     expect(new Set(runs.filter((r) => r.status !== "started").map((r) => r.agent))).toEqual(new Set(["chief-of-staff", "email", "calendar", "news", "finance", "career", "scout"]));
@@ -128,9 +128,7 @@ describe("2-hour sync run", () => {
     // The Applications Agent's part is its own traced run, so the live map can show it working.
     const career = runs.find((r) => r.agent === "career" && r.status === "succeeded" && r.task === CAREER_SYNC_TASK)!;
     expect(career.task).toBe(CAREER_SYNC_TASK);
-    expect(career.trace!.map((s) => s.name)).toEqual(["Read the text of new job emails (read-only, rules only)", "Track applications from job emails", "Tell your phone who wrote back", "Look up missing roles in the application emails (read-only, rules only)", "Queue follow-ups for quiet applications", "Queue jobs you gave a thumbs-up that are in no queue", "Find approved jobs whose posting has not been read", "Find jobs in the Apply Queue with no research yet", "Prepare for a new interview"]);
-    // With no Firecrawl key nothing is read, and the step says so instead of failing the sync.
-    expect(career.trace!.at(-2)!.note).toMatch(/none waiting|Firecrawl is not set up yet/);
+    expect(career.trace!.map((s) => s.name)).toEqual(["Read the text of new job emails (read-only, rules only)", "Track applications from job emails", "Tell your phone who wrote back", "Look up missing roles in the application emails (read-only, rules only)", "Prepare for a new interview"]);
     // A new interview gets its prep (Interview Prep agent, Step 4), one a run.
     expect(career.trace!.at(-1)!.note).toMatch(/^prepared |no new interviews/);
     expect(runs.some((r) => r.agent === "career" && r.status === "started" && r.runId === career.runId)).toBe(true);

@@ -158,7 +158,7 @@ describe("What the Career Mentor raises from the wider market", () => {
     expect(broadObservations({ ...b, targetSkillBase: 8 }, { proofOpen: false })).toEqual([]);
   });
 
-  const input = (over: Partial<MentorInput> = {}): MentorInput => ({ today: DAY, slot: "evening", roles: ROLES.map((r) => r.name), applications: [], approvals: [], matches: [], market: null, skills: ["Python"], resumes: null, answersWritten: 9, answersTotal: 9, linkedin: "", plan: 0, prior: [], ...over });
+  const input = (over: Partial<MentorInput> = {}): MentorInput => ({ today: DAY, slot: "evening", roles: ROLES.map((r) => r.name), applications: [], matches: [], market: null, skills: ["Python"], resumes: null, answersWritten: 9, answersTotal: 9, linkedin: "", plan: 0, prior: [], ...over });
 
   it("reaches the Mentor's observations, and its memory does not repeat it within the week", () => {
     const first = observe(input({ broad: broad() })).find((o) => o.id === "targeting:west-at-target");

@@ -12,7 +12,7 @@ Claude's voice mode on your phone. Atlas never applies, sends or changes anythin
 Claude (web, desktop, phone, Claude Code)
    │  MCP over HTTPS, OAuth token
    ▼
-Atlas  /api/mcp  ── checks the token (lib/mcp/auth.ts), then 9 read-only tools (lib/mcp/tools.ts)
+Atlas  /api/mcp  ── checks the token (lib/mcp/auth.ts), then 10 read-only tools (lib/mcp/tools.ts)
    ▲
    │  sign-in and consent
 Supabase Auth (OAuth 2.1 server) ── consent screen hosted by Atlas at /oauth/consent
@@ -72,8 +72,6 @@ coaches from your real material only.
 
 | Tool | What it reads |
 |---|---|
-| `apply_queue` | Queued jobs and today's top five, with why |
-| `job_snapshot` | One job: posting facts, Pitch's tailoring, company research |
 | `applications` | Sent applications, status and last heard (and their ids) |
 | `funnel` | Reply rate and what your applications say |
 | `market` | Latest market report; pay, skills, years and certifications per role |
@@ -85,7 +83,7 @@ coaches from your real material only.
 
 ## The public demo connector (for showing the build)
 
-A second endpoint, `/api/mcp-demo`, serves the same eleven tools over a **fictional** job search
+A second endpoint, `/api/mcp-demo`, serves the same ten tools over a **fictional** job search
 (a made-up person, Sam Rivera, at made-up companies). It needs no sign-in, so an interviewer can
 add it to their own Claude and try it in a couple of minutes.
 

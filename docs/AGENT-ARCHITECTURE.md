@@ -30,8 +30,7 @@ Not agents, and labeled honestly as **workflows** or **assistants**:
   correct itself.
 - **A fixed pipeline.** Every step hardcoded in order, with no branching or recovery.
 
-**In Atlas** each part is labeled by what it is. The Pitch agent (tailoring one application), Company Research (researching one company),
-Interview Prep (preparing for one interview), the Weekly Strategist (three moves for the week, approved by you) and Follow-up (one specific follow-up you send yourself) are agents, built on the shared loop in
+**In Atlas** each part is labeled by what it is. Interview Prep (preparing for one interview) and the Weekly Strategist (three moves for the week, approved by you) are agents, built on the shared loop in
 `lib/agents/runtime/`. The Scout, Analyst, Career Mentor and
 QA are workflows with judged steps, until one of them needs to loop; then it moves onto the
 runtime and earns the name. Mission Control and the Team page show each one's kind, and what qualifies it (`KINDS` in `lib/domain/registry.ts`).
@@ -54,7 +53,7 @@ One agent asked to research, plan, execute and verify loses the thread as its co
 - Rules first: the Scout filters and ranks postings in code; the model reads only the top 10.
 - The model makes the call only where code cannot: which requirement a bullet proves, which of
   two close fits to apply to first, how to word an insight.
-- Only the Pitch agent runs a tool-using loop (tailoring is genuinely open-ended). Scout,
+- Only Interview Prep and the Weekly Strategist run a tool-using loop (preparing and planning are genuinely open-ended). Scout,
   Analyst and Career Mentor are workflows with one judged step each.
 
 ## 2. Engineer high-signal context
@@ -109,7 +108,7 @@ Smart agents check their own work before finishing.
 **In Atlas**
 - Every model output is parsed with zod; a failed parse falls back to the rules' version.
 - Truth is enforced in code: a resume bullet, step or insight whose numbers or claims are not in
-  your own material is dropped (`checkSteps`, `traceClaims`). A tailored resume cannot be saved
+  your own material is dropped (`checkSteps`, `traceClaims`). An interview story cannot be saved
   while `traceClaims` flags anything.
 - Writer and judge are separate calls; the judge has a written checklist and its score is stored
   in the trace. Below the bar, the writer gets one revision with the judge's notes.
@@ -118,7 +117,7 @@ Smart agents check their own work before finishing.
   in two slots a day (draft -> critique -> refine).
 - Memory (`agent_memory`): funnel findings and Action Taken notes become lessons, kept 21 days
   and renewed while later results say the same thing (`lib/domain/gapPlan.ts`). The Mentor and
-  Pitch read them.
+  the Coach read them.
 - Agents only draft inside Atlas. Nothing is sent, submitted or deleted outside the app; the owner
   approves and acts.
 

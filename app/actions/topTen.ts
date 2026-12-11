@@ -30,7 +30,7 @@ export async function topTenToPlan(input: unknown): Promise<ActionResult> {
   return { ok: true, message: "Added to today's Plan" };
 }
 
-/** A Market job from the Top 10 into Good fits, where 👍 sends it to your Apply Queue. */
+/** A Market job from the Top 10 into Good fits, where 👍 puts it in Jobs you want. */
 export async function addToGoodFits(input: unknown): Promise<ActionResult> {
   if (publicDemo()) return demoRefusal();
   const p = z.object({ fingerprint: z.string().trim().min(1).max(200) }).safeParse(input);

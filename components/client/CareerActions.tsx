@@ -3,13 +3,12 @@
 import { useActionState, useOptimistic, useState, useTransition } from "react";
 import { hue } from "@/components/ui";
 import type { ActionResult } from "@/app/actions/_shared";
-import { addApplication, decideApproval, draftAnswersFromResume, markNotAGoodFit, draftBringForApproval, findMoreJobs, findPastApplications, rateMatch, readPostingsNow, saveAnswers, setApplicationFlags, setApplicationRole, placeJobMail, setApplicationStatus, setSkills, matchFit } from "@/app/actions/career";
+import { addApplication, draftAnswersFromResume, findMoreJobs, findPastApplications, markApplied, rateMatch, saveAnswers, setApplicationFlags, setApplicationRole, placeJobMail, setApplicationStatus, setSkills, matchFit } from "@/app/actions/career";
 import type { FitResult } from "@/lib/knowledge/jobFit";
 import { ANSWER_BANK, BANK_TRACK_LABEL, type BankTrack } from "@/lib/domain/careerPrep";
 import { BOARD } from "@/lib/domain/applications";
 import { MORE_BUTTON } from "@/lib/domain/moreMatches";
 import { Icon } from "../Icon";
-import { useCloseItem } from "./QueueList";
 
 /**
  * The search button above Good fits. It sets the Career desk to work, now: the Scout reads
@@ -40,43 +39,9 @@ export function FindMoreButtons() {
 }
 
 /**
- * "Read postings now": has the Applications Agent read the postings of the jobs waiting in
- * the queue, and add what each asks for to its kit. Atlas also does this by itself after a
- * 👍 and at each sync; the button is for when you do not want to wait.
- */
-export function ReadPostingsButton({ count }: { count: number }) {
-  const [pending, start] = useTransition();
-  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
-  return (
-    <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-      <button
-        type="button"
-        className="btn btn-ghost btn-sm"
-        disabled={pending}
-        aria-busy={pending}
-        onClick={() =>
-          start(async () => {
-            setNote(null);
-            const res = await readPostingsNow();
-            setNote(res.ok ? { ok: true, text: res.message ?? "Done." } : { ok: false, text: res.error });
-          })
-        }
-      >
-        <Icon name="external" size={14} /> {pending ? "Reading…" : `Read ${count === 1 ? "the posting" : `${count} postings`} now`}
-      </button>
-      {note && (
-        <span role="status" className={`text-xs ${note.ok ? "text-ink-2" : "text-bad"}`}>
-          {note.text}
-        </span>
-      )}
-    </div>
-  );
-}
-
-/**
- * Thumbs on a match. Up: you want it, so its apply kit goes to your apply queue (top of
- * Career). Tap it again, or thumbs down, and a kit still waiting is taken back. Perfect fit
- * is a stronger thumbs up: first in its queue, more like it found, and the Career Mentor's attention.
+ * Thumbs on a match. Up: you want it, so it goes to the jobs you want. Tap it again, or
+ * thumbs down, and it goes back. Perfect fit is a stronger thumbs up: more like it found,
+ * and the Career Mentor's attention.
  */
 export function MatchButtons({ id, rating, queued }: { id: string; rating: number; queued: boolean }) {
   const [pending, start] = useTransition();
@@ -98,8 +63,8 @@ export function MatchButtons({ id, rating, queued }: { id: string; rating: numbe
       <button
         type="button"
         aria-pressed={value === 1}
-        aria-label={value === 1 ? "Wanted: in your apply queue. Tap to take it back" : "Want it: add to your apply queue"}
-        title="Want it: its apply kit goes to your apply queue"
+        aria-label={value === 1 ? "Wanted: in the jobs you want. Tap to take it back" : "Want it: add to the jobs you want"}
+        title="Want it: it goes to the jobs you want"
         disabled={pending}
         onClick={() => rate(1)}
         className={`btn btn-ghost btn-sm !px-2 ${value === 1 ? "!border-good !text-good" : ""}`}
@@ -110,7 +75,7 @@ export function MatchButtons({ id, rating, queued }: { id: string; rating: numbe
         type="button"
         aria-pressed={value === 2}
         aria-label={value === 2 ? "Perfect fit: a job you most want. Tap to take it back" : "Perfect fit: a job you most want"}
-        title="Perfect fit: first in your apply queue, more jobs like it, and the Career Mentor plans how to land it"
+        title="Perfect fit: more jobs like it, and the Career Mentor plans how to land it"
         disabled={pending}
         onClick={() => rate(2)}
         className={`btn btn-ghost btn-sm ${value === 2 ? "!border-brand !text-brand" : ""}`}
@@ -121,98 +86,44 @@ export function MatchButtons({ id, rating, queued }: { id: string; rating: numbe
         type="button"
         aria-pressed={value === -1}
         aria-label="Not a fit"
-        title="Not a fit: fewer like it, and out of your apply queue"
+        title="Not a fit: fewer like it"
         disabled={pending}
         onClick={() => rate(-1)}
         className={`btn btn-ghost btn-sm !px-2 ${value === -1 ? "!border-bad !text-bad" : ""}`}
       >
         👎
       </button>
-      {inQueue && (
-        <a data-apply-queue href="/career#approvals" className="text-xs font-medium text-brand hover:underline">
-          In your apply queue
-        </a>
-      )}
+      {inQueue && <span className="text-xs font-medium text-brand">You want it</span>}
       {note && <span className={`text-xs ${note.ok ? "text-ink-3" : "text-bad"}`}>{note.text}</span>}
     </span>
   );
 }
 
-/** Approve, mark submitted, or reject an apply queue item. */
-export function ApprovalButtons({ id, url, kind = "application" }: { id: string; url: string; kind?: string }) {
+/** "I applied": logs the application you made on the company's site, on the Pipeline as Applied. */
+export function AppliedButton({ matchId, url }: { matchId: string; url: string }) {
   const [pending, start] = useTransition();
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
-  // In the Apply Queue: a job you close out leaves the list where it is, and the page keeps your place.
-  const closeItem = useCloseItem();
-  const done = (r: { ok: true; message?: string } | { ok: false; error: string }, said: string) => {
-    if (r.ok && closeItem) closeItem(said);
-    else setNote(r.ok ? { ok: true, text: r.message ?? "Done" } : { ok: false, text: r.error });
-  };
-  const decide = (d: "submitted" | "approve" | "reject") =>
-    start(async () => {
-      const r = await decideApproval(id, d);
-      done(r, d === "submitted" ? "Marked submitted: on the Tracker as Applied." : d === "approve" ? "Kept for later: on the board as To submit." : "Closed.");
-    });
-  // Asked after you applied on a job site (the extension's "Mark submitted"): one question, yes first.
-  if (kind === "applied-check") {
-    return (
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="btn btn-primary" disabled={pending} onClick={() => decide("submitted")}>
-          <Icon name="check" size={16} /> Yes, I applied
-        </button>
-        <a data-apply-queue href="/career#approvals" className="btn btn-ghost">
-          Not yet
-        </a>
-        {url && (
-          <a href={url} target="_blank" rel="noopener" className="btn btn-ghost">
-            <Icon name="external" size={14} /> Open the posting
-          </a>
-        )}
-        {note && <span className={`text-sm ${note.ok ? "text-ink-2" : "text-bad"}`}>{note.text}</span>}
-      </div>
-    );
-  }
-  if (kind === "follow-up") {
-    return (
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => decide("submitted")}>
-          <Icon name="check" size={14} /> I sent it
-        </button>
-        <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => decide("reject")}>
-          Skip
-        </button>
-        {note && <span className={`text-xs ${note.ok ? "text-ink-2" : "text-bad"}`}>{note.text}</span>}
-      </div>
-    );
-  }
   return (
     <div className="flex flex-wrap items-center gap-2">
       {url && (
-        <a href={url} target="_blank" rel="noopener" className="btn btn-primary btn-sm">
-          <Icon name="external" size={14} /> Open and apply
+        <a href={url} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
+          <Icon name="external" size={14} /> Open the posting
         </a>
       )}
-      <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => decide("submitted")}>
-        <Icon name="check" size={14} /> I submitted it
-      </button>
-      <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => decide("approve")}>
-        Approve for later
-      </button>
       <button
         type="button"
         className="btn btn-ghost btn-sm"
         disabled={pending}
-        title="Not a good fit: out of your apply queue and Tracker for good, and Atlas shows fewer like it"
         onClick={() =>
           start(async () => {
-            const r = await markNotAGoodFit(id);
-            done(r, "Not a good fit: closed out. Atlas will show fewer like it.");
+            const r = await markApplied(matchId);
+            setNote(r.ok ? { ok: true, text: r.message ?? "Done" } : { ok: false, text: r.error });
           })
         }
       >
-        <span aria-hidden="true">👎</span> Not a Good Fit
+        <Icon name="check" size={14} /> I applied
       </button>
-      {note && <span className={`text-xs ${note.ok ? "text-ink-2" : "text-bad"}`}>{note.text}</span>}
+      {note && <span className={`text-xs ${note.ok ? "text-ink-2" : "text-bad"}`} role="status">{note.text}</span>}
     </div>
   );
 }
@@ -483,47 +394,6 @@ export function AnswerBankForm({ saved }: { saved: Record<string, string> }) {
         )}
       </div>
     </form>
-  );
-}
-
-/** "What I'd bring" to one queued job, drafted by the AI model from your resume. Shown to copy, never saved. */
-export function BringDraft({ approvalId, company }: { approvalId: string; company: string }) {
-  const [pending, start] = useTransition();
-  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
-  return (
-    <div className="mt-2 rounded-lg border border-dashed border-line p-2.5 text-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-medium">What I&apos;d bring to {company || "this job"}</span>
-        <button
-          type="button"
-          className="btn btn-ghost btn-sm min-h-[40px]"
-          disabled={pending}
-          onClick={() =>
-            start(async () => {
-              const r = await draftBringForApproval(approvalId);
-              setResult(r.ok ? { ok: true, text: r.data?.text ?? "" } : { ok: false, text: r.error });
-            })
-          }
-        >
-          <Icon name="sparkle" size={14} /> {pending ? "Drafting…" : result?.ok ? "Draft again" : "Draft with AI"}
-        </button>
-      </div>
-      {result?.ok ? (
-        <>
-          <p className="mt-1.5 whitespace-pre-line text-ink-2 break-words">{result.text}</p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            <CopyButton text={result.text} />
-            <span className="text-xs text-ink-3">From your resume only, checked against it. Add a line of your own on why {company || "this company"}: Atlas has not seen the posting.</span>
-          </div>
-        </>
-      ) : result ? (
-        <p className="mt-1.5 text-xs text-bad break-words" role="status">
-          {result.text}
-        </p>
-      ) : (
-        <p className="mt-1 text-xs text-ink-3">One AI call, written only from your resume passages. Nothing is saved or sent.</p>
-      )}
-    </div>
   );
 }
 

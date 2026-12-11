@@ -6,7 +6,7 @@
 import { contactForCompany } from "./career";
 import { daysBetween } from "./dates";
 import type { Observation } from "./mentor";
-import type { Application, Approval, Contact, JobMatch, LocalDate } from "./types";
+import type { Application, Contact, JobMatch, LocalDate } from "./types";
 
 /** How many perfect fits one review looks at: enough to act on, few enough to finish. */
 export const PERFECT_REVIEWED = 3;
@@ -17,7 +17,6 @@ export interface PerfectFitInput {
   today: LocalDate;
   /** Jobs marked Perfect fit, newest first. */
   perfect: readonly JobMatch[];
-  approvals: readonly Approval[];
   applications: readonly Application[];
   /** Skills you marked as yours. */
   skills: readonly string[];
@@ -26,7 +25,7 @@ export interface PerfectFitInput {
   contacts: readonly Contact[];
 }
 
-export type PerfectStage = "apply-queue" | "not-queued" | "applied" | "answered";
+export type PerfectStage = "wanted" | "not-saved" | "applied" | "answered";
 
 export interface PerfectFit {
   match: JobMatch;
@@ -42,7 +41,7 @@ export interface PerfectFit {
   /** Someone you know there. */
   referral: string;
   stage: PerfectStage;
-  /** Days in the queue, or since you applied. */
+  /** Days since you chose it, or since you applied. */
   days: number;
 }
 
@@ -59,28 +58,27 @@ export function perfectFits(input: PerfectFitInput): PerfectFit[] {
     if (match.rating < 2 || match.status === "dismissed") continue;
     const asks = [...new Set(match.skills ?? [])];
     const have = asks.filter((s) => mine.has(s.toLowerCase()) || onResume?.has(s.toLowerCase()));
-    const kit = input.approvals.find((a) => a.matchId === match.id && a.status === "pending" && a.kind === "application");
     const app = input.applications.find((a) => a.externalId === `match:${match.key}` && a.status !== "saved");
     const applied = app?.appliedOn ?? null;
-    const stage: PerfectStage = app ? (app.status === "applied" ? "applied" : "answered") : match.status === "applied" ? "applied" : kit ? "apply-queue" : "not-queued";
+    const stage: PerfectStage = app ? (app.status === "applied" ? "applied" : "answered") : match.status === "applied" ? "applied" : match.status === "pursuing" ? "wanted" : "not-saved";
     out.push({
       match,
       asks,
       have,
       missing: asks.filter((s) => !have.includes(s)),
       notOnResume: onResume ? asks.filter((s) => mine.has(s.toLowerCase()) && !onResume.has(s.toLowerCase())) : [],
-      years: /^Asks for: (.{1,60}) of experience$/m.exec(kit?.detail ?? "")?.[1] ?? "",
+      years: match.fitFacts?.years ? `${match.fitFacts.years}+ years` : "",
       referral: contactForCompany(match.company, [...input.contacts])?.name ?? "",
       stage,
-      days: Math.max(0, applied ? daysBetween(applied, input.today) : daysBetween((kit?.createdAt ?? match.createdAt).slice(0, 10), input.today)),
+      days: Math.max(0, applied ? daysBetween(applied, input.today) : daysBetween(match.createdAt.slice(0, 10), input.today)),
     });
   }
   return out;
 }
 
 const WHERE: Record<PerfectStage, string> = {
-  "apply-queue": "It is first in your Apply Queue, not applied to yet",
-  "not-queued": "It is in no queue yet",
+  wanted: "It is in the jobs you want, not applied to yet",
+  "not-saved": "You have not saved it to the jobs you want yet",
   applied: "You applied",
   answered: "The company has answered",
 };
@@ -101,11 +99,11 @@ function action(f: PerfectFit): string {
   const { match: m } = f;
   const lead = f.have.length ? ` Lead your answers with ${list(f.have.slice(0, 3))}.` : "";
   if (f.stage === "answered") return `Reply to ${m.company} today, and write two short stories that show ${list((f.have.length ? f.have : f.asks).slice(0, 2)) || "the work the posting describes"}.`;
-  if (f.stage === "applied") return f.days >= QUIET_DAYS ? `Send the follow-up to ${m.company} from your Apply Queue, and message one person who works there.` : `While you wait, write two short stories that show ${list((f.have.length ? f.have : f.asks).slice(0, 2)) || "the work the posting describes"}.`;
+  if (f.stage === "applied") return f.days >= QUIET_DAYS ? `Send the follow-up to ${m.company} and message one person who works there.` : `While you wait, write two short stories that show ${list((f.have.length ? f.have : f.asks).slice(0, 2)) || "the work the posting describes"}.`;
   if (f.referral) return `Message ${f.referral} about ${m.company} before you apply, then apply today.${lead}`;
   if (f.notOnResume.length) return `Add one line that shows ${f.notOnResume[0]} to your ${m.role} resume, then apply today.${lead}`;
-  if (f.stage === "apply-queue") return `Apply to it on your MacBook today: it is first in your Apply Queue.${lead}`;
-  return `Open Apply and give it a thumbs-up again so it is queued, then apply today.${lead}`;
+  if (f.stage === "wanted") return `Apply to it on your MacBook today, then press I applied.${lead}`;
+  return `Open Apply and give it a thumbs-up again so it is saved, then apply today.${lead}`;
 }
 
 /**

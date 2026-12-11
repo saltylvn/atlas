@@ -7,7 +7,6 @@ import type {
   AgentStateRecord,
   Application,
   ApplicationEvent,
-  Approval,
   AuditEvent,
   ConnectionInfo,
   Contact,
@@ -190,7 +189,6 @@ export interface Store {
     /** Marks unread rows seen: all of them, or one application's. Returns how many. */
     markSeen(seenAt: string, applicationId?: string): Promise<number>;
   };
-  approvals: Collection<Approval>;
   aiUsage: {
     /** AI calls recorded on this UTC day: all of them, or only those made for one purpose. */
     countToday(purpose?: string): Promise<number>;
@@ -246,16 +244,6 @@ export interface Store {
     quality(since: string): Promise<RunQuality[]>;
   };
   /** National benchmarks (BLS, FRED). Only the Scout writes, once a week. */
-  /**
-   * The apply brief's research, one row per apply kit (lib/agents/briefResearch.ts): news,
-   * the company's own pages and the Gemini angle. Only the server writes; you read.
-   */
-  applyBriefs: {
-    /** Saves a kit's research, replacing what was there. */
-    save(approvalId: string, data: unknown, researchedAt: string): Promise<void>;
-    /** The research for these kits, by kit id. */
-    forKits(approvalIds: readonly string[]): Promise<Map<string, { data: unknown; researchedAt: string }>>;
-  };
   /**
    * The Career Map, one snapshot per week (lib/domain/careerMap.ts). Only the Career Mentor writes, with
    * the service role; you read. Stored as JSON and parsed on the way out.

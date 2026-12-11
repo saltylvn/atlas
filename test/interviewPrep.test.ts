@@ -74,7 +74,6 @@ describe("The Interview Prep agent", () => {
     const { store, app, ctx } = await setup();
     moves = [
       call("readJob"),
-      call("readCompany"), // no research: a fact, and the check closes
       call("findStory", { topic: "AWS" }), // nothing: the tool says how to recover
       call("findStory", { topic: "TypeScript" }),
       call("checkClaims", { text: "Built Atlas, a Next.js and TypeScript app with CI on every PR." }),
@@ -84,7 +83,7 @@ describe("The Interview Prep agent", () => {
     const res = await runInterviewPrep(ctx, app, { persist: store });
     expect(res).toMatchObject({ status: "done", writer: "model" });
     const steps = res.state!.steps.map((s) => [s.tool, s.ok]);
-    expect(steps).toContainEqual(["readCompany", true]);
+    expect(steps).toContainEqual(["readJob", true]);
     expect(steps).toContainEqual(["findStory", false]);
     expect(steps).toContainEqual(["review", false]);
     expect(steps.at(-1)).toEqual(["review", true]);

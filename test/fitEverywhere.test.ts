@@ -6,7 +6,7 @@ import { roleJobs } from "@/lib/domain/roleJobs";
 import { rolesFrom, ROLE_OPTIONS } from "@/lib/domain/targetRoles";
 import { topTen, type TopTenInput } from "@/lib/domain/topTen";
 import type { TechPosting } from "@/lib/domain/techMarket";
-import type { Approval, JobMatch } from "@/lib/domain/types";
+import type { JobMatch } from "@/lib/domain/types";
 import { REMOTE_BOARDS } from "@/lib/integrations/jobFeeds";
 
 // Task 4 of the Unison plan: the fit rules and the staffing-agency flag reach every job list, so
@@ -14,14 +14,13 @@ import { REMOTE_BOARDS } from "@/lib/integrations/jobFeeds";
 
 const today = "2026-11-30";
 let n = 0;
-const kit = (o: Partial<Approval> = {}): Approval => ({ id: `k${n++}`, kind: "application", title: "Software Engineer at Acme", detail: "", url: `https://jobs.example/${n}`, matchId: null, status: "pending", decidedAt: null, createdAt: "2026-11-29T00:00:00Z", ...o });
 const match = (o: Partial<JobMatch> = {}): JobMatch => ({ id: `m${n++}`, key: `key${n}`, title: "Software Engineer", company: "Beta", url: `https://jobs.example/m${n}`, source: "Test", location: "Salt Lake City, UT", role: "Software Engineer", payText: "$100k-$120k", postedAt: "2026-11-29T00:00:00Z", score: 50, shownOn: "2026-11-29", shownSlot: "morning", rating: 0, status: "new", skills: [], fitFacts: detect("Software Engineer", "", ""), createdAt: "2026-11-29T00:00:00Z", ...o });
 const post = (o: Partial<TechPosting> = {}): TechPosting => ({ fingerprint: `p${n++}`, title: "Software Engineer", company: `Co ${n}`, family: "software", seniority: "unstated", mode: "remote", region: "us", payMin: null, payMax: null, states: [], skills: [], yearsMin: null, sources: ["Test"], url: `https://jobs.example/p${n}`, postedAt: null, firstSeen: "2026-11-27", lastSeen: today, ...o }) as TechPosting;
-const input = (o: Partial<TopTenInput> = {}): TopTenInput => ({ kits: [], matches: [], perfect: new Set(), postings: [], roles: rolesFrom(["Software Engineer"]), decided: [], gaps: [], rules: DEFAULT_FIT_RULES, today, maxYears: 2, target: 100_000, stage: "early", ...o });
+const input = (o: Partial<TopTenInput> = {}): TopTenInput => ({ matches: [], perfect: new Set(), postings: [], roles: rolesFrom(["Software Engineer"]), decided: [], gaps: [], rules: DEFAULT_FIT_RULES, today, maxYears: 2, target: 100_000, stage: "early", ...o });
 
 describe("Top 10: the agency penalty on every source", () => {
-  it("scores a queued kit at a staffing agency exactly 10 below the same job at a direct employer", () => {
-    const t = topTen(input({ kits: [kit({ title: "Software Engineer at Robert Half" }), kit({ title: "Software Engineer at Acme" })] }));
+  it("scores a job you want at a staffing agency exactly 10 below the same job at a direct employer", () => {
+    const t = topTen(input({ matches: [match({ company: "Robert Half", status: "pursuing", rating: 1 }), match({ company: "Acme", status: "pursuing", rating: 1 })] }));
     const by = (c: string) => t.jobs.find((j) => j.company === c)!;
     expect(by("Acme").score - by("Robert Half").score).toBe(10);
     expect(by("Robert Half").why).toContain("a staffing agency posted it");

@@ -6,7 +6,6 @@ import { startState } from "@/lib/domain/agentState";
 import { addDays, localDate, localTime } from "@/lib/domain/dates";
 import type { ProofPlan } from "@/lib/domain/gapPlan";
 import type { PrepPacket } from "@/lib/domain/interviewPrep";
-import type { PitchPacket } from "@/lib/domain/pitch";
 
 // The public demo connector's data (app/api/mcp-demo): a fictional job search, held in memory.
 // It is built from the demo seed plus a few finished pieces (a resume, a tailored application,
@@ -24,17 +23,6 @@ const RESUME = [
   "Wrote a Python script that imports 12 public trail datasets nightly, with retries and rate limits.",
   "Skills: TypeScript, React, Node.js, PostgreSQL, Python",
 ].join("\n");
-
-const PITCH: PitchPacket = {
-  resume: "Software Engineer",
-  map: [
-    { requirement: "TypeScript", status: "proven", evidence: "Built Trailhead, a Next.js and TypeScript app, with 320 tests and CI on every pull request." },
-    { requirement: "React", status: "proven", evidence: "Trailhead's UI is React with accessible components." },
-    { requirement: "AWS", status: "gap", evidence: "" },
-  ],
-  swaps: [{ from: "Built Trailhead, a Next.js and TypeScript app for planning hikes", to: "Built Trailhead in TypeScript and React: 320 tests, CI on every pull request.", why: "Names both must-haves and the test discipline up front." }],
-  note: "I'm applying for this role because I build the way your posting describes: TypeScript and React, tested and shipped through CI. Trailhead, my hike-planning app, has 320 tests. I have not used AWS in production yet and would be glad to talk about how I'd get up to speed.",
-};
 
 const PREP: PrepPacket = {
   questions: [
@@ -60,10 +48,6 @@ async function build(now: Date): Promise<Store> {
   await store.settings.update({ displayName: "Sam", careerSkills: ["TypeScript", "React", "Node.js", "PostgreSQL", "Python"], careerProof: proof, mcpEnabled: true });
   const interview = (await store.applications.list()).find((a) => a.status === "interview");
   if (interview) await store.agentRunState.save(`prep:${interview.id}`, "prep", "done", done("prep", "Prepare for the interview.", PREP, at));
-  // Two queued jobs at made-up companies; the first is already tailored by Pitch.
-  const kit = await store.approvals.create({ kind: "application", title: "Software Engineer I at Larkspur Labs", detail: "Software Engineer · $105k-$125k · Remote\nSkills it names: TypeScript, React, AWS\nAsks for: 1+ years of experience\nTeam: Platform", url: "https://example.com/jobs/larkspur-software-engineer-i", matchId: null, status: "pending", decidedAt: null });
-  await store.approvals.create({ kind: "application", title: "Associate Software Engineer at Juniper Health", detail: "Software Engineer · $98k-$112k · Salt Lake City\nSkills it names: Python, PostgreSQL, Docker\nAsks for: 0-2 years of experience", url: "https://example.com/jobs/juniper-associate-software-engineer", matchId: null, status: "pending", decidedAt: null });
-  await store.agentRunState.save(`pitch:${kit.id}`, "pitch", "done", done("pitch", "Tailor the application.", PITCH, at));
   return store;
 }
 

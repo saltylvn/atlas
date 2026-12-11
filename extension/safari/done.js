@@ -1,5 +1,5 @@
 // Atlas Autofill on a job site's page after you submit: if the page says the application went
-// in, the extension marks it so its popup can offer "Mark submitted" for that job. It reads the
+// in, the extension marks it so its popup can offer "I applied" for that job. It reads the
 // page's text only, once, and sends only the page's address to the extension's own background.
 (() => {
   const api = globalThis.browser ?? globalThis.chrome;

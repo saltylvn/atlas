@@ -5,10 +5,10 @@ import { structuredWithin } from "@/lib/ai/model";
 import type { Context } from "@/lib/context";
 import type { Store } from "@/lib/data/store";
 import { trajectory, type AgentState } from "@/lib/domain/agentState";
-import { kitPeople, parseResearch } from "@/lib/domain/briefResearch";
 import { parsePrep, PREP_JUDGE_CHECKLIST, reviewPrep, rulesPrep, likelyQuestions, type PrepPacket } from "@/lib/domain/interviewPrep";
-import { linkKit } from "@/lib/domain/outcomes";
-import { JudgeOut, requirementsOf, traceClaims } from "@/lib/domain/pitch";
+import { JudgeOut } from "@/lib/domain/citations";
+import { requirementsOf, traceClaims } from "@/lib/domain/claims";
+import { linkWanted } from "@/lib/domain/outcomes";
 import { rerankPassages } from "@/lib/domain/rerank";
 import { fuse, queryTerms } from "@/lib/domain/retrieval";
 import { resumeTexts } from "@/lib/domain/resumeScore";
@@ -20,12 +20,12 @@ import { defineTool } from "./runtime/tool";
 
 // Interview Prep (Step 4 of the agent plan, 24 Nov 2026): an agent on the shared runtime, like
 // Pitch (docs/AGENT-ARCHITECTURE.md). For one application at the interview stage it reads the
-// job and the company research, looks for a true story for each likely question in your resumes
+// job, looks for a true story for each likely question in your resumes
 // and projects, checks its own claims, and returns a packet: questions with a story each
 // (situation, task, action, result), the gaps to answer honestly, and questions to ask. A
 // reviewer checks it in code, then a judge with a checklist; a packet that fails goes back.
 //
-// Scope: it reads your resumes, projects, the job's kit and its research; it writes only its own
+// Scope: it reads your resumes, projects, the job's posting facts; it writes only its own
 // run state. Display-only: nothing is sent.
 
 export const PREP_TASK = "Interview Prep: prepare for an interview";
@@ -38,7 +38,7 @@ const ROLE = `You are the Coach, a careful coach preparing an early-career softw
 Goal: for this job, list the likely questions (one per must-have, plus at least one behavioral), and for each give a true story
 from the person's own resume or projects as situation, task, action, result, naming the passage it comes from. A must-have with
 no story goes in gaps with an honest plan. Add up to 5 specific questions for them to ask.
-Work: read the job and the company first. Look for a story one must-have at a time; when a search finds nothing, try one
+Work: read the job first. Look for a story one must-have at a time; when a search finds nothing, try one
 related term, then call it a gap. Before finishing, run checkClaims on your stories and fix anything it flags.
 Never invent experience, numbers, employers, results or skills.
 When done, answer with JSON only: {"questions": [{"question", "kind": "technical"|"behavioral"|"company", "requirement",
@@ -54,14 +54,10 @@ export interface PrepResult {
 
 export async function runInterviewPrep(ctx: Context, app: Application, opts: { persist: Store; deadline?: number; trigger?: "owner" | "schedule" }): Promise<PrepResult> {
   const runId = prepRunId(app.id);
-  const [kits, matches] = await Promise.all([ctx.store.approvals.list().catch(() => []), ctx.store.jobMatches.since("2000-01-01").catch(() => [])]);
-  const match = linkKit(app, kits, matches);
-  const kit = match ? (kits.find((k) => k.kind === "application" && k.matchId === match.id) ?? null) : null;
-  const research = kit ? parseResearch((await ctx.store.applyBriefs.forKits([kit.id]).catch(() => new Map())).get(kit.id)?.data) : null;
-  const people = kit ? kitPeople(kit.detail) : { team: "", reportsTo: "" };
+  const match = linkWanted(app, await ctx.store.jobMatches.since("2000-01-01").catch(() => []));
   const title = match?.title ?? app.role;
   const company = app.company;
-  const requirements = requirementsOf(kit?.detail ?? "", title, match?.skills ?? []);
+  const requirements = requirementsOf(title, match?.skills ?? []);
   const resumes = resumeTexts(await ctx.store.knowledge.bySource("resume", 400).catch(() => []));
   const material = [...resumes.map((r) => r.text), (ctx.settings.careerSkills ?? []).join(", ")].join("\n");
 
@@ -77,14 +73,6 @@ export async function runInterviewPrep(ctx: Context, app: Application, opts: { p
       input: z.object({}),
       run: async () => ({ ok: true as const, data: { title, company, requirements, likely: likelyQuestions(requirements).map((q) => q.question) } }),
       summarize: (d) => ({ note: `${d.title} at ${d.company}; must-haves: ${d.requirements.join(", ") || "none named"}; likely: ${d.likely.join(" | ").slice(0, 500)}`, fact: `Must-haves: ${d.requirements.join("; ")}`, closes: ["read the job"] }),
-    }),
-    defineTool({
-      name: "readCompany",
-      useWhen: "Second: what Atlas found about the company (team, who the role reports to, recent news, why them).",
-      input: z.object({}),
-      // No research is a fact, not a failure: the check closes and the questions to ask come from the job.
-      run: async () => ({ ok: true as const, data: { found: Boolean(research || people.team || people.reportsTo), team: research?.team || people.team, reportsTo: research?.reportsTo || people.reportsTo, news: (research?.news ?? []).slice(0, 3).map((n) => n.title), whyThem: (research?.angle.whyThem ?? []).map((w) => w.text).slice(0, 3) } }),
-      summarize: (d) => ({ note: d.found ? `Team: ${d.team || "not named"}; reports to: ${d.reportsTo || "not named"}; news: ${d.news.join(" | ") || "none"}; why them: ${d.whyThem.join(" | ")}`.slice(0, 600) : "No company research for this application: write the questions to ask from the job itself.", fact: `Company: ${company}${d.team ? `, team ${d.team}` : ""}`, closes: ["read the company"] }),
     }),
     defineTool({
       name: "findStory",
@@ -123,7 +111,7 @@ export async function runInterviewPrep(ctx: Context, app: Application, opts: { p
     runId,
     agent: "prep",
     goal: `Prepare for the ${title} interview at ${company}.`,
-    checks: ["read the job", "read the company"],
+    checks: ["read the job"],
     tools,
     budget: PREP_BUDGET,
     decide: modelDecider(ctx, "prep", ROLE),
@@ -143,7 +131,7 @@ export async function runInterviewPrep(ctx: Context, app: Application, opts: { p
       const found = await evidence(r);
       if (found[0]) ev[r] = { title: found[0].title, text: found[0].content };
     }
-    packet = rulesPrep({ requirements, evidence: ev, company, team: research?.team || people.team, reportsTo: research?.reportsTo || people.reportsTo });
+    packet = rulesPrep({ requirements, evidence: ev, company, team: "", reportsTo: "" });
     writer = "rules";
     await opts.persist.agentRunState.save(runId, "prep", "done", { ...result.state, answer: JSON.stringify(packet) });
   }

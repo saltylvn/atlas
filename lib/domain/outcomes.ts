@@ -2,7 +2,7 @@
 // with, and what the outcomes say. Pure: no I/O.
 //
 //   applyFacts  the facts recorded when you apply: level, posting date, resume version, warm
-//   linkKit     for an application logged from an email, the queued job it most likely was,
+//   linkWanted  for an application logged from an email, the wanted job it most likely was,
 //               so it gets the same facts
 //   funnel      reply rates sliced by level, role, source, posting age, resume, tailored, warm,
 //               counting only applications old enough to judge
@@ -11,7 +11,7 @@
 import { isSenior, titleLevel, tooSeniorTitle } from "./careerAgent";
 import { canonicalRole } from "./targetRoles";
 import { daysBetween } from "./dates";
-import type { Application, Approval, JobMatch, LocalDate } from "./types";
+import type { Application, JobMatch, LocalDate } from "./types";
 
 export type Level = "early" | "mid" | "senior" | "unstated";
 
@@ -64,19 +64,15 @@ export function applyFacts(input: { title: string; postedAt: string | null; role
 export const companyKey = (s: string) => s.toLowerCase().replace(/\b(inc|llc|ltd|corp|co|labs?)\b\.?/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
 
 /**
- * The queued job an email-logged application most likely was: the newest application kit
- * for the same company from the 21 days before, with its match. Null when there is none, or
- * when two different jobs at that company were queued (a guess would be wrong half the time).
+ * The wanted job an email-logged application most likely was: the job you gave a 👍 at the
+ * same company in the 21 days before. Null when there is none, or when two different jobs
+ * at that company were wanted (a guess would be wrong half the time).
  */
-export function linkKit(app: Pick<Application, "company" | "appliedOn" | "createdAt">, kits: readonly Approval[], matches: readonly JobMatch[]): JobMatch | null {
+export function linkWanted(app: Pick<Application, "company" | "appliedOn" | "createdAt">, matches: readonly JobMatch[]): JobMatch | null {
   const day = (app.appliedOn ?? app.createdAt.slice(0, 10)) as LocalDate;
   const who = companyKey(app.company);
   if (!who) return null;
-  const byId = new Map(matches.map((m) => [m.id, m]));
-  const hits = kits
-    .filter((k) => k.kind === "application" && k.matchId && byId.has(k.matchId))
-    .map((k) => byId.get(k.matchId!)!)
-    .filter((m) => companyKey(m.company) === who && daysBetween(m.shownOn, day) >= 0 && daysBetween(m.shownOn, day) <= 21);
+  const hits = matches.filter((m) => m.rating >= 1 && companyKey(m.company) === who && daysBetween(m.shownOn, day) >= 0 && daysBetween(m.shownOn, day) <= 21);
   const distinct = [...new Map(hits.map((m) => [m.id, m])).values()];
   return distinct.length === 1 ? distinct[0]! : null;
 }

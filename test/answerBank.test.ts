@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEMO_RESUME_TEXT } from "@/lib/data/demoResume";
 import { draftAnswers, parseResumeText, roleSummary, summaryFromPassage } from "@/lib/domain/answerDrafts";
@@ -139,23 +138,5 @@ describe("the matching resume's summary in an apply kit", () => {
     expect(kit.map((a) => a.id)).toContain("salary");
     expect(kit.map((a) => a.id)).not.toEqual(expect.arrayContaining(["rate"]));
     expect(kit.map((a) => a.id)).not.toContain("availability");
-  });
-});
-
-describe("the per-job AI draft", () => {
-  const src = readFileSync("lib/knowledge/answerDraft.ts", "utf8");
-
-  it("searches resumes only, spends one budgeted call, and checks citations and numbers", () => {
-    expect(src).toContain('sources: ["resume"]');
-    expect(src).toContain("takeAiCall(ctx.store, ctx.settings, \"answer-draft\")");
-    expect(src).toContain("checkCitations(");
-    expect(src).toContain("numbersGrounded(");
-  });
-
-  it("stores nothing and logs counts only", () => {
-    expect(src).not.toMatch(/\.(create|update|add|upsert)\(/);
-    expect(src).toContain("`draft of ${text.length} characters");
-    // The draft text never reaches the activity log.
-    expect(src).not.toMatch(/detail: [^,]*\btext\b(?!\.length)/);
   });
 });

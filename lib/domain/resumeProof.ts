@@ -38,7 +38,7 @@ export function fileForRole<T extends FileSource>(sources: readonly T[], role: s
 }
 
 /** Where a resume preview was opened from, and so where its Back button returns. A fixed list: the link never carries an address. */
-export const PREVIEW_BACK = { brief: "/", fits: "/career#fits", queue: "/career#apply-lane", mac: "/career#approvals", roles: "/roles" } as const;
+export const PREVIEW_BACK = { brief: "/", fits: "/career#fits", wanted: "/career#wanted", roles: "/roles" } as const;
 export type PreviewFrom = keyof typeof PREVIEW_BACK;
 
 /** The in-app page that shows the resume you uploaded for a role. */

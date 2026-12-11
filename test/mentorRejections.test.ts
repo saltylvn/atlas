@@ -9,7 +9,7 @@ const base: MentorInput = {
   slot: "morning",
   roles: ["AI Engineer"],
   applications: [],
-  approvals: [],
+ 
   matches: [],
   market: null,
   skills: [],

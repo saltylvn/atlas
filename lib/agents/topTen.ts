@@ -1,5 +1,5 @@
-// Loads the Top 10 (lib/domain/topTen.ts) from the store: the one list Apply, the night shift, the
-// MCP apply_queue tool, the memo and the Mentor read, so they never disagree.
+// Loads the Top 10 (lib/domain/topTen.ts) from the store: the one list Apply, the
+// MCP server, the memo and the Mentor read, so they never disagree.
 
 import type { Context } from "@/lib/context";
 import { CAREER_WINDOWS, loadCareerContext, postingsSince, type CareerContext } from "@/lib/agents/careerContext";
@@ -10,7 +10,6 @@ import { notesFromAnswer, notesRunId } from "@/lib/domain/topTenNotes";
 export async function loadTopTen(ctx: Pick<Context, "mode" | "userId" | "store" | "settings" | "today">, loaded?: CareerContext) {
   const c = loaded ?? (await loadCareerContext(ctx));
   return topTen({
-    kits: c.kits,
     matches: c.matches,
     perfect: new Set(c.perfect.map((m) => m.id)),
     postings: postingsSince(c, CAREER_WINDOWS.active),

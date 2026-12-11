@@ -76,8 +76,7 @@ describe("Each tool's contract", () => {
     const settings = await store.settings.get();
     const ctx = { mode: "demo", userId: "demo", store, settings, now: new Date("2026-11-24T18:00:00Z"), today: "2026-11-24", time: "18:00" } as never;
     const [app] = (await store.applications.list()).filter((a) => a.status !== "saved");
-    const [kit] = (await store.approvals.list()).filter((k) => k.kind === "application");
-    const args: Record<string, unknown> = { job_snapshot: { kitId: kit?.id ?? "none" }, applications: { status: "all" }, interview_prep: { applicationId: app!.id }, practice_interview: { applicationId: app!.id }, search_material: { query: "TypeScript" }, job_history: { title: "software engineer" } };
+    const args: Record<string, unknown> = { applications: { status: "all" }, interview_prep: { applicationId: app!.id }, practice_interview: { applicationId: app!.id }, search_material: { query: "TypeScript" }, job_history: { title: "software engineer" } };
     for (const t of TOOLS) {
       const input = t.input.parse(args[t.name] ?? {});
       const text = asText(await (t.run as (c: never, i: unknown) => Promise<unknown>)(ctx, input));
@@ -117,7 +116,7 @@ describe("The MCP route, end to end (demo mode)", () => {
 
     const list = await rpc("tools/list", {}, 2);
     const tools = (list.body?.result as { tools: { name: string; annotations?: { readOnlyHint?: boolean } }[] }).tools;
-    expect(tools.map((t) => t.name)).toEqual(["apply_queue", "job_snapshot", "applications", "funnel", "market", "job_history", "proof_project", "interview_prep", "practice_interview", "weekly_plan", "my_projects", "search_material"]);
+    expect(tools.map((t) => t.name)).toEqual(["applications", "funnel", "market", "job_history", "proof_project", "interview_prep", "practice_interview", "weekly_plan", "my_projects", "search_material"]);
     expect(tools.every((t) => t.annotations?.readOnlyHint === true)).toBe(true);
 
     const call = await rpc("tools/call", { name: "applications", arguments: { status: "interview" } }, 3);

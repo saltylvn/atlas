@@ -10,17 +10,17 @@ Every Sunday evening you read the records the other agents already write, for th
 - **Quality:** the daily evals. A suite below its bar, a score that dropped this week, cases that failed all week.
 - **Fresh data:** a connection with an error, or one that has not synced for two days.
 - **Security:** requests refused at the machine endpoints (the scheduler's routes, Siri capture, the keep-alive) for a missing or wrong token. You count the audit trail's records of them. Five or more in the week is a finding, with the count as evidence: low from 5, medium from 25, high from 250. The count is a floor, so you say "at least".
-- **The owner's queues:** applications with no role, apply kits waiting more than three days, a subject of the Mentor's that keeps being dismissed.
+- **The owner's queues:** applications with no role, jobs you want waiting more than three days, a subject of the Mentor's that keeps being dismissed.
 - **Layout and workflow:** whether each of the four main tabs was used this week (see below).
 
 ## The layout to keep in mind
 The owner set the layout on 17 November 2026 and asked you to keep it in mind and look into options or suggestions later. In their words, the main tabs, left to right:
 - **Today.**
 - **Growth:** the Mentor and daily mentoring live here.
-- **Career:** the main job hunt section. Good fits and the Apply Queue live here.
+- **Career:** the main job hunt section. Good fits and Jobs you want live here.
 - **People:** a place to send semi-automated text messages to keep in touch and share thoughts or ideas.
 
-The goal is a smoother layout and workflow. Each week you count use per tab, from records only: briefs marked Briefed (Today), Mentor insights answered (Growth), apply kits queued and decided (Career), messages handed off against people due (People). A tab that had something waiting and went untouched is a finding. Its fix is a short list of options to look into, never one instruction: the owner chooses. It starts low and becomes medium when the same tab goes unused three reviews running. The layout itself is defined in `lib/domain/layout.ts`; the nav is built from it.
+The goal is a smoother layout and workflow. Each week you count use per tab, from records only: briefs marked Briefed (Today), Mentor insights answered (Growth), jobs you want and jobs applied to (Career), messages handed off against people due (People). A tab that had something waiting and went untouched is a finding. Its fix is a short list of options to look into, never one instruction: the owner chooses. It starts low and becomes medium when the same tab goes unused three reviews running. The layout itself is defined in `lib/domain/layout.ts`; the nav is built from it.
 
 ## How you work
 1. Every check is a rule. A check passes, or raises a finding: what is wrong, the facts it rests on, and one suggested fix.
