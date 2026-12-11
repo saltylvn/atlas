@@ -15,10 +15,8 @@ import { AreaDot, CardHeader, Empty, Meter, PriorityPill } from "@/components/ui
 import { BriefView } from "@/components/BriefView";
 import { BriefPanel } from "@/components/client/BriefPanel";
 import { MentorCard } from "@/components/MentorCard";
-import { ReadyCard } from "@/components/ReadyCard";
 import { WeeklyPlanCard } from "@/components/WeeklyPlanCard";
 import { weeklyPlanOf } from "@/lib/domain/weeklyPlan";
-import { loadReady } from "@/lib/agents/nightShift";
 import { loadCareerContext } from "@/lib/agents/careerContext";
 import { loadTopTen } from "@/lib/agents/topTen";
 import { dailyPlan } from "@/lib/agents/mentor";
@@ -77,16 +75,13 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const tz = ctx.settings.timezone;
   const day = await loadTodaySchedule(ctx, b.tasks);
   const weekPlan = weeklyPlanOf(ctx.settings.weeklyPlan);
-  // What the night shift prepared: today's picks with their research and tailoring (lib/agents/nightShift.ts).
   // Job hunt today: the card still shows what it has when the context or the calendar could not be read.
   // The Top 10 is built once and both cards read it, so they cannot disagree.
   const top = career ? await loadTopTen(ctx, career).catch(() => null) : null;
-  const ready = await loadReady(ctx, top ?? undefined).catch(() => []);
   const hunt = huntToday({
     top: top?.jobs ?? [],
     interviews: b.snapshot?.interviews ?? [],
     applications: career?.applications ?? [],
-    approvals: career?.kits ?? [],
     contacts: career?.contacts ?? [],
     tasks: b.tasks,
     prepped,
@@ -165,7 +160,6 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       <HuntToday hunt={hunt} timeZone={tz} topFailed={top === null} />
 
-      <ReadyCard jobs={ready} />
 
       <NowNextCard nn={day.nowNext} schedule={day.schedule} tasks={day.tasks} day={ctx.today} timeZone={tz} now={ctx.now} />
 

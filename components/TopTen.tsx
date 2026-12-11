@@ -7,7 +7,7 @@ import { AddJobToPlan, AddMarketToFits } from "@/components/client/TopTenActions
 import { shortDate } from "@/lib/domain/dates";
 import { shownWhy, TOP_SOURCE_LABEL, TOP_TEN, type TopJob } from "@/lib/domain/topTen";
 
-// The Top 10 to apply to (lib/domain/topTen.ts): best fit first, from your Apply Queue, Good fits
+// The Top 10 to apply to (lib/domain/topTen.ts): best fit first, from your jobs you want, Good fits
 // and Market, each with its details, fit tags, the rules' reasons, its role on Market, and the
 // Mentor's note when it has one. Replaces "Apply to these 5 today" (30 Nov 2026).
 
@@ -19,7 +19,7 @@ export function TopTen({ jobs, pool, hidden, notes = {} }: { jobs: TopJob[]; poo
       <CardHeader
         title={`Apply to these ${TOP_TEN}`}
         icon="sparkle"
-        hint="Best fit first, from your Apply Queue, Good fits and Market (your target roles, at your level, seen this week). Ranked by fit score, level, freshness, your fit rules and how strong the role is on Market. Jobs your rules hide are left out."
+        hint="Best fit first, from your jobs you want, Good fits and Market (your target roles, at your level, seen this week). Ranked by fit score, level, freshness, your fit rules and how strong the role is on Market. Jobs your rules hide are left out."
       />
       <h2 id="top-ten-title" className="sr-only">
         Apply to these ten
@@ -87,7 +87,7 @@ export function TopTen({ jobs, pool, hidden, notes = {} }: { jobs: TopJob[]; poo
           {pool} job{pool === 1 ? "" : "s"} fit today{hidden ? `; ${hidden} hidden by your rules` : ""}.
         </p>
       )}
-      <p className="mt-2 text-xs text-ink-3">When you have applied, press I submitted it on the job in your Apply Queue below.</p>
+      <p className="mt-2 text-xs text-ink-3">When you have applied, press I applied on the job in Jobs you want below.</p>
     </section>
   );
 }

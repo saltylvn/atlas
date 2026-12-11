@@ -21,7 +21,6 @@ import { KindSummary } from "@/components/KindSummary";
 import { AGENTS } from "@/lib/domain/agents";
 import { AI_CHECK_TASK } from "@/lib/domain/aiCheck";
 import { activeProvider } from "@/lib/ai/model";
-import { APPROVALS_HREF } from "@/components/ApprovalQueue";
 import { RefreshMentorButton } from "@/components/client/CareerDesk";
 import { geminiModel } from "@/lib/ai/gemini";
 
@@ -116,14 +115,13 @@ export default async function MissionControlPage({ searchParams }: { searchParam
   const aiOn = aiConfigured() && settings.aiEnabled && settings.outboundEnabled;
   const tz = settings.timezone;
   const weekAgo = new Date(now.getTime() - 7 * 86_400_000).toISOString();
-  const [runs, states, connections, devices, briefs, tracked, approvals, aiUsed] = await Promise.all([
+  const [runs, states, connections, devices, briefs, tracked, aiUsed] = await Promise.all([
     store.agentRuns.since(weekAgo),
     store.agentState.list(),
     store.connections.list(),
     store.push.list(),
     store.briefs.search({ limit: 20, query: query || undefined }),
     store.applications.list().catch(() => []),
-    store.approvals.list().catch(() => []),
     store.aiUsage.countToday().catch(() => 0),
   ]);
 
@@ -155,7 +153,6 @@ export default async function MissionControlPage({ searchParams }: { searchParam
       ["Rejected", "rejected"],
     ] as const
   ).map(([stage, k]) => ({ stage, n: stages.filter((x) => x[k]).length }));
-  const pendingApprovals = approvals.filter((a) => a.status === "pending").length;
   const agents = AGENTS.map((a) => ({
     a,
     last: runs.find((r) => r.agent === a.id && finished(r)),
@@ -459,10 +456,6 @@ export default async function MissionControlPage({ searchParams }: { searchParam
               </ul>
             )}
             <div className="mt-3 space-y-1 border-t border-line pt-3 text-sm">
-              <Link data-apply-queue href={APPROVALS_HREF} className="flex justify-between hover:text-brand">
-                <span className="text-ink-2">Apply queues</span>
-                <span className="font-medium">{pendingApprovals} waiting</span>
-              </Link>
               <p className="flex justify-between">
                 <span className="text-ink-2">Job applications</span>
                 <span className="font-medium">Semi-Automation</span>

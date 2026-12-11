@@ -29,7 +29,7 @@ export default async function ResumePdfPage({ searchParams }: { searchParams: Pr
   return (
     <div className="space-y-3">
       <p className="rounded-lg border border-line p-3 text-sm text-ink-2" role="status">
-        No role was named. Open a resume from a job in Good fits or the Apply Queue, or from{" "}
+        No role was named. Open a resume from a job in Good fits or Jobs you want, or from{" "}
         <Link href="/roles" className="font-medium text-brand hover:underline">
           Target roles
         </Link>

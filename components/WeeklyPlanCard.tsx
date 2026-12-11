@@ -34,7 +34,7 @@ export function WeeklyPlanCard({ plan, tasks, compact = false }: { plan: WeeklyP
 
       {!plan ? (
         <div className="space-y-3">
-          <p className="text-sm text-ink-2">Each Sunday night the Planner reads your funnel, Apply Queue, applications and last week, and proposes three moves for the week. You approve; they land on your days.</p>
+          <p className="text-sm text-ink-2">Each Sunday night the Planner reads your funnel, jobs, applications and last week, and proposes three moves for the week. You approve; they land on your days.</p>
           <PlanWeekButton />
         </div>
       ) : plan.status === "dismissed" ? (

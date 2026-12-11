@@ -287,9 +287,9 @@ export default async function ConnectorsPage({ searchParams }: { searchParams: P
 
         <Card
           icon="external"
-          title="Firecrawl (reads postings)"
+          title="Firecrawl (finds job boards)"
           status={firecrawlConfigured() ? "connected" : "setup"}
-          what="Reads the full posting of each job you give a 👍, so its apply kit shows the experience, skills and pay it asks for. Read-only. Never LinkedIn, Indeed or Glassdoor. Free plan: 1,000 pages a month, and Atlas stops at 900."
+          what="Finds a company's own job board and reads a web search once a month to describe each target role. Read-only. Never LinkedIn, Indeed or Glassdoor. Free plan: 1,000 pages a month, and Atlas stops at 900."
         >
           <Missing names={firecrawlConfigured() ? [] : ["FIRECRAWL_API_KEY"]} />
           {firecrawlConfigured() && (

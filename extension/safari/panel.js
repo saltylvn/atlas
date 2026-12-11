@@ -192,7 +192,7 @@
     foot.appendChild(fillBtn);
     if (s.step && s.step.allowed) foot.appendChild(el("button", { text: s.step.kind === "open" ? "Open the application" : "Next step", onclick: (e) => goNext(e.target) }));
     foot.appendChild(el("button", { text: "Read again", onclick: () => send({ type: "assist", chosenRole: /^You picked/.test(s.job.roleWhy || "") ? s.job.role : "", company: s.job.companyFrom === "you" ? s.job.company : "" }) }));
-    if (s.job.kit) foot.appendChild(el("button", { text: "Mark submitted", onclick: () => window.open(`https://atlas.example.com/career?kit=${encodeURIComponent(s.job.kit)}#kit-check`, "_blank", "noopener") }));
+    if (s.job.kit) foot.appendChild(el("button", { text: "I applied", onclick: () => window.open("https://atlas.example.com/career#wanted", "_blank", "noopener") }));
     foot.appendChild(el("div", { class: "muted", style: "width:100%", text: "Atlas never submits. Check every answer, then press the site's own Submit." }));
     box.appendChild(foot);
   }
@@ -294,7 +294,7 @@
       tries++;
       const r = await send({ type: "done" }).catch(() => null);
       if (r && r.done) {
-        box.insertBefore(el("div", { class: "note", role: "status", text: state.job.kit ? "The site says your application went in. Press Mark submitted to move it to Applied in Atlas." : "The site says your application went in." }), box.children[1] || null);
+        box.insertBefore(el("div", { class: "note", role: "status", text: state.job.kit ? "The site says your application went in. Press I applied on that job in Atlas to move it to Applied." : "The site says your application went in." }), box.children[1] || null);
         return;
       }
       if (tries < 90) setTimeout(tick, 4000);

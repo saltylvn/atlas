@@ -154,7 +154,7 @@ export const FOLD_OVER = 4;
  * page stays short; a short list starts open. `label` reads after the verb: "the 32 good fits".
  * With `alert`, the list is waiting on you: the bar shows `alert` as an orange badge instead
  * ("13 jobs to take action on"), so it catches the eye. Show and Hide are still read aloud.
- * `alwaysOpen` starts it open however long it is (the Apply Queue, owner's request, 23 Nov 2026).
+ * `alwaysOpen` starts it open however long it is (a list the owner wants always open).
  */
 export function QueueFold({ count, label, alert, alwaysOpen = false, children }: { count: number; label: string; alert?: string; alwaysOpen?: boolean; children: ReactNode }) {
   return (

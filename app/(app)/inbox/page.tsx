@@ -6,7 +6,6 @@ import type { InboxCategory } from "@/lib/domain/types";
 import { ArchiveButton, DeclutterPanel, InboxDone, SyncButton } from "@/components/client/InboxActions";
 import { Icon } from "@/components/Icon";
 import { CardHeader, Empty, PageHeader, Pill, timeAgo } from "@/components/ui";
-import { APPROVALS_HREF } from "@/components/ApprovalQueue";
 
 export const metadata = { title: "Inbox" };
 
@@ -31,8 +30,7 @@ function replyHref(i: TaggedItem): string {
 export default async function InboxPage() {
   const ctx = await getContext();
   const { store, now, mode, settings } = ctx;
-  const [items, connections, approvals] = await Promise.all([store.inbox.list(), store.connections.list(), store.approvals.list().catch(() => [])]);
-  const waiting = approvals.filter((a) => a.status === "pending").length;
+  const [items, connections] = await Promise.all([store.inbox.list(), store.connections.list()]);
   const google = connections.find((c) => c.provider === "gmail_imap") ?? connections.find((c) => c.provider === "google");
   const connected = mode === "demo" || Boolean(google);
   const canWrite = mode === "demo" || google?.provider === "gmail_imap";
@@ -52,18 +50,6 @@ export default async function InboxPage() {
         }
         action={connected && mode === "live" ? <SyncButton /> : undefined}
       />
-
-      {/* The apply queues live in Career. Inbox only says when something waits there. */}
-      {waiting > 0 && (
-        <Link data-apply-queue href={APPROVALS_HREF} className="card card-pad flex items-center gap-3 text-sm hover:bg-surface-2">
-          <Icon name="check" size={18} className="text-brand" />
-          <span className="min-w-0 flex-1">
-            <span className="font-semibold">{waiting} waiting in your apply queues</span>
-            <span className="text-ink-2"> · on the Apply tab in Career</span>
-          </span>
-          <Icon name="arrow" size={15} className="text-ink-3" />
-        </Link>
-      )}
 
       {!connected ? (
         <section className="card card-brand card-pad">

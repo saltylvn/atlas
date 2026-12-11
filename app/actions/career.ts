@@ -2,33 +2,25 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { after } from "next/server";
 import { z } from "zod";
 import { audit } from "@/lib/audit";
 import { getContext } from "@/lib/context";
 import { jobFit, type FitResult } from "@/lib/knowledge/jobFit";
 import { careerPrefs, jobMailsFrom, saveTracked, trackApplications } from "@/lib/agents/career";
-import { readNote, runPostingReader } from "@/lib/agents/postingReader";
-import { runBriefResearch } from "@/lib/agents/briefResearch";
-import { runCompanyResearch } from "@/lib/agents/companyResearch";
 import { deskMessage } from "@/lib/domain/moreMatches";
 import { runCareerDeskSearch } from "@/lib/agents/careerDesk";
-import { skillsFromKit } from "@/lib/domain/postingFacts";
-import { firecrawlConfigured } from "@/lib/integrations/firecrawl";
 import { findJobMail } from "@/lib/connections/google";
-import { approvalFor, companyFromMail, eventIndex, targetRoleFor, trackMail } from "@/lib/domain/applications";
+import { companyFromMail, eventIndex, targetRoleFor, trackMail } from "@/lib/domain/applications";
 import { ownEvent, stageEvent, stageForStatus, stageOfStatus, STAGE_LABEL } from "@/lib/domain/pipeline";
-import { applyThumb, notAGoodFit } from "@/lib/applyQueue";
+import { applyThumb } from "@/lib/rateThumb";
 import { savedJobKey } from "@/lib/domain/applyPlan";
 import { parsePay, payLabel, roleFor } from "@/lib/domain/careerAgent";
 import { scrub, scrubPhones } from "@/lib/domain/knowledge";
 import { extractSkills } from "@/lib/domain/skills";
 import { ANSWER_BANK } from "@/lib/domain/careerPrep";
 import { draftAnswers, parseResumeText } from "@/lib/domain/answerDrafts";
-import { demoReadPage } from "@/lib/data/demoPosting";
 import { DEMO_RESUME_TEXT } from "@/lib/data/demoResume";
 import { generalResume } from "@/lib/domain/resumeUpload";
-import { draftBring } from "@/lib/knowledge/answerDraft";
 import { SKILLS } from "@/lib/domain/skills";
 import { APPLICATION_STATUSES } from "@/lib/domain/types";
 import { assertSessionIsOwner, ownerServiceStore, ownerWriteStore } from "@/lib/owner";
@@ -60,173 +52,74 @@ function refresh() {
 }
 
 /**
- * A thumb on a match. Up (1): you want it, so its apply kit goes to your apply queue (once:
- * the database allows one waiting kit per job). Clear (0) or down (-1): a kit still waiting
- * is taken back. Thumbs also steer how later matches are ranked. See `thumbStep`.
+ * A thumb on a match. Up (1) or Perfect fit (2): you want it, so it goes to the jobs you want.
+ * Clear (0) or down (-1): it goes back. Thumbs also steer how later matches are ranked.
+ * See `thumbStep`.
  */
 export async function rateMatch(matchId: string, rating: number): Promise<ActionResult<{ queued: boolean }>> {
   if (publicDemo()) return demoRefusal();
   const p = z.object({ matchId: id, rating: z.union([z.literal(-1), z.literal(0), z.literal(1), z.literal(2)]) }).safeParse({ matchId, rating });
   if (!p.success) return { ok: false, error: "Bad input" };
   const ctx = await getContext();
-  const { store, now } = ctx;
+  const { store } = ctx;
   const match = await store.jobMatches.get(p.data.matchId);
   if (!match) return { ok: false, error: "That match is gone." };
-  const step = await applyThumb(store, match, p.data.rating, now);
-  // A job you just queued: read its posting into the kit once the reply is on its way,
-  // so the thumb stays instant. The 2-hour sync reads any kit this misses.
-  if (step.queue) {
-    after(async () => {
-      const kit = (await store.approvals.list()).find((a) => a.matchId === match.id && a.status === "pending");
-      if (!kit) return;
-      if (firecrawlConfigured()) await runPostingReader(ctx, { trigger: "owner", persist: store, only: kit.id, limit: 1 });
-      // Then its apply brief's research: news, the company's own pages, the angle. Written with the
-      // owner-scoped service store live (the briefs table is read-only to the session).
-      const persist = ctx.mode === "live" ? (assertSessionIsOwner(ctx), ownerServiceStore()) : store;
-      await runBriefResearch(ctx, { trigger: "owner", persist, only: kit.id, limit: 1 });
-    });
-  }
+  const step = await applyThumb(store, match, p.data.rating);
   refresh();
-  revalidatePath("/inbox");
   return { ok: true, data: { queued: step.status === "pursuing" }, ...(step.note ? { message: step.note } : {}) };
 }
 
 /**
- * "Read postings now": reads the postings of the jobs waiting in your apply queues and
- * adds what each asks for to its kit. It takes no input. Read-only: nothing is sent or
- * submitted, and LinkedIn, Indeed and Glassdoor are never read.
+ * "I applied": logs an application you made on the company's site to a job you want, on the
+ * Pipeline as Applied. Nothing is sent anywhere: Atlas only records what you did. Safe to
+ * repeat: one application per job.
  */
-export async function readPostingsNow(): Promise<ActionResult<{ read: number }>> {
+export async function markApplied(matchId: string): Promise<ActionResult> {
   if (publicDemo()) return demoRefusal();
-  if (!rateLimit("read-postings", 6, 10 * 60_000).allowed) return { ok: false, error: "Read a lot just now. Try again in a few minutes." };
-  const ctx = await getContext();
-  // The demo has no key and reaches no site: it reads a made-up posting, so the kit shows what a read adds.
-  const sample = ctx.mode === "demo" && !firecrawlConfigured();
-  const out = await runPostingReader(ctx, { trigger: "owner", persist: ctx.store, ...(sample ? { read: demoReadPage } : {}) });
-  refresh();
-  revalidatePath("/career");
-  if ("missing" in out) return { ok: false, error: `The postings were not read: ${out.why}` };
-  if (out.read === 0 && out.unreadable === 0 && out.skipped) return { ok: false, error: `No postings were read: ${out.skipped}` };
-  return { ok: true, message: `${readNote(out)}.${sample ? " Demo mode: the facts come from a sample posting, not the real one." : ""}`.replace(/^./, (c) => c.toUpperCase()), data: { read: out.read } };
-}
-
-/**
- * "Research this company": runs the Researcher on one queued job
- * (lib/agents/companyResearch.ts): news, a few searches and pages of its choosing, and a brief in
- * which every line cites what it read. A job saved by hand (no posting behind it) gets the
- * one-search version instead.
- */
-export async function researchCompany(approvalId: string): Promise<ActionResult> {
-  if (publicDemo()) return demoRefusal();
-  const p = id.safeParse(approvalId);
-  if (!p.success) return { ok: false, error: "Bad input" };
-  if (!rateLimit("brief-research", 6, 10 * 60_000).allowed) return { ok: false, error: "Researched a lot just now. Try again in a few minutes." };
-  const ctx = await getContext();
-  const persist = ctx.mode === "live" ? (assertSessionIsOwner(ctx), ownerServiceStore()) : ctx.store;
-  const kit = await ctx.store.approvals.get(p.data);
-  const match = kit?.kind === "application" && kit.status === "pending" && kit.matchId ? await ctx.store.jobMatches.get(kit.matchId).catch(() => null) : null;
-  if (kit && match) {
-    // The page's function stops at 60 seconds; the agent saves what it has by then.
-    const res = await runCompanyResearch(ctx, { kit, match }, { persist, trigger: "owner", deadline: Date.now() + 50_000 });
-    refresh();
-    revalidatePath("/career");
-    return { ok: true, message: res.writer === "model" ? "Researched by the agent: every line cites what it read. The brief below is up to date." : `Researched by rules (${res.why || "AI was not available"}). The brief below is up to date.` };
-  }
-  const out = await runBriefResearch(ctx, { trigger: "owner", persist, only: p.data, limit: 1 });
-  if ("missing" in out) return { ok: false, error: `The research did not finish: ${out.why}` };
-  if (out.researched === 0) return { ok: false, error: out.skipped ?? "That job is no longer waiting in the Apply Queue." };
-  refresh();
-  revalidatePath("/career");
-  return { ok: true, message: "Researched. The brief below is up to date." };
-}
-
-/**
- * "Not a Good Fit": the job leaves your apply queue and the Tracker for good, and counts as a
- * 👎 so Atlas shows fewer like it (`notAGoodFit`).
- */
-export async function markNotAGoodFit(approvalId: string): Promise<ActionResult> {
-  if (publicDemo()) return demoRefusal();
-  const p = id.safeParse(approvalId);
-  if (!p.success) return { ok: false, error: "Bad input" };
-  const { store, now } = await getContext();
-  const res = await notAGoodFit(store, p.data, now);
-  if (!res.ok) return { ok: false, error: res.why };
-  refresh();
-  revalidatePath("/status");
-  return { ok: true, message: "Not a good fit: out of your queue and Tracker. Atlas will show fewer like it." };
-}
-
-/**
- * Clears an apply queue item. "submitted": you applied on their site; it goes on the
- * Applications board as Applied. "approve": keep it as To submit on the board. "reject":
- * drop it.
- */
-export async function decideApproval(approvalId: string, decision: "submitted" | "approve" | "reject"): Promise<ActionResult> {
-  if (publicDemo()) return demoRefusal();
-  const p = z.object({ approvalId: id, decision: z.enum(["submitted", "approve", "reject"]) }).safeParse({ approvalId, decision });
+  const p = id.safeParse(matchId);
   if (!p.success) return { ok: false, error: "Bad input" };
   const { store, today, now } = await getContext();
-  const item = await store.approvals.get(p.data.approvalId);
-  if (!item || item.status !== "pending") return { ok: false, error: "Already decided." };
-  const match = item.matchId ? await store.jobMatches.get(item.matchId) : null;
-
-  // A follow-up: "submitted"/"approve" mean you sent it; "reject" skips it. Either way the
-  // application stays where it is; a sent follow-up is noted on it.
-  if (item.kind === "follow-up") {
-    const sent = p.data.decision !== "reject";
-    await store.approvals.update(item.id, { status: sent ? "approved" : "rejected", decidedAt: now.toISOString() });
-    const app = item.applicationId ? await store.applications.get(item.applicationId) : null;
-    if (sent && app) {
-      await store.applications.update(app.id, { notes: `${app.notes ? `${app.notes}\n` : ""}Followed up ${today}.`.slice(0, 2000) });
-      await store.applicationEvents.append([ownEvent(app.id, "follow_up", now.toISOString(), `approval:${item.id}`)]);
-    }
-    await audit(store, { actor: "owner", action: sent ? "approval.follow-up-sent" : "approval.follow-up-skipped", target: "follow-up", detail: item.title.slice(0, 200), outcome: "success" });
-    refresh();
-    return { ok: true, message: sent ? "Noted on the application" : "Skipped" };
-  }
-
-  if (p.data.decision === "reject") {
-    await store.approvals.update(item.id, { status: "rejected", decidedAt: now.toISOString() });
-    if (match) await store.jobMatches.update(match.id, { status: "dismissed" });
-  } else {
-    const submitted = p.data.decision === "submitted";
-    const externalId = match ? `match:${match.key}`.slice(0, 600) : `approval:${item.id}`;
-    const existing = (await store.applications.list()).find((a) => a.externalId === externalId);
-    // What it is sent with (Step 0): level, posting date, resume version, and whether you know someone there.
-    const facts = match ? await factsFor(store, match) : null;
-    const fields = {
-      status: submitted ? ("applied" as const) : ("saved" as const),
-      stage: submitted ? ("applied" as const) : ("saved" as const),
-      appliedOn: submitted ? today : null,
-      statusAt: now.toISOString(),
-      ...(facts ? { level: facts.level, postedOn: facts.postedOn, resumeVersion: facts.resumeVersion, ...(facts.warm ? { warm: true } : {}) } : {}),
-    };
-    const saved = existing
-      ? await store.applications.update(existing.id, fields)
-      : await store.applications.create({
-          company: (match?.company ?? item.title).slice(0, 160),
-          role: (match?.title ?? item.title).slice(0, 200),
-          targetRole: match?.role ?? "",
-          source: match?.source ?? "",
-          url: item.url,
-          payText: match?.payText ?? "",
-          tier: "semi",
-          notes: "",
-          origin: "atlas",
-          externalId,
-          ...fields,
-        });
-    // On its timeline once, however many times the kit is decided: the kit is the source.
-    if (saved) await store.applicationEvents.append([stageEvent(existing ?? null, saved.id, fields.stage, fields.statusAt, `approval:${item.id}`, { summary: submitted ? "You applied" : STAGE_LABEL.saved })]);
-    await store.approvals.update(item.id, { status: "approved", decidedAt: now.toISOString() });
-    if (match) await store.jobMatches.update(match.id, { status: submitted ? "applied" : "pursuing" });
-  }
-  await audit(store, { actor: "owner", action: `approval.${p.data.decision}`, target: item.kind, detail: item.title.slice(0, 200), outcome: "success" });
+  const match = await store.jobMatches.get(p.data);
+  if (!match) return { ok: false, error: "That job is gone." };
+  const externalId = `match:${match.key}`.slice(0, 600);
+  const existing = (await store.applications.list()).find((a) => a.externalId === externalId);
+  // What it is sent with (Step 0): level, posting date, resume version, and whether you know someone there.
+  const facts = await factsFor(store, match);
+  const fields = {
+    status: "applied" as const,
+    stage: "applied" as const,
+    appliedOn: existing?.appliedOn ?? today,
+    statusAt: now.toISOString(),
+    level: facts.level,
+    postedOn: facts.postedOn,
+    resumeVersion: facts.resumeVersion,
+    ...(facts.warm ? { warm: true } : {}),
+  };
+  const saved = existing
+    ? await store.applications.update(existing.id, fields)
+    : await store.applications.create({
+        company: match.company.slice(0, 160),
+        role: match.title.slice(0, 200),
+        targetRole: match.role,
+        source: match.source,
+        url: match.url,
+        payText: match.payText,
+        tier: "semi",
+        notes: "",
+        origin: "atlas",
+        externalId,
+        ...fields,
+      });
+  // On its timeline once, however many times it is logged.
+  if (saved) await store.applicationEvents.append([stageEvent(existing ?? null, saved.id, "applied", fields.statusAt, `applied:${match.id}`, { summary: "You applied" })]);
+  await store.jobMatches.update(match.id, { status: "applied" });
+  await audit(store, { actor: "owner", action: "application.applied", target: match.company.slice(0, 120), detail: match.title.slice(0, 200), outcome: "success" });
   refresh();
-  return { ok: true, message: p.data.decision === "submitted" ? "On the board as Applied" : p.data.decision === "approve" ? "On the board as To submit" : "Dropped" };
+  revalidatePath("/status");
+  return { ok: true, message: "On the Pipeline as Applied" };
 }
 
-/** The facts an application records when you apply from the queue (lib/domain/outcomes.ts). */
+/** The facts an application records when you log an application (lib/domain/outcomes.ts). */
 async function factsFor(store: Store, match: JobMatch) {
   const [rows, contacts] = await Promise.all([store.knowledge.bySource("resume", 400).catch(() => []), store.contacts.list().catch(() => [])]);
   return applyFacts({ title: match.title, postedAt: match.postedAt, role: match.role, resumes: resumeTexts(rows), knowSomeone: Boolean(contactForCompany(match.company, contacts)) });
@@ -561,7 +454,7 @@ const SavedJob = z.object({
 /**
  * "Save this job": for postings on sites with no public feed (LinkedIn, Indeed,
  * Glassdoor). You paste the link and the description; Atlas reads the skills and pay from the
- * text, puts the job in the Apply Queue as an apply kit, and never opens the link itself.
+ * text, puts the job in the jobs you want, and never opens the link itself.
  */
 export async function saveJob(_: unknown, fd: FormData): Promise<ActionResult> {
   if (publicDemo()) return demoRefusal();
@@ -599,12 +492,10 @@ export async function saveJob(_: unknown, fd: FormData): Promise<ActionResult> {
     },
   ]);
   if (!match) return { ok: false, error: "That job could not be saved." };
-  const { title, detail } = approvalFor(match, undefined);
-  await ctx.store.approvals.create({ kind: "application", title, detail, url: match.url, matchId: match.id, status: "pending", decidedAt: null });
   await audit(ctx.store, { actor: "owner", action: "career.save-job", target: j.company.slice(0, 120), detail: j.title.slice(0, 200), outcome: "success" });
   refresh();
   revalidatePath("/career");
-  return { ok: true, message: "Saved. It is in your Apply Queue." };
+  return { ok: true, message: "Saved to the jobs you want." };
 }
 
 /**
@@ -664,28 +555,3 @@ export async function draftAnswersFromResume(): Promise<ActionResult<{ drafts: R
   await audit(ctx.store, { actor: "owner", action: "career.answers.draft", target: "answer-bank", detail: `${Object.keys(drafts).length} drafts`, outcome: "success" });
   return { ok: true, data: { drafts, from } };
 }
-
-/** "What I'd bring" to one queued job, drafted by the AI model from your resume passages. Shown to copy; never stored. */
-export async function draftBringForApproval(approvalId: string): Promise<ActionResult<{ text: string }>> {
-  if (publicDemo()) return demoRefusal();
-  const p = id.safeParse(approvalId);
-  if (!p.success) return { ok: false, error: "Bad input" };
-  if (!rateLimit("answer-draft", 6, 60_000).allowed) return { ok: false, error: "That is a lot of drafts. Try again in a minute." };
-  const ctx = await getContext();
-  const approval = await ctx.store.approvals.get(p.data);
-  if (!approval?.matchId) return { ok: false, error: "This item has no job behind it to draft for." };
-  const match = await ctx.store.jobMatches.get(approval.matchId);
-  if (!match) return { ok: false, error: "The job behind this item is gone." };
-  try {
-    // The skills the full posting names, when Atlas has read it: the draft is searched and
-    // written against what the job really asks for. Only skill names from Atlas's own list
-    // come from the kit; none of the posting's text reaches the model.
-    const skills = [...new Set([...(match.skills ?? []), ...skillsFromKit(approval.detail)])].slice(0, 30);
-    const res = await draftBring(ctx, { ...match, skills });
-    return res.ok ? { ok: true, data: { text: res.text } } : { ok: false, error: res.why };
-  } catch {
-    return { ok: false, error: "The draft did not finish. Try again." };
-  }
-}
-
-

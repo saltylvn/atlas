@@ -3,14 +3,12 @@ import { Icon } from "@/components/Icon";
 import { CardHeader } from "@/components/ui";
 import { AddJobToPlan } from "@/components/client/TopTenActions";
 import { AddFollowUpToPlan, AddPrepToPlan } from "@/components/client/PlanButtons";
-import { APPROVALS_HREF } from "@/components/ApprovalQueue";
 import { localDate, localTime, shortDate } from "@/lib/domain/dates";
 import type { HuntToday as Hunt } from "@/lib/domain/huntToday";
 
 // "Job hunt today" on Today (30 Nov 2026): what to apply to, which interviews are coming and
 // whether prep is on the Plan, which applications are due a follow-up, and who you know at those
 // companies. A line or an Add to Plan button is the most it does: nothing is sent or applied for.
-// A follow-up the hourly sync already drafted links to the Apply Queue instead of offering Add to Plan.
 
 const H = "text-xs font-medium text-ink-3";
 
@@ -80,26 +78,16 @@ export function HuntToday({ hunt, timeZone, topFailed = false }: { hunt: Hunt; t
             <div>
               <p className={H}>Follow up</p>
               <ul className="mt-1 space-y-2">
-                {hunt.followUps.map((f) =>
-                  f.draft ? (
-                    <li key={f.id}>
-                      <Link data-apply-queue href={APPROVALS_HREF} className="inline-flex min-h-11 items-center text-sm break-words hover:underline sm:min-h-0">
-                        <span>
-                          <span className="font-medium">{f.company}</span>: <span className="text-ink-2">a follow-up draft is waiting</span>
-                        </span>
-                      </Link>
-                    </li>
-                  ) : (
-                    <li key={f.id}>
-                      <p className="text-sm break-words">
-                        <span className="font-medium">{f.company}</span> <span className="text-ink-2">{f.role}</span>
-                      </p>
-                      <div className="mt-1 flex flex-wrap items-center gap-2">
-                        <AddFollowUpToPlan applicationId={f.id} />
-                      </div>
-                    </li>
-                  ),
-                )}
+                {hunt.followUps.map((f) => (
+                  <li key={f.id}>
+                    <p className="text-sm break-words">
+                      <span className="font-medium">{f.company}</span> <span className="text-ink-2">{f.role}</span>
+                    </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <AddFollowUpToPlan applicationId={f.id} />
+                    </div>
+                  </li>
+                ))}
               </ul>
             </div>
           )}

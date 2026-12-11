@@ -53,7 +53,7 @@ const unfid = (id) => {
   return m ? { frameId: Number(m[1]), id: m[2] } : null;
 };
 
-/** The job in your Apply Queue that this page is for, if any. */
+/** The job in your jobs you want that this page is for, if any. */
 function queueJob(queue, page) {
   const jobs = Array.isArray(queue && queue.jobs) ? queue.jobs : [];
   const strip = (u) => {
@@ -111,13 +111,13 @@ async function assist(tabId, chosen = {}) {
   const step = (reads.find((r) => r.result.step) || { result: {} }).result.step || null;
   const { queue, current } = await api.storage.local.get(["queue", "current"]);
   const fromQueue = queueJob(queue, page) || (queue && Array.isArray(queue.jobs) ? queue.jobs.find((j) => current && j.id === current.id) : null) || null;
-  // The company: yours if you typed it, then your Apply Queue's, then the page's when it read it well,
+  // The company: yours if you typed it, then your jobs you want's, then the page's when it read it well,
   // then the job page you came from, then the page's weaker guess.
   const before = chosen.company || (fromQueue && fromQueue.company) || STRONG.has(page.companyFrom) ? null : await cameFrom(tabId, page.url);
   const company = chosen.company
     ? [chosen.company, "you"]
     : fromQueue && fromQueue.company
-      ? [fromQueue.company, "your Apply Queue"]
+      ? [fromQueue.company, "your jobs you want"]
       : STRONG.has(page.companyFrom)
         ? [page.company, page.companyFrom]
         : before
@@ -131,7 +131,7 @@ async function assist(tabId, chosen = {}) {
     roles: [],
     role: (fromQueue && fromQueue.role) || page.title,
     resume: (fromQueue && fromQueue.resume) || "",
-    source: fromQueue ? "your Apply Queue" : page.source,
+    source: fromQueue ? "your jobs you want" : page.source,
     kit: fromQueue ? fromQueue.id : "",
     perfect: Boolean(fromQueue && fromQueue.perfect),
     url: page.url,
@@ -156,7 +156,7 @@ async function assist(tabId, chosen = {}) {
       }
       job.roles = Array.isArray(body.roles) ? body.roles.filter((r) => typeof r === "string").slice(0, 10) : [];
       // The posting names the company when the page did not, or only guessed it.
-      if (typeof body.company === "string" && body.company && (!job.company || !STRONG.has(job.companyFrom) && !["you", "your Apply Queue", "the job page you came from"].includes(job.companyFrom))) {
+      if (typeof body.company === "string" && body.company && (!job.company || !STRONG.has(job.companyFrom) && !["you", "your jobs you want", "the job page you came from"].includes(job.companyFrom))) {
         job.company = body.company.slice(0, 160);
         job.companyFrom = "AI, from the posting";
       }

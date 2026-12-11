@@ -62,7 +62,7 @@ export default async function CareerSetupPage() {
       </ul>
 
       <section id="answers" className="card card-pad scroll-mt-20">
-        <CardHeader title="Answer bank" icon="copy" hint="Write each answer once. Every apply kit in your Apply Queue fills in {company} and {role} for that job, ready to paste into the application form." />
+        <CardHeader title="Answer bank" icon="copy" hint="Write each answer once. Every job you want fills in {company} and {role} for that job, ready to paste into the application form." />
         <AnswerBankForm saved={settings.careerAnswers ?? {}} />
       </section>
 
@@ -74,7 +74,7 @@ export default async function CareerSetupPage() {
           <li>Fill in the answer bank above, including your contact details, and save.</li>
           <li>Install the extension once on your Mac (it needs Xcode, which is free): the steps are in extension/safari/README.md in the Atlas repository.</li>
           <li>Open this page in Safari. The extension copies your answers from here; open it again after you change one.</li>
-          <li>Open Career, then Apply, in Safari. The extension copies your Apply Queue from there.</li>
+          <li>Open Career in Safari. The extension copies your jobs you want from there.</li>
           <li>Click the A in Safari&apos;s toolbar and pick a job from your queue. On its application form, click the A again and press Fill this page.</li>
           <li>After you submit on the site, press Mark submitted in the extension. Atlas opens and asks you to confirm.</li>
         </ol>

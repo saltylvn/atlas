@@ -29,7 +29,7 @@ export async function BriefCatchUp({ ctx, day, days, saved, ledger }: { ctx: Con
           <p className="eyebrow text-brand">Catching up</p>
           <h1 className="h-display mt-1 text-[1.9rem] font-medium leading-tight md:text-[2.4rem]">{longDate(day)}</h1>
           <p className="mt-1 max-w-2xl text-xs text-ink-3">
-            That day&apos;s briefs, with every action they had. What you do here happens now: a match you give a 👍 joins your apply queue today, and Briefed counts for {longDate(day).split(",")[0]}.
+            That day&apos;s briefs, with every action they had. What you do here happens now: a match you give a 👍 joins Jobs you want today, and Briefed counts for {longDate(day).split(",")[0]}.
           </p>
         </div>
         <Link href="/" className="btn btn-ghost btn-sm">
