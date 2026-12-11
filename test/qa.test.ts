@@ -89,7 +89,7 @@ describe("The QA bot's weekly review, end to end (demo)", () => {
 
   it("raises refused tokens from 5 in a week, medium from 25 and high from 250, and says so when under", () => {
     const now = new Date("2026-11-23T01:00:00Z");
-    const week = (refused: QaInput["refused"]): QaInput => ({ today: "2026-11-22", now, timeZone: "America/Denver", runs: [], briefs: [], connections: [], applications: [], approvals: [], insights: [], paused: [], aiCalls: [], aiDailyLimit: 60, aiOn: false, models: null, refused, previous: null });
+    const week = (refused: QaInput["refused"]): QaInput => ({ today: "2026-11-22", now, timeZone: "America/Denver", runs: [], briefs: [], connections: [], applications: [], wanted: [], insights: [], paused: [], aiCalls: [], aiDailyLimit: 60, aiOn: false, models: null, refused, previous: null });
     const one = (n: number) => [{ at: "2026-11-18T10:12:00Z", target: "/api/cron/sync", detail: refusedDetail("/api/cron/sync", { missing: n, wrong: 0 }) }];
     const raised = (n: number) => qaReview(week(one(n))).findings.find((f) => f.key === "security:refused-tokens")?.severity ?? "none";
     expect([QA_REFUSED_MIN, QA_REFUSED_MEDIUM, QA_REFUSED_HIGH]).toEqual([5, 25, 250]);

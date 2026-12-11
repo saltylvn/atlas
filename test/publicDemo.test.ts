@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -111,31 +111,20 @@ describe("The public demo's banner", () => {
   });
 });
 
-describe("The public demo hides the Apply Queue", () => {
+describe("The public demo has no Apply Queue", () => {
   beforeEach(() => {
     vi.resetModules();
     vi.stubEnv("ATLAS_PUBLIC_DEMO", "1");
   });
   afterEach(() => vi.unstubAllEnvs());
 
-  it("renders no Apply Queue card", async () => {
-    const { ApprovalQueue } = await import("@/components/ApprovalQueue");
-    expect(await ApprovalQueue({ ctx: {} as never })).toBeNull();
+  it("ships no queue page, card or stylesheet hack", () => {
+    for (const f of ["components/ApprovalQueue.tsx", "components/ReadyCard.tsx", "app/(app)/approvals/page.tsx"]) expect(existsSync(f), f).toBe(false);
+    expect(readFileSync("app/globals.css", "utf8")).not.toContain("data-apply-queue");
+    expect(readFileSync("app/layout.tsx", "utf8")).not.toContain("public-demo");
   });
 
-  it("marks every link to the queue so the demo's stylesheet hides it", () => {
-    const files = ["app/(app)/inbox/page.tsx", "app/(app)/mission/page.tsx", "components/BriefView.tsx", "components/HuntToday.tsx", "components/ReadyCard.tsx", "components/client/CareerActions.tsx"];
-    for (const f of files) {
-      const src = readFileSync(f, "utf8");
-      const links = src.match(/<(?:Link|a)\b[^>]*(?:APPROVALS_HREF|\/career#approvals)[^>]*>/g) ?? [];
-      for (const l of links) expect(l, f).toContain("data-apply-queue");
-    }
-    expect(readFileSync("components/ReadyCard.tsx", "utf8")).toContain("<section data-apply-queue");
-    expect(readFileSync("app/globals.css", "utf8")).toMatch(/\.public-demo \[data-apply-queue\] \{\s*display: none !important;/);
-    expect(readFileSync("app/layout.tsx", "utf8")).toContain('className={publicDemo() ? "public-demo" : undefined}');
-  });
-
-  it("leaves apply_queue and job_snapshot out of the MCP tools", async () => {
+  it("offers the ten read-only MCP tools, with no queue tools", async () => {
     const { resetRateLimits } = await import("@/lib/security/rateLimit");
     resetRateLimits();
     const { POST } = await import("@/app/api/mcp-demo/route");

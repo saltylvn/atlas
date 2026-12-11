@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applicationsCsv, approvalFor, companyFromMail, roleFromSubject, trackFromEmail, type JobMail } from "@/lib/domain/applications";
+import { applicationsCsv, companyFromMail, roleFromSubject, trackFromEmail, type JobMail } from "@/lib/domain/applications";
 import { careerSnapshot, parseNext, roundOf } from "@/lib/domain/careerSnapshot";
 import { jobKind } from "@/lib/domain/emailAgent";
 import { candidates, displayTitle, isFullTime, isSenior, notFullTimeCount, parsePay, payFits, payLabel, pick, roleFor, savedSearches, seniorCount, tasteFrom, titleLevel, whereFits, wrongLevel, type RawJob } from "@/lib/domain/careerAgent";
@@ -390,15 +390,7 @@ describe("Job feeds", () => {
   });
 });
 
-describe("Applications and the apply queues", () => {
-
-
-  it("puts the referral and the resume to use in the approval", () => {
-    const { title, detail } = approvalFor({ id: "m", title: "AI Engineer", company: "Acme", url: "https://x", source: "Remote OK", role: "AI Engineer", payText: "$150k", location: "", postedAt: null }, "Dana");
-    expect(title).toBe("AI Engineer at Acme");
-    expect(detail).toContain("Referral: you know Dana");
-    expect(detail).toContain("AI Engineer resume");
-  });
+describe("Applications and Jobs you want", () => {
 
   it("exports CSV that a spreadsheet will not run as formulas", () => {
     const app = { company: "=HYPERLINK(\"evil\")", role: "AI, Engineer", type: "full-time", targetRole: "", status: "applied", appliedOn: "2026-11-16", statusAt: "2026-11-16T00:00:00Z", payText: "", source: "", url: "", notes: "" } as unknown as Application;

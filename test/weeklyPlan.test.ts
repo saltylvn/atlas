@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Fact } from "@/lib/domain/companyResearch";
+import type { Fact } from "@/lib/domain/citations";
 import {
   lastWeek,
   lastWeekLines,
@@ -20,7 +20,7 @@ import {
 
 const SNAP: WeekSnapshot = {
   funnel: { sent: 12, judged: 8, replied: 2, rejected: 4, replyRate: 0.25, findings: ["Most replies came from roles asking 1 to 3 years."] },
-  queue: { waiting: 7, aboveYourLevel: 1, picks: [{ title: "Software Engineer I at Larkspur", why: "Fits your level" }], prepared: 1 },
+  jobs: { wanted: 7, picks: [{ title: "Software Engineer I at Larkspur", why: "Fits your level" }] },
   applications: { applied: 6, interview: 1, offer: 0, interviews: ["Support Engineer at Bluebird"] },
   market: { headline: "Demand for TypeScript roles held steady.", focus: ["Add a tested API project"] },
   proof: { skill: "PostgreSQL", assignedOn: "2026-11-20" },
@@ -31,7 +31,7 @@ const facts = (): Fact[] => {
   const out: Fact[] = [];
   const add = (prefix: string, lines: string[]) => lines.forEach((t, i) => out.push({ id: `${prefix}${i + 1}`, text: t }));
   add("a", snapshotLines(SNAP, "funnel"));
-  add("q", snapshotLines(SNAP, "queue"));
+  add("j", snapshotLines(SNAP, "jobs"));
   add("i", snapshotLines(SNAP, "applications"));
   add("b", snapshotLines(SNAP, "proof"));
   return out;
@@ -40,7 +40,7 @@ const facts = (): Fact[] => {
 const good: PlanOut = {
   headline: "Reply rate is 25%: send your prepared picks first and prepare the interview.",
   moves: [
-    { title: "Apply to your top picks, most prepared first", why: "7 jobs are waiting at your level.", cites: ["q1"], day: 0, minutes: 120 },
+    { title: "Apply to your top picks, first", why: "7 jobs are waiting at your level.", cites: ["j1"], day: 0, minutes: 120 },
     { title: "Prepare for the Bluebird interview", why: "One application is at interview stage.", cites: ["i2"], day: 1, minutes: 90 },
     { title: "Push the PostgreSQL proof project forward", why: "It is open and postings ask for it.", cites: ["b1"], day: 3, minutes: 120 },
   ],
@@ -86,9 +86,9 @@ describe("rulesPlan", () => {
     expect(plan.moves[1]!.title).toBe("Follow up with Lumen Works");
     expect(reviewPlan(plan, f).pass).toBe(true);
   });
-  it("refills the queue when nothing at your level waits", () => {
-    const plan = rulesPlan({ ...SNAP, queue: { ...SNAP.queue, picks: [], waiting: 0 } }, facts());
-    expect(plan.moves[0]!.title).toMatch(/Refill/);
+  it("picks jobs when nothing at your level waits", () => {
+    const plan = rulesPlan({ ...SNAP, jobs: { ...SNAP.jobs, picks: [], wanted: 0 } }, facts());
+    expect(plan.moves[0]!.title).toMatch(/Pick jobs/);
   });
 });
 
@@ -114,7 +114,7 @@ describe("saving and approving", () => {
     const plan = toPlan(good, facts(), { weekOf: "2026-11-30", createdAt: "2026-11-29T05:00:00Z", writer: "model" });
     expect(weeklyPlanOf(JSON.parse(JSON.stringify(plan)))).toEqual(plan);
     expect(plan.moves.map((m) => m.id)).toEqual(["m1", "m2", "m3"]);
-    expect(plan.facts.map((f) => f.id).sort()).toEqual(["b1", "i2", "q1"]);
+    expect(plan.facts.map((f) => f.id).sort()).toEqual(["b1", "i2", "j1"]);
     expect(weeklyPlanOf({ ...plan, status: "maybe" })).toBeNull();
     expect(weeklyPlanOf("nope")).toBeNull();
   });
@@ -122,7 +122,7 @@ describe("saving and approving", () => {
     const plan = toPlan(good, facts(), { weekOf: "2026-11-30", createdAt: "2026-11-29T05:00:00Z", writer: "model" });
     const tasks = tasksForPlan(plan, "2026-11-29");
     expect(tasks.map((t) => [t.title, t.day, t.estimateMin, t.area, t.priority, t.energy])).toEqual([
-      ["Apply to your top picks, most prepared first", "2026-11-30", 120, "career", "high", "deep"],
+      ["Apply to your top picks, first", "2026-11-30", 120, "career", "high", "deep"],
       ["Prepare for the Bluebird interview", "2026-12-01", 90, "career", "high", "deep"],
       ["Push the PostgreSQL proof project forward", "2026-12-03", 120, "career", "high", "deep"],
     ]);

@@ -46,9 +46,9 @@ describe("one answer to what skills you have", () => {
   it("every market-insight reader takes its skills from the one list", () => {
     const files = [
       "app/(app)/(career)/career/market/page.tsx", "app/(app)/(career)/career/roles/page.tsx", "app/(app)/(career)/career/map/page.tsx",
-      "app/(app)/(career)/career/resumes/page.tsx", "app/(app)/growth/page.tsx", "components/ApprovalQueue.tsx",
+      "app/(app)/(career)/career/resumes/page.tsx", "app/(app)/growth/page.tsx",
       "lib/agents/analyst.ts", "lib/agents/positioningMemo.ts", "lib/agents/mentor.ts", "lib/agents/career.ts", "lib/agents/careerMap.ts",
-      "lib/agents/resumeCoach.ts", "lib/agents/companyResearch.ts", "lib/agents/briefResearch.ts",
+      "lib/agents/resumeCoach.ts",
     ];
     for (const f of files) {
       const text = readFileSync(f, "utf8");
@@ -73,7 +73,7 @@ describe("one answer to what skills you have", () => {
 
 describe("the Career Mentor says \"you mark\" only about what you ticked", () => {
   const market = { total: 50, gaps: [], bestFit: null, roles: [{ role: "AI Engineer", postings: 10, coverage: 0.5, topSkills: [{ skill: "Python", share: 0.6 }, { skill: "Docker", share: 0.5 }, { skill: "Terraform", share: 0.4 }] }] } as never;
-  const base = (over: Partial<MentorInput>): MentorInput => ({ today: TODAY, slot: "evening", roles: ["AI Engineer"], applications: [], approvals: [], matches: [], market, skills: [], resumes: { names: ["AI Engineer"], skills: [] }, answersWritten: 9, answersTotal: 9, linkedin: `${"I like software and teams. ".repeat(10)}`, plan: 0, prior: [], ...over });
+  const base = (over: Partial<MentorInput>): MentorInput => ({ today: TODAY, slot: "evening", roles: ["AI Engineer"], applications: [], matches: [], market, skills: [], resumes: { names: ["AI Engineer"], skills: [] }, answersWritten: 9, answersTotal: 9, linkedin: `${"I like software and teams. ".repeat(10)}`, plan: 0, prior: [], ...over });
   const ids = (i: MentorInput) => observe(i).map((o) => o.id);
 
   it("a skill only a repo shows (counted, not ticked) is not called one you mark", () => {

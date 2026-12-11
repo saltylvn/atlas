@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { LOOP_AGENTS, TOOL_REACH } from "@/lib/domain/registry";
 
 // The tools each agent really defines (lib/agents), so the list on Your team never drifts.
-const FILE: Record<string, string> = { pitch: "pitch", research: "companyResearch", prep: "interviewPrep", strategist: "weeklyStrategist", followup: "followUp" };
+const FILE: Record<string, string> = { prep: "interviewPrep", strategist: "weeklyStrategist" };
 
 function definedTools(file: string): string[] {
   const src = readFileSync(join(__dirname, "..", "lib", "agents", `${file}.ts`), "utf8");

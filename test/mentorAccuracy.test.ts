@@ -13,7 +13,7 @@ const base = (over: Partial<MentorInput> = {}): MentorInput => ({
   slot: "morning",
   roles: ROLES,
   applications: [],
-  approvals: [],
+ 
   matches: [],
   market: null,
   skills: ["Python"],
@@ -68,8 +68,8 @@ describe("The Career Mentor does not repeat itself", () => {
 
   it("a perfect fit's waiting time moves in three steps, so the same advice is not new every morning", () => {
     expect([0, 1, 2, 3, 4, 5, 9].map(waitStep)).toEqual(["new", "new", "waiting", "waiting", "waiting", "stale", "stale"]);
-    const yesterday = insight({ key: "perfect:m1", area: "targeting", metric: "apply-queue/0/waiting", forDate: "2026-11-24", createdAt: "2026-11-24T15:00:00Z" });
-    const said = eligible(base({ prior: [yesterday] }), [{ ...seen("perfect:m1", "apply-queue/0/waiting"), area: "targeting" }]);
+    const yesterday = insight({ key: "perfect:m1", area: "targeting", metric: "wanted/0/waiting", forDate: "2026-11-24", createdAt: "2026-11-24T15:00:00Z" });
+    const said = eligible(base({ prior: [yesterday] }), [{ ...seen("perfect:m1", "wanted/0/waiting"), area: "targeting" }]);
     expect(said.some((o) => o.id === "perfect:m1")).toBe(false);
   });
 });

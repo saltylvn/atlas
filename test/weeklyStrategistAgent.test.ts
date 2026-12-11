@@ -4,7 +4,7 @@ import { createMemoryStore, seedState } from "@/lib/data/memory";
 import { weeklyPlanOf } from "@/lib/domain/weeklyPlan";
 
 // The Weekly Strategist end to end (24 Nov 2026), with a scripted model: it must read the
-// funnel, the queue and last week before it may finish; it is sent back once for a number its
+// funnel, the jobs and last week before it may finish; it is sent back once for a number its
 // facts lack; it saves a proposed plan. Approving it puts three tasks on the days, once.
 
 let moves: (NextAction | null)[] = [];
@@ -26,7 +26,7 @@ const plan = (why0: string) =>
   JSON.stringify({
     headline: "Send your best-prepared applications early in the week.",
     moves: [
-      { title: "Apply to your top picks, most prepared first", why: why0, cites: ["q1"], day: 0, minutes: 120 },
+      { title: "Apply to your top picks, first", why: why0, cites: ["j1"], day: 0, minutes: 120 },
       { title: "Follow up on applications with no reply", why: "Replies are what move the funnel.", cites: ["a1"], day: 1, minutes: 45 },
       { title: "Review what your applications say and adjust", why: "The funnel shows where replies come from.", cites: ["a1"], day: 3, minutes: 30 },
     ],
@@ -41,9 +41,9 @@ describe("The Weekly Strategist", () => {
     const { runWeeklyStrategist } = await import("@/lib/agents/weeklyStrategist");
     const { store, ctx } = await setup();
     moves = [
-      { action: "done", answer: plan("Apply now.") }, // too early: the funnel, queue and last week are unread
+      { action: "done", answer: plan("Apply now.") }, // too early: the funnel, jobs and last week are unread
       call("readFunnel"),
-      call("readQueue"),
+      call("readJobs"),
       call("readLastWeek"),
       { action: "done", answer: plan("There are 999 jobs waiting.") }, // a number no fact has: sent back
       { action: "done", answer: plan("These are the jobs at your level that Atlas ranked first.") },

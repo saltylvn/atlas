@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { applyFacts, diagnose, fingerprint, funnel, levelOf, linkKit, outcomeOf, resumeVersion } from "@/lib/domain/outcomes";
-import type { Application, Approval, JobMatch } from "@/lib/domain/types";
+import { applyFacts, diagnose, fingerprint, funnel, levelOf, linkWanted, outcomeOf, resumeVersion } from "@/lib/domain/outcomes";
+import type { Application, JobMatch } from "@/lib/domain/types";
 
 // Step 0 of the agent plan (23 Nov 2026): every application records what it was sent with,
 // and the funnel reads what gets replies.
@@ -11,7 +11,6 @@ const read = (p: string) => readFileSync(join(__dirname, "..", p), "utf8");
 const TODAY = "2026-11-23";
 const app = (over: Partial<Application>): Application => ({ id: Math.random().toString(36).slice(2), company: "Acme", role: "Software Engineer", targetRole: "Software Engineer 1", source: "Greenhouse", url: "", payText: "", tier: "semi", status: "applied", appliedOn: "2026-11-01", statusAt: "2026-11-01T12:00:00Z", notes: "", origin: "atlas", externalId: "", createdAt: "2026-11-01T12:00:00Z", ...over });
 const match = (over: Partial<JobMatch>): JobMatch => ({ id: "m1", key: "k1", title: "Software Engineer I", company: "Acme", url: "https://example.com/j", source: "Greenhouse", location: "Remote", role: "Software Engineer 1", payText: "", postedAt: "2026-11-18T00:00:00Z", score: 80, shownOn: "2026-11-19", shownSlot: "morning", rating: 1, status: "pursuing", createdAt: "2026-11-19T12:00:00Z", ...over });
-const kit = (matchId: string): Approval => ({ id: `a-${matchId}`, kind: "application", title: "t", detail: "", url: "https://example.com/j", matchId, status: "approved", decidedAt: null, createdAt: "2026-11-19T12:00:00Z" });
 
 describe("What an application is sent with", () => {
   it("reads the level a title states", () => {
@@ -38,18 +37,18 @@ describe("What an application is sent with", () => {
     expect(applyFacts({ title: "Engineer", postedAt: null, role: "", resumes: [], knowSomeone: false })).toEqual({ level: "unstated", postedOn: null, resumeVersion: "", warm: null });
   });
 
-  it("links an emailed application to the one job queued at that company in the 3 weeks before, and never guesses between two", () => {
+  it("links an emailed application to the one job you want at that company in the 3 weeks before, and never guesses between two", () => {
     const m = match({});
-    expect(linkKit({ company: "Acme Inc.", appliedOn: "2026-11-21", createdAt: "2026-11-21T00:00:00Z" }, [kit("m1")], [m])?.id).toBe("m1");
+    expect(linkWanted({ company: "Acme Inc.", appliedOn: "2026-11-21", createdAt: "2026-11-21T00:00:00Z" }, [m])?.id).toBe("m1");
     const m2 = match({ id: "m2", key: "k2", title: "Backend Engineer" });
-    expect(linkKit({ company: "Acme", appliedOn: "2026-11-21", createdAt: "2026-11-21T00:00:00Z" }, [kit("m1"), kit("m2")], [m, m2])).toBeNull();
-    expect(linkKit({ company: "Other Co", appliedOn: "2026-11-21", createdAt: "2026-11-21T00:00:00Z" }, [kit("m1")], [m])).toBeNull();
+    expect(linkWanted({ company: "Acme", appliedOn: "2026-11-21", createdAt: "2026-11-21T00:00:00Z" }, [m, m2])).toBeNull();
+    expect(linkWanted({ company: "Other Co", appliedOn: "2026-11-21", createdAt: "2026-11-21T00:00:00Z" }, [m])).toBeNull();
   });
 
   it("the database keeps the facts, nullable where not known", () => {
     const sql = read("supabase/migrations/20261124020000_application_outcomes.sql");
     for (const c of ["level text", "posted_on date", "resume_version text not null default ''", "tailored boolean", "warm boolean"]) expect(sql).toContain(c);
-    expect(read("app/actions/career.ts")).toMatch(/const facts = match \? await factsFor\(store, match\) : null;/);
+    expect(read("app/actions/career.ts")).toMatch(/const facts = await factsFor\(store, match\);/);
     expect(read("lib/agents/career.ts")).toContain("const link = changes.create.length ? await linkerFor(persist) : null;");
   });
 });

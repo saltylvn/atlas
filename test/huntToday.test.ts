@@ -3,7 +3,7 @@ import { followUpsDue } from "@/lib/domain/careerPrep";
 import { HUNT_APPLY, HUNT_DAYS, huntToday } from "@/lib/domain/huntToday";
 import { prepTask } from "@/lib/domain/planTasks";
 import type { TopJob } from "@/lib/domain/topTen";
-import type { Application, Approval, Contact, TrackedInterview } from "@/lib/domain/types";
+import type { Application, Contact, TrackedInterview } from "@/lib/domain/types";
 
 // "Job hunt today" (30 Nov 2026): what to apply to, prepare for, follow up on and who to ask.
 
@@ -12,7 +12,7 @@ const job = (n: number, company = `Co${n}`) => ({ id: `j${n}`, title: `Engineer 
 const iv = (id: string, start: string, status = "Scheduled"): TrackedInterview => ({ interviewId: id, applicationId: id, company: `Co ${id}`, role: "Software Engineer", round: "Interview 1", start, end: start, status, meetingLink: "" });
 const contact = (name: string, company?: string): Contact => ({ id: `c-${name}`, name, circle: "network", email: null, phone: null, cadenceDays: 0, lastContactAt: null, birthday: null, notes: "", createdAt: "2026-11-01T00:00:00Z", ...(company ? { company } : {}) });
 const app = (over: Partial<Application> = {}): Application => ({ id: "a1", company: "Quiet Co", role: "Engineer", targetRole: "", source: "Email", url: "", payText: "", tier: "semi", status: "applied", appliedOn: "2026-11-20", statusAt: "2026-11-20T15:00:00Z", notes: "", origin: "atlas", externalId: "", createdAt: "2026-11-20T15:00:00Z", ...over });
-const base = { top: [] as TopJob[], interviews: [] as TrackedInterview[], applications: [] as Application[], approvals: [], contacts: [] as Contact[], tasks: [], today: TODAY, goal: 3 };
+const base = { top: [] as TopJob[], interviews: [] as TrackedInterview[], applications: [] as Application[], contacts: [] as Contact[], tasks: [], today: TODAY, goal: 3 };
 
 describe("huntToday", () => {
   it("apply is the first three of the Top 10, in order", () => {
@@ -61,16 +61,8 @@ describe("huntToday", () => {
   it("follow-ups are the applications due one, as id, company and role", () => {
     const apps = [app(), app({ id: "a2", appliedOn: "2026-11-30", statusAt: "2026-11-30T15:00:00Z" })];
     const h = huntToday({ ...base, applications: apps });
-    expect(h.followUps).toEqual(followUpsDue(apps, [], TODAY).map((a) => ({ id: a.id, company: a.company, role: a.role, draft: false })));
-    expect(h.followUps).toEqual([{ id: "a1", company: "Quiet Co", role: "Engineer", draft: false }]);
-  });
-
-  it("an application whose follow-up draft waits in the Apply Queue shows as a draft; a decided draft does not", () => {
-    const approval = (applicationId: string, status: Approval["status"]): Approval => ({ id: `f-${applicationId}`, kind: "follow-up", title: "Follow up", detail: "", url: "", matchId: null, applicationId, status, decidedAt: status === "pending" ? null : "2026-11-30T10:00:00Z", createdAt: "2026-11-29T10:00:00Z" });
-    const apps = [app({ id: "a1", company: "Waiting Co" }), app({ id: "a2", company: "Sent Co" })];
-    const h = huntToday({ ...base, applications: apps, approvals: [approval("a1", "pending"), approval("a2", "approved")] });
-    expect(h.followUps).toEqual([{ id: "a1", company: "Waiting Co", role: "Engineer", draft: true }]);
-    expect(h.empty).toBe(false);
+    expect(h.followUps).toEqual(followUpsDue(apps, TODAY).map((a) => ({ id: a.id, company: a.company, role: a.role})));
+    expect(h.followUps).toEqual([{ id: "a1", company: "Quiet Co", role: "Engineer"}]);
   });
 
   it("referrals list a contact once per job at their company, for the first three jobs only", () => {

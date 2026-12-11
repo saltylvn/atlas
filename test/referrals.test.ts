@@ -13,7 +13,7 @@ import type { Contact, JobMatch } from "@/lib/domain/types";
 let n = 0;
 const c = (o: Partial<Contact> = {}): Contact => ({ id: `c${n++}`, name: "Sam Lee", circle: "network", email: null, phone: null, cadenceDays: 0, lastContactAt: null, birthday: null, notes: "", createdAt: "2026-11-01T00:00:00Z", ...o });
 const match = (o: Partial<JobMatch> = {}): JobMatch => ({ id: `m${n++}`, key: `key${n}`, title: "Software Engineer", company: "Acme", url: `https://jobs.example/m${n}`, source: "Test", location: "Salt Lake City, UT", role: "Software Engineer", payText: "$100k-$120k", postedAt: "2026-11-29T00:00:00Z", score: 50, shownOn: "2026-11-29", shownSlot: "morning", rating: 0, status: "new", skills: [], fitFacts: detect("Software Engineer", "", ""), createdAt: "2026-11-29T00:00:00Z", ...o });
-const input = (o: Partial<TopTenInput> = {}): TopTenInput => ({ kits: [], matches: [], perfect: new Set(), postings: [], roles: rolesFrom(["Software Engineer"]), decided: [], gaps: [], rules: DEFAULT_FIT_RULES, today: "2026-11-30", maxYears: 2, target: 100_000, stage: "early", ...o });
+const input = (o: Partial<TopTenInput> = {}): TopTenInput => ({ matches: [], perfect: new Set(), postings: [], roles: rolesFrom(["Software Engineer"]), decided: [], gaps: [], rules: DEFAULT_FIT_RULES, today: "2026-11-30", maxYears: 2, target: 100_000, stage: "early", ...o });
 
 describe("sameCompany", () => {
   it("ignores case, punctuation and a trailing suffix", () => {

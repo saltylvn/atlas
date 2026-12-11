@@ -212,7 +212,7 @@ describe("Reading the activity log", () => {
     const m = snap([...syncRows(), ...earlier], 10).mission!;
     expect(m.kind).toBe("sync");
     expect(m.members.map((r) => r.agent).sort()).toEqual(["calendar", "email", "finance"]);
-    // Pages always; the phone because the run pinged it; no brief (a sync writes none) and no apply queues (Career did not run).
+    // Pages always; the phone because the run pinged it; no brief (a sync writes none) and no jobs-you-want list (Career did not run).
     expect(m.delivered).toEqual(["out-pages", "out-phone"]);
     // The daily eval run is logged under the Chief of Staff but orchestrates nothing.
     const evalOnly = snap([row({ runId: "ev", agent: "chief-of-staff", status: "succeeded", task: "Agent evals" })], 10);
@@ -241,7 +241,7 @@ describe("What lights up", () => {
   });
 
   it("reads which boxes a step touches from its name", () => {
-    expect(askedAgent("Ask the Applications bot to log applications and queue follow-ups")).toBe("career");
+    expect(askedAgent("Ask the Applications bot to log applications and count follow-ups")).toBe("career");
     expect(askedAgent("Check for anything urgent")).toBeNull();
     expect(stepNodes("Read Gmail (headers only)")).toEqual(["src-gmail"]);
     expect(stepNodes("Track applications from job emails")).toEqual(["email"]);
@@ -331,7 +331,6 @@ describe("A real sync on the map", () => {
     expect(live.agents.filter((a) => a.agent !== "analyst" && a.agent !== "mentor").every((a) => a.state !== "idle" && a.state !== "running")).toBe(true);
     expect(live.agents.filter((a) => a.agent === "analyst" || a.agent === "mentor").map((a) => a.state)).toEqual(["idle", "idle"]);
     expect(live.mission!.delivered).toContain("out-pages");
-    expect(live.mission!.delivered).toContain("out-approvals");
     expect(live.nextSync).toBe("around 10 AM");
 
     const frames = framesFor(live.mission!);

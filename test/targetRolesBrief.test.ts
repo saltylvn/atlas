@@ -41,7 +41,7 @@ describe("The bigger pool", () => {
   });
 
   it("reaches the Mentor's observations, once a week", () => {
-    const input: MentorInput = { today: DAY, slot: "morning", roles: base().roles as string[], applications: [], approvals: [], matches: [], market: null, skills: ["Python"], resumes: null, answersWritten: 9, answersTotal: 9, linkedin: "", plan: 0, prior: [], targetRoles: base() };
+    const input: MentorInput = { today: DAY, slot: "morning", roles: base().roles as string[], applications: [], matches: [], market: null, skills: ["Python"], resumes: null, answersWritten: 9, answersTotal: 9, linkedin: "", plan: 0, prior: [], targetRoles: base() };
     const o = observe(input).find((x) => x.id.startsWith("targeting:bigger-pool"));
     expect(o).toBeDefined();
     const said = { id: "i1", forDate: "2026-11-24", slot: "morning" as const, key: o!.id, area: o!.area, title: "t", body: "b", action: "a", evidence: [], metric: o!.metric, writer: "rules" as const, status: "new" as const, createdAt: "2026-11-24T16:00:00Z" };

@@ -11,7 +11,7 @@ const roles: TargetRole[] = [
 ];
 
 describe("The role an application is for", () => {
-  it("takes your pick first, then your Apply Queue's, then the job title", () => {
+  it("takes your pick first, then your jobs you want, then the job title", () => {
     expect(roleByRules({ chosen: "ai solutions engineer", queue: ["AI Automation Engineer"], title: "Software Engineer" }, roles)).toEqual({ name: "AI Solutions Engineer", how: "you" });
     expect(roleByRules({ chosen: "", queue: ["", "AI Automation Engineer"], title: "Software Engineer" }, roles)).toEqual({ name: "AI Automation Engineer", how: "queue" });
     expect(roleByRules({ title: "Solutions Engineer, Platform" }, roles)).toEqual({ name: "AI Solutions Engineer", how: "title" });
