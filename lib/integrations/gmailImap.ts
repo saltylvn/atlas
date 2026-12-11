@@ -1,5 +1,6 @@
 import "server-only";
 import { ImapFlow, type FetchMessageObject } from "imapflow";
+import { publicDemo, PublicDemoBlockedError } from "@/lib/env";
 import type { MailMeta } from "@/lib/domain/inbox";
 import { htmlToText, pickTextPart, type StructureNode } from "@/lib/domain/jobMailText";
 
@@ -25,6 +26,7 @@ export interface ImapCredentials {
 }
 
 function client(creds: ImapCredentials): ImapFlow {
+  if (publicDemo()) throw new PublicDemoBlockedError("Gmail");
   return new ImapFlow({
     host: GMAIL_IMAP_HOST,
     port: 993,

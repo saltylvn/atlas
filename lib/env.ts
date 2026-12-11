@@ -24,6 +24,13 @@ const schema = z.object({
   ATLAS_OWNER_USER_ID: z.uuid().optional(),
   /** Allows demo mode in a production build (for a preview deploy with no database). */
   ATLAS_DEMO: bool(false),
+  /**
+   * A public, read-only demo for anyone to open (a Vercel deploy with no secrets). Forces demo
+   * mode with fictional data, and guarantees: no Supabase, Gmail/IMAP, Google, model, push or
+   * other outbound call; every server action refuses ("Demo is read-only"); sign-in, MFA,
+   * OAuth, the extension, MCP and the scheduled routes answer 404 (proxy.ts). See docs/DEPLOY.md.
+   */
+  ATLAS_PUBLIC_DEMO: bool(false),
   /** Turns on the public demo MCP connector (/api/mcp-demo): fictional data, no sign-in. Off by default. */
   ATLAS_MCP_DEMO: bool(false),
   ATLAS_TIMEZONE: z.string().default("America/Denver"),
@@ -129,6 +136,22 @@ export function env(): Env {
 
 export type Mode = "live" | "demo" | "misconfigured";
 
+/** True on the public, read-only demo (ATLAS_PUBLIC_DEMO). */
+export function publicDemo(e: Pick<Env, "ATLAS_PUBLIC_DEMO"> = env()): boolean {
+  return e.ATLAS_PUBLIC_DEMO;
+}
+
+/** What a refused action says on the public demo. */
+export const DEMO_READ_ONLY = "Demo is read-only: this public demo shows fictional data, so nothing can be changed.";
+
+/** Thrown where the public demo must never reach an outside service. */
+export class PublicDemoBlockedError extends Error {
+  constructor(what: string) {
+    super(`${what} is off in the public demo.`);
+    this.name = "PublicDemoBlockedError";
+  }
+}
+
 /**
  * live: Supabase is configured and an owner is named. Sign-in is required.
  * demo: no database, sample data in memory, nothing leaves the server. Only in
@@ -136,6 +159,8 @@ export type Mode = "live" | "demo" | "misconfigured";
  * misconfigured: production with neither. Fails closed: every page shows setup help.
  */
 export function mode(e: Env = env()): Mode {
+  // The public demo never touches a database, whatever else is set.
+  if (e.ATLAS_PUBLIC_DEMO) return "demo";
   const hasDb = Boolean(e.NEXT_PUBLIC_SUPABASE_URL && e.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
   if (hasDb && e.ATLAS_OWNER_EMAIL) return "live";
   if (e.NODE_ENV !== "production" || e.ATLAS_DEMO) return "demo";

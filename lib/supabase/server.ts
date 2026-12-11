@@ -2,11 +2,12 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient as createPlainClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { env } from "@/lib/env";
+import { env, publicDemo, PublicDemoBlockedError } from "@/lib/env";
 import { SESSION_COOKIE_OPTIONS } from "./cookies";
 
 /** Per-request client acting as the signed-in user (RLS applies). */
 export async function createUserClient() {
+  if (publicDemo()) throw new PublicDemoBlockedError("Supabase");
   const cookieStore = await cookies();
   const e = env();
   if (!e.NEXT_PUBLIC_SUPABASE_URL || !e.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
@@ -35,6 +36,7 @@ export async function createUserClient() {
  * scoped to ATLAS_OWNER_USER_ID (lib/owner.ts, lib/connections/google.ts).
  */
 export function createServiceClient() {
+  if (publicDemo()) throw new PublicDemoBlockedError("Supabase");
   const e = env();
   if (!e.NEXT_PUBLIC_SUPABASE_URL || !e.SUPABASE_SECRET_KEY) {
     throw new Error("Service client is not configured");

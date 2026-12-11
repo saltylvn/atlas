@@ -6,6 +6,7 @@ import { runInterviewPrep } from "@/lib/agents/interviewPrep";
 import { assertSessionIsOwner, ownerServiceStore } from "@/lib/owner";
 import { rateLimit } from "@/lib/security/rateLimit";
 import { id, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 /** The page's function stops at 60 seconds; the agent saves its state and resumes on the next press. */
 const RUN_MS = 50_000;
@@ -15,6 +16,7 @@ const RUN_MS = 50_000;
  * It reads your resumes, projects and the job's research, and writes only its own run state.
  */
 export async function prepareInterview(appId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(appId);
   if (!p.success) return { ok: false, error: "Bad input" };
   if (!rateLimit("prep", 6, 10 * 60_000).allowed) return { ok: false, error: "Six runs in ten minutes at most: each uses several AI calls. Try again shortly." };

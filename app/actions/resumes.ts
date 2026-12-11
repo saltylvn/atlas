@@ -11,6 +11,7 @@ import { coachResumes } from "@/lib/agents/resumeCoach";
 import { CAREER_STAGES, STAGE_LABEL } from "@/lib/domain/resumeCoach";
 import { rateLimit } from "@/lib/security/rateLimit";
 import { firstIssue, id, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 // Your resumes in Atlas (lib/domain/resumeUpload.ts). Uploading goes through /api/resumes, since a
 // PDF is bigger than a server action takes; removing one is here.
@@ -20,6 +21,7 @@ const Remove = z.object({ id });
 export async function removeResume(input: {
   id: string;
 }): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const { store } = await getContext();
   const parsed = Remove.safeParse(input);
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
@@ -48,6 +50,7 @@ export async function removeResume(input: {
  * them (the scores and advice on the page, Ask Atlas and the Career Mentor). No AI is used.
  */
 export async function readMyResumes(): Promise<ActionResult<{ read: number }>> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   if (!rateLimit("resume-reread", 4, 10 * 60_000).allowed)
     return { ok: false, error: "Read just now. Try again in a few minutes." };
@@ -87,6 +90,7 @@ export async function readMyResumes(): Promise<ActionResult<{ read: number }>> {
 
 /** "Coach me" on Resumes: headlines, the skills to list and edits for each uploaded resume (lib/agents/resumeCoach.ts). */
 export async function coachMyResumes(): Promise<ActionResult<{ coached: number }>> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   if (!rateLimit("resume-coach", 3, 10 * 60_000).allowed) return { ok: false, error: "Coached just now. Try again in a few minutes." };
   const out = await coachResumes(ctx);
@@ -102,6 +106,7 @@ const Stage = z.object({ stage: z.enum(CAREER_STAGES) });
 
 /** The career stage you target, from the toggle on Resumes and Career Map. */
 export async function saveCareerStage(input: { stage: string }): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const { store } = await getContext();
   const parsed = Stage.safeParse(input);
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };

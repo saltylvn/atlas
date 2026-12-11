@@ -7,6 +7,7 @@ import { mondayOf } from "@/lib/domain/dates";
 import { MAX_HABITS, toggleDay } from "@/lib/domain/personalGrowth";
 import { GROWTH_KINDS, GROWTH_STATUSES } from "@/lib/domain/types";
 import { firstIssue, formObject, id, localDay, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 // Personal growth on the Growth tab (lib/domain/personalGrowth.ts): weekly focus habits, books and
 // podcasts. Your own records only; nothing is sent anywhere.
@@ -21,6 +22,7 @@ const NewItem = z.object({
 
 /** Adds a focus habit for this week (three at most), or a book or podcast (up next). */
 export async function addGrowthItem(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = NewItem.safeParse(formObject(form));
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store, today } = await getContext();
@@ -36,6 +38,7 @@ export async function addGrowthItem(_prev: ActionResult | null, form: FormData):
 
 /** Ticks or unticks a habit's day. */
 export async function toggleHabitDay(itemId: string, day: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ itemId: id, day: localDay }).safeParse({ itemId, day });
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store, today } = await getContext();
@@ -51,6 +54,7 @@ export async function toggleHabitDay(itemId: string, day: string): Promise<Actio
 
 /** A book or podcast: reading now, up next, or done; or the one of the week. */
 export async function setGrowthItem(itemId: string, change: { status?: string; focus?: boolean }): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ itemId: id, status: z.enum(GROWTH_STATUSES).optional(), focus: z.boolean().optional() }).safeParse({ itemId, ...change });
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store } = await getContext();
@@ -64,6 +68,7 @@ export async function setGrowthItem(itemId: string, change: { status?: string; f
 }
 
 export async function removeGrowthItem(itemId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(itemId);
   if (!p.success) return { ok: false, error: "Bad id" };
   const { store } = await getContext();

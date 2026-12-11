@@ -14,8 +14,10 @@ import { BriefRewrite, Digest, briefData, briefTask, digestData, digestTask } fr
 import { loadBrief } from "@/lib/briefing";
 import { getNews } from "@/lib/integrations/news";
 import type { ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 export async function polishBrief(): Promise<ActionResult<z.infer<typeof BriefRewrite>>> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   const gate = await takeAiCall(ctx.store, ctx.settings, "brief");
   if (!gate.allowed) return { ok: false, error: gate.why };
@@ -31,6 +33,7 @@ export async function polishBrief(): Promise<ActionResult<z.infer<typeof BriefRe
  * Each brief is confirmed on its own, once.
  */
 export async function markBriefed(slot: string, day?: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.enum(BRIEF_SLOTS).safeParse(slot);
   if (!p.success) return { ok: false, error: "Unknown brief" };
   const { store, today, settings, now } = await getContext();
@@ -55,6 +58,7 @@ export async function markBriefed(slot: string, day?: string): Promise<ActionRes
 }
 
 export async function digestNews(): Promise<ActionResult<z.infer<typeof Digest>>> {
+  if (publicDemo()) return demoRefusal();
   const { store, settings } = await getContext();
   const gate = await takeAiCall(store, settings, "digest");
   if (!gate.allowed) return { ok: false, error: gate.why };

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { DemoBanner } from "@/components/client/DemoBanner";
+import { publicDemo } from "@/lib/env";
 
 // Fonts live in the repo (app/fonts, SIL OFL; see LICENSES.txt) and are served from this
 // origin (CSP font-src 'self'). Bundling them means a build never depends on reaching
@@ -36,7 +38,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${manrope.variable} ${sourceCode.variable}`}>
-      <body>{children}</body>
+      <body>
+        {publicDemo() && <DemoBanner />}
+        {children}
+      </body>
     </html>
   );
 }

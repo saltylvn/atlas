@@ -16,8 +16,10 @@ import { assertSessionIsOwner, ownerServiceStore } from "@/lib/owner";
 import { isAllowedEndpoint, pushConfigured, sendToAll } from "@/lib/push";
 import { rateLimit } from "@/lib/security/rateLimit";
 import { firstIssue, formObject, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 export async function disconnectGmail(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   if (ctx.mode !== "live") return { ok: false, error: "Nothing is connected in demo mode." };
   assertSessionIsOwner(ctx);
@@ -33,6 +35,7 @@ export async function disconnectGmail(): Promise<ActionResult> {
 
 /** Forgets the Google Calendar connection (revoking its token at Google). Gmail and the iCal address are untouched. */
 export async function disconnectGoogleCalendar(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   if (ctx.mode !== "live") return { ok: false, error: "Nothing is connected in demo mode." };
   assertSessionIsOwner(ctx);
@@ -62,6 +65,7 @@ const AppPassword = z.object({
  * once, then sealed with the vault key; it is never returned, logged or audited.
  */
 export async function connectGmailAppPassword(_: unknown, fd: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   if (ctx.mode !== "live") return { ok: false, error: "Connect Gmail in live mode. Demo mode uses a sample inbox." };
   assertSessionIsOwner(ctx);
@@ -98,6 +102,7 @@ const Subscription = z.object({
 });
 
 export async function subscribePush(input: unknown): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = Subscription.safeParse(input);
   if (!p.success) return { ok: false, error: "That subscription was not accepted." };
   const { store } = await getContext();
@@ -110,6 +115,7 @@ export async function subscribePush(input: unknown): Promise<ActionResult> {
 }
 
 export async function unsubscribePush(endpoint: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.string().max(1000).safeParse(endpoint);
   if (!p.success) return { ok: false, error: "Bad input" };
   const { store } = await getContext();
@@ -120,6 +126,7 @@ export async function unsubscribePush(endpoint: string): Promise<ActionResult> {
 }
 
 export async function sendTestPush(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const { store, settings } = await getContext();
   if (!settings.outboundEnabled) return { ok: false, error: "The kill switch is on." };
   if (!rateLimit("push-test", 5, 10 * 60_000).allowed) return { ok: false, error: "Try again in a few minutes." };
@@ -142,6 +149,7 @@ const STATUS_HINT: Record<number, string> = {
  * It sends no personal data, counts against the daily cap, and reports the model and cost.
  */
 export async function testAiModel(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   if (!rateLimit("ai-test", 5, 10 * 60_000).allowed) return { ok: false, error: "Tested a few times just now. Try again in a few minutes." };
   const gate = await takeAiCall(ctx.store, ctx.settings, "test");
@@ -183,6 +191,7 @@ const NotionPages = z.object({ pages: z.string().max(4000) });
 
 /** Saves which Notion pages Atlas reads (links or ids, one per line). Reports anything it could not read as a page. */
 export async function saveNotionPages(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = NotionPages.safeParse(formObject(form));
   if (!p.success) return { ok: false, error: "Paste at most a few thousand characters of Notion links." };
   const { ids, bad } = parseRoots(p.data.pages);
@@ -199,6 +208,7 @@ export async function saveNotionPages(_prev: ActionResult | null, form: FormData
 
 /** Reads the listed Notion pages now and updates their passages in Ask Atlas. */
 export async function readNotionNow(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   if (ctx.mode !== "live") return { ok: false, error: "Notion is read in live mode. Demo mode has no Notion connection." };
   assertSessionIsOwner(ctx);

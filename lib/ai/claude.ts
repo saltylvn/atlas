@@ -26,14 +26,16 @@ and never invent meetings, people, numbers or facts that are not in the data.`;
 
 let client: Anthropic | null = null;
 function getClient(): Anthropic | null {
-  const key = env().ANTHROPIC_API_KEY;
-  if (!key) return null;
+  const e = env();
+  const key = e.ANTHROPIC_API_KEY;
+  if (!key || e.ATLAS_PUBLIC_DEMO) return null;
   client ??= new Anthropic({ apiKey: key, timeout: 45_000, maxRetries: 1 });
   return client;
 }
 
 export function claudeConfigured(): boolean {
-  return Boolean(env().ANTHROPIC_API_KEY);
+  const e = env();
+  return Boolean(e.ANTHROPIC_API_KEY) && !e.ATLAS_PUBLIC_DEMO;
 }
 
 export type AiResult<T> =

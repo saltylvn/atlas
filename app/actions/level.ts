@@ -5,6 +5,7 @@ import { getContext } from "@/lib/context";
 import { sweepAboveLevel } from "@/lib/levelSweep";
 import { rateLimit } from "@/lib/security/rateLimit";
 import type { ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 /**
  * "Clear them" on the Apply page: takes every queued job the sweep may clear (a senior or level III+
@@ -15,6 +16,7 @@ import type { ActionResult } from "./_shared";
  * written by the sweep (`career.clear-above-level`).
  */
 export async function clearAboveLevel(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   if (!rateLimit("clear-above-level", 6, 10 * 60_000).allowed) return { ok: false, error: "Too many tries. Wait a few minutes." };
   const { store, settings, today, now } = await getContext();
   // The same sweep the night shift runs (lib/levelSweep.ts): the Apply Queue, then Good fits. It writes the audit row.

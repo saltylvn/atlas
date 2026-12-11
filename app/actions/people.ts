@@ -15,6 +15,7 @@ import { structured } from "@/lib/ai/model";
 import { takeAiCall } from "@/lib/ai/budget";
 import { Draft, TONES, draftData, draftTask, templateDraft } from "@/lib/ai/prompts";
 import { firstIssue, formObject, id, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 const NewContact = z
   .object({
@@ -70,6 +71,7 @@ function companyNotSaved(err: unknown): ActionResult {
 }
 
 export async function createContact(_: unknown, fd: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = NewContact.safeParse(formObject(fd));
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store } = await getContext();
@@ -85,6 +87,7 @@ export async function createContact(_: unknown, fd: FormData): Promise<ActionRes
 }
 
 export async function updateContact(_: unknown, fd: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const obj = formObject(fd);
   const cid = id.safeParse(obj.id);
   if (!cid.success) return { ok: false, error: "Bad id" };
@@ -107,6 +110,7 @@ export async function updateContact(_: unknown, fd: FormData): Promise<ActionRes
 }
 
 export async function deleteContact(contactId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(contactId);
   if (!p.success) return { ok: false, error: "Bad id" };
   const { store } = await getContext();
@@ -117,6 +121,7 @@ export async function deleteContact(contactId: string): Promise<ActionResult> {
 }
 
 export async function markContacted(contactId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(contactId);
   if (!p.success) return { ok: false, error: "Bad id" };
   const { store } = await getContext();
@@ -136,6 +141,7 @@ const DraftRequest = z.object({
 export async function draftMessage(input: z.input<typeof DraftRequest>): Promise<
   ActionResult<{ subject: string; body: string; draftedBy: "ai" | "template"; note?: string }>
 > {
+  if (publicDemo()) return demoRefusal();
   const p = DraftRequest.safeParse(input);
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store, settings } = await getContext();
@@ -168,6 +174,7 @@ const HandOff = z.object({
  * the phone's own app does, after you look at it and tap Send.
  */
 export async function recordHandOff(input: z.input<typeof HandOff>): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = HandOff.safeParse(input);
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store, settings } = await getContext();
@@ -196,6 +203,7 @@ const NewSnippet = z.object({
 
 /** Saves a reusable message for one channel. {first}, {name} and {me} are filled in when used. */
 export async function createSnippet(input: z.input<typeof NewSnippet>): Promise<ActionResult<{ id: string }>> {
+  if (publicDemo()) return demoRefusal();
   const p = NewSnippet.safeParse(input);
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store } = await getContext();
@@ -205,6 +213,7 @@ export async function createSnippet(input: z.input<typeof NewSnippet>): Promise<
 }
 
 export async function deleteSnippet(snippetId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(snippetId);
   if (!p.success) return { ok: false, error: "Bad id" };
   const { store } = await getContext();
@@ -220,6 +229,7 @@ const Place = z.object({ contactId: id, category: z.enum(PEOPLE_CATEGORIES), slo
 
 /** Puts someone already in Atlas into a free place. A taken place is refused, never overwritten. */
 export async function placePerson(input: z.input<typeof Place>): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = Place.safeParse(input);
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store } = await getContext();
@@ -243,6 +253,7 @@ const AddPlace = z.object({
 
 /** Adds someone new straight into a free place. */
 export async function addAndPlace(input: z.input<typeof AddPlace>): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = AddPlace.safeParse(input);
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store } = await getContext();
@@ -257,6 +268,7 @@ export async function addAndPlace(input: z.input<typeof AddPlace>): Promise<Acti
 
 /** Takes someone out of their place. They stay in Atlas, with everything you sent them. */
 export async function unplacePerson(contactId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(contactId);
   if (!p.success) return { ok: false, error: "Bad id" };
   const { store } = await getContext();
@@ -280,6 +292,7 @@ const Schedule = z.object({
  * calendar at the exact minute. Either opens the draft for you to send in Messages.
  */
 export async function scheduleText(input: z.input<typeof Schedule>): Promise<ActionResult<{ calendar: string }>> {
+  if (publicDemo()) return demoRefusal();
   const p = Schedule.safeParse(input);
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store, settings, now } = await getContext();
@@ -298,6 +311,7 @@ export async function scheduleText(input: z.input<typeof Schedule>): Promise<Act
 
 /** Cancels a scheduled text that was not sent. */
 export async function cancelScheduled(messageId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(messageId);
   if (!p.success) return { ok: false, error: "Bad id" };
   const { store } = await getContext();
@@ -311,6 +325,7 @@ export async function cancelScheduled(messageId: string): Promise<ActionResult> 
 
 /** You opened an invite in your calendar: counts as being in touch. Nothing is sent by Atlas. */
 export async function noteInvite(contactId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(contactId);
   if (!p.success) return { ok: false, error: "Bad id" };
   const { store } = await getContext();
@@ -322,6 +337,7 @@ export async function noteInvite(contactId: string): Promise<ActionResult> {
 
 /** You are sending a scheduled text now: it opens in Messages, and Atlas records the hand-off. Atlas never sends it. */
 export async function sendScheduled(messageId: string): Promise<ActionResult<{ href: string }>> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(messageId);
   if (!p.success) return { ok: false, error: "Bad id" };
   const { store, settings } = await getContext();

@@ -23,7 +23,8 @@ const HOST = "generativelanguage.googleapis.com";
 const BLOCKED = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION"]);
 
 export function geminiConfigured(): boolean {
-  return Boolean(env().GEMINI_API_KEY);
+  const e = env();
+  return Boolean(e.GEMINI_API_KEY) && !e.ATLAS_PUBLIC_DEMO;
 }
 
 export function geminiModel(tier: ModelTier): string {

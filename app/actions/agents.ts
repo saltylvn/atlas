@@ -27,6 +27,7 @@ import { assertSessionIsOwner, ownerServiceStore } from "@/lib/owner";
 import { rateLimit } from "@/lib/security/rateLimit";
 import { SCHEDULED_LIMIT_MS } from "@/lib/domain/deadline";
 import type { ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 const AgentParam = z.enum(AGENT_IDS);
 
@@ -42,6 +43,7 @@ function refresh() {
  * reviews with all of it. Returns what changed, one line per step.
  */
 export async function refreshMentor(): Promise<ActionResult<{ lines: string[] }>> {
+  if (publicDemo()) return demoRefusal();
   if (!rateLimit("mentor-refresh", 5, 10 * 60_000).allowed) return { ok: false, error: "Refreshed five times in ten minutes. Try again in a few minutes." };
   const ctx = await getContext();
   // Job feeds and Gmail are written with the owner-scoped service store, after confirming the session is the owner.
@@ -58,6 +60,7 @@ export async function refreshMentor(): Promise<ActionResult<{ lines: string[] }>
 
 /** Mission Control's "Check the connection": a tiny, timed request to each AI model. The card shows the logged result. */
 export async function checkAiConnection(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   if (!rateLimit("ai-check", 3, 10 * 60_000).allowed) return { ok: false, error: "Checked a few times just now. Try again in a few minutes." };
   const ctx = await getContext();
   const out = await runAiCheck(ctx);
@@ -68,6 +71,7 @@ export async function checkAiConnection(): Promise<ActionResult> {
 
 /** Mission Control's Run Now: reruns an agent right away, even if it is paused. */
 export async function runAgentNow(agent: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = AgentParam.safeParse(agent);
   if (!p.success) return { ok: false, error: "Unknown agent" };
   const profile = AGENTS.find((a) => a.id === p.data)!;
@@ -183,6 +187,7 @@ export async function runAgentNow(agent: string): Promise<ActionResult> {
 
 /** Pause or resume an agent's scheduled runs without touching the others. */
 export async function setAgentPaused(agent: string, paused: boolean): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ agent: AgentParam, paused: z.boolean() }).safeParse({ agent, paused });
   if (!p.success) return { ok: false, error: "Bad input" };
   const { store } = await getContext();
@@ -194,6 +199,7 @@ export async function setAgentPaused(agent: string, paused: boolean): Promise<Ac
 
 /** Mission Control's Sync now: every agent reports to the Chief of Staff right away. No brief is written. */
 export async function syncNow(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   if (!rateLimit("sync-now", 4, 10 * 60_000).allowed) return { ok: false, error: "Synced a lot just now. Try again in a few minutes." };
   const ctx = await getContext();
   let service = null;

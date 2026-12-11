@@ -6,6 +6,7 @@ import { runPitch } from "@/lib/agents/pitch";
 import { assertSessionIsOwner, ownerServiceStore } from "@/lib/owner";
 import { rateLimit } from "@/lib/security/rateLimit";
 import { id, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 /** The page's function stops at 60 seconds; the agent saves its state and resumes on the next press. */
 const RUN_MS = 50_000;
@@ -15,6 +16,7 @@ const RUN_MS = 50_000;
  * It reads your resumes and the job, and writes only its own run state; you make the changes.
  */
 export async function tailorWithPitch(kitId: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = id.safeParse(kitId);
   if (!p.success) return { ok: false, error: "Bad input" };
   if (!rateLimit("pitch", 6, 10 * 60_000).allowed) return { ok: false, error: "Six runs in ten minutes at most: each uses several AI calls. Try again shortly." };

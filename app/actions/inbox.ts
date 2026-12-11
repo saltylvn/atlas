@@ -8,8 +8,10 @@ import { getContext } from "@/lib/context";
 import { assertSessionIsOwner, ownerServiceStore } from "@/lib/owner";
 import { rateLimit } from "@/lib/security/rateLimit";
 import { id, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 export async function setInboxDone(itemId: string, done: boolean): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ itemId: id, done: z.boolean() }).safeParse({ itemId, done });
   if (!p.success) return { ok: false, error: "Bad input" };
   const { store } = await getContext();
@@ -33,6 +35,7 @@ function refreshInbox() {
 
 /** One-click archive: removes the Inbox label in Gmail for the emails you ticked. Nothing is deleted. */
 export async function archiveEmails(messageIds: string[]): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.array(MessageId).min(1).max(50).safeParse(messageIds);
   if (!p.success) return { ok: false, error: "Bad input" };
   const ctx = await getContext();
@@ -64,6 +67,7 @@ export type UnsubscribeResult = { domain: string; status: "unsubscribed" | "link
  * Either way the sender is not proposed again (a failed attempt stays on the list).
  */
 export async function unsubscribeSenders(domains: string[]): Promise<ActionResult<UnsubscribeResult[]>> {
+  if (publicDemo()) return demoRefusal();
   const p = z.array(Domain).min(1).max(10).safeParse(domains);
   if (!p.success) return { ok: false, error: "Bad input" };
   const ctx = await getContext();
@@ -95,6 +99,7 @@ export async function unsubscribeSenders(domains: string[]): Promise<ActionResul
 
 /** Keep a sender: adds it to your stores and senders to keep, so it is never proposed again. */
 export async function keepSender(name: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.string().trim().min(2).max(80).safeParse(name);
   if (!p.success) return { ok: false, error: "Bad input" };
   const ctx = await getContext();
@@ -106,6 +111,7 @@ export async function keepSender(name: string): Promise<ActionResult> {
 }
 
 export async function syncInbox(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   if (ctx.mode !== "live") return { ok: false, error: "Gmail sync runs in live mode. The demo inbox is sample data." };
   assertSessionIsOwner(ctx);

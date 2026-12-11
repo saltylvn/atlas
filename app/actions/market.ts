@@ -14,6 +14,7 @@ import { runPositioningMemo } from "@/lib/agents/positioningMemo";
 import { memoTask, memoTaskOpen } from "@/lib/domain/positioningMemo";
 import { rateLimit } from "@/lib/security/rateLimit";
 import { firstIssue, formObject, localDay, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 // Adding a LinkedIn job by hand (lib/domain/manualJob.ts). Atlas never opens LinkedIn: it reads the
 // text you pasted. The link, if given, is kept as a reference only.
@@ -52,6 +53,7 @@ async function read(ctx: Context, form: FormData) {
 
 /** Reads the pasted job and shows what Atlas found, without saving anything. */
 export async function previewManualJob(_prev: ActionResult<ManualPreview> | null, form: FormData): Promise<ActionResult<ManualPreview>> {
+  if (publicDemo()) return demoRefusal();
   const r = await read(await getContext(), form);
   if (!r.ok) return r;
   const p = r.posting;
@@ -77,6 +79,7 @@ export async function previewManualJob(_prev: ActionResult<ManualPreview> | null
 
 /** Saves the pasted job into the market data, labeled as added by you from LinkedIn. */
 export async function saveManualJob(form: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   if (!rateLimit("manual-job", 30, 60 * 60_000).allowed) return { ok: false, error: "Added a lot just now. Try again in a while." };
   const r = await read(await getContext(), form);
   if (!r.ok) return r;
@@ -93,6 +96,7 @@ const Modules = z.array(z.enum(MODULES.map((m) => m.id) as [ModuleId, ...ModuleI
 
 /** Saves which research modules run each week. */
 export async function setResearchModules(modules: string[]): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = Modules.safeParse([...new Set(modules)]);
   if (!p.success) return { ok: false, error: "Pick modules from the list." };
   const ctx = await getContext();
@@ -106,6 +110,7 @@ export async function setResearchModules(modules: string[]): Promise<ActionResul
 /** Runs this week's research now (free news searches and rules). */
 /** Write the positioning memo now (lib/agents/positioningMemo.ts): one model call at most, checked in code. */
 export async function writeMemoNow(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   if (!rateLimit("positioning-memo", 3, 60 * 60_000).allowed) return { ok: false, error: "Wrote a memo a few times just now. Try again in a while." };
   const r = await runPositioningMemo(ctx, { trigger: "run-now", persist: ctx.store });
@@ -118,6 +123,7 @@ export async function writeMemoNow(): Promise<ActionResult> {
  * saved memo, never from the browser; an open task with the same title is not added again.
  */
 export async function memoToPlan(forDate: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ forDate: localDay }).safeParse({ forDate });
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store, settings, today } = await getContext();
@@ -132,6 +138,7 @@ export async function memoToPlan(forDate: string): Promise<ActionResult> {
 }
 
 export async function researchNow(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   if (!rateLimit("market-research", 4, 60 * 60_000).allowed) return { ok: false, error: "Researched a lot just now. Try again in a while." };
   const r = await runMarketResearch(ctx, { trigger: "run-now", persist: ctx.store });

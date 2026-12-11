@@ -10,6 +10,7 @@ import { memoTaskOpen } from "@/lib/domain/positioningMemo";
 import { matchFromPosting, topJobTask } from "@/lib/domain/topTen";
 import { recentTech } from "@/lib/marketData";
 import { firstIssue, type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 // The Top 10's actions on Apply (lib/domain/topTen.ts). Both stay inside Atlas: nothing is sent or applied for.
 
@@ -17,6 +18,7 @@ const Job = z.object({ title: z.string().trim().min(1).max(200), company: z.stri
 
 /** A Top 10 job as today's Plan task, never twice while the first is open. */
 export async function topTenToPlan(input: unknown): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = Job.safeParse(input);
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const { store, today } = await getContext();
@@ -30,6 +32,7 @@ export async function topTenToPlan(input: unknown): Promise<ActionResult> {
 
 /** A Market job from the Top 10 into Good fits, where 👍 sends it to your Apply Queue. */
 export async function addToGoodFits(input: unknown): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = z.object({ fingerprint: z.string().trim().min(1).max(200) }).safeParse(input);
   if (!p.success) return { ok: false, error: firstIssue(p.error) };
   const ctx = await getContext();

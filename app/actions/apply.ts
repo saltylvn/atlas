@@ -5,6 +5,7 @@ import { z } from "zod";
 import { audit } from "@/lib/audit";
 import { getContext } from "@/lib/context";
 import { type ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 // Your fixed answers for application forms, used by Atlas Autofill as you apply on your
 // MacBook. Atlas never submits an application for you (removed 23 Nov 2026).
@@ -21,6 +22,7 @@ const Eligible = z.object({ authorized: z.enum(["yes", "no", ""]), sponsorship: 
  * form that requires it then waits for you.
  */
 export async function saveEligibility(input: { authorized: string; sponsorship: string; workedHere: string; gender?: string }): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = Eligible.safeParse(input);
   if (!p.success) return { ok: false, error: "Bad input" };
   const { store } = await getContext();
@@ -48,6 +50,7 @@ const Profile = z.object({
  * pick the choice that says the same thing, or leave it for you.
  */
 export async function saveFormProfile(input: Record<string, string>): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const p = Profile.safeParse(input);
   if (!p.success) return { ok: false, error: "Check the phone code (digits) and the year (four digits)." };
   const { store } = await getContext();

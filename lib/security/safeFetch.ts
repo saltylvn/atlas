@@ -1,4 +1,5 @@
 import "server-only";
+import { publicDemo } from "@/lib/env";
 
 // Every outbound HTTP request the server makes goes through here.
 // - Only https, only hosts on the allowlist (no SSRF into private networks).
@@ -165,6 +166,8 @@ export async function safeFetchBytes(raw: string, opts: SafeFetchOptions = {}): 
   // Anything authenticated or state-changing bypasses the shared data cache.
   const private_ = method !== "GET" || Object.keys(headers).length > 0;
   let url = assertAllowed(raw, extraHosts);
+  // The public demo makes no outbound request at all: feeds show as unavailable, nothing waits.
+  if (publicDemo()) throw new BlockedRequestError(`${url.hostname}: outbound requests are off in the public demo`);
 
   for (let hop = 0; hop < 3; hop++) {
     const res = await fetch(url, {

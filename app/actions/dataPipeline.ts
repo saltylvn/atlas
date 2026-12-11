@@ -12,6 +12,7 @@ import { getContext, type Context } from "@/lib/context";
 import { DETAIL_MODES, pipelineConfig, STEP_IDS, type DataPipelineConfig } from "@/lib/domain/dataPipeline";
 import { JOB_SOURCES } from "@/lib/domain/jobSources";
 import type { ActionResult } from "./_shared";
+import { demoRefusal, publicDemo } from "@/lib/publicDemo";
 
 // The Data Pipeline page's controls. Each one calls getContext() first (owner and two-step),
 // validates its input, and saves on your settings. The ones that change what Atlas reads from
@@ -28,6 +29,7 @@ async function save(ctx: Context, patch: (c: DataPipelineConfig) => DataPipeline
 const SourceToggle = z.object({ name: z.enum(JOB_SOURCES.map((s) => s.name) as [string, ...string[]]), on: z.boolean() });
 
 export async function setSourceOn(name: string, on: boolean): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   const p = SourceToggle.safeParse({ name, on });
   if (!p.success) return { ok: false, error: "Unknown source" };
@@ -37,6 +39,7 @@ export async function setSourceOn(name: string, on: boolean): Promise<ActionResu
 }
 
 export async function setDetailMode(mode: string): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   const p = z.enum(DETAIL_MODES).safeParse(mode);
   if (!p.success) return { ok: false, error: "Unknown schedule" };
@@ -49,6 +52,7 @@ const pct = z.coerce.number().int().min(0).max(100);
 const Floors = z.object({ pay: pct, skills: pct, level: pct, sources: pct, companyCap: z.coerce.number().int().min(5).max(200) });
 
 export async function setFloors(_: unknown, fd: FormData): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   const p = Floors.safeParse(Object.fromEntries(fd.entries()));
   if (!p.success) return { ok: false, error: "Floors are 0 to 100%, and the cap 5 to 200." };
@@ -58,6 +62,7 @@ export async function setFloors(_: unknown, fd: FormData): Promise<ActionResult>
 }
 
 export async function markStep(step: string, reviewed: boolean): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   const p = z.enum(STEP_IDS).safeParse(step);
   if (!p.success) return { ok: false, error: "Unknown step" };
@@ -66,6 +71,7 @@ export async function markStep(step: string, reviewed: boolean): Promise<ActionR
 }
 
 export async function askDataMentor(focus: string | null): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   const f = focus === null ? null : z.enum(STEP_IDS).safeParse(focus);
   if (f && !f.success) return { ok: false, error: "Unknown step" };
@@ -76,6 +82,7 @@ export async function askDataMentor(focus: string | null): Promise<ActionResult>
 
 /** "Check now" on the Market page: one AI check of the engineering-type labels. Three a minute at most. */
 export async function checkTypesNow(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   if (!rateLimit("type-check", 3, 60_000).allowed) return { ok: false, error: "Three checks a minute at most. Try again shortly." };
   const res = await runTypeCheck(ctx, { trigger: "owner" });
@@ -85,6 +92,7 @@ export async function checkTypesNow(): Promise<ActionResult> {
 
 /** "Update now" on the Career Map page: rebuild this week's map. Two a minute at most (up to five model calls each). */
 export async function updateCareerMap(): Promise<ActionResult> {
+  if (publicDemo()) return demoRefusal();
   const ctx = await getContext();
   if (!rateLimit("career-map", 2, 60_000).allowed) return { ok: false, error: "Two updates a minute at most. Try again shortly." };
   const res = await runCareerMap(ctx, { trigger: "owner", persist: ctx.mode === "live" ? (assertSessionIsOwner(ctx), ownerServiceStore()) : ctx.store });
