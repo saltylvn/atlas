@@ -459,7 +459,7 @@ export default async function MissionControlPage({ searchParams }: { searchParam
               </ul>
             )}
             <div className="mt-3 space-y-1 border-t border-line pt-3 text-sm">
-              <Link href={APPROVALS_HREF} className="flex justify-between hover:text-brand">
+              <Link data-apply-queue href={APPROVALS_HREF} className="flex justify-between hover:text-brand">
                 <span className="text-ink-2">Apply queues</span>
                 <span className="font-medium">{pendingApprovals} waiting</span>
               </Link>

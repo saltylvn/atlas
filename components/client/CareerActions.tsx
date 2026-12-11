@@ -129,7 +129,7 @@ export function MatchButtons({ id, rating, queued }: { id: string; rating: numbe
         👎
       </button>
       {inQueue && (
-        <a href="/career#approvals" className="text-xs font-medium text-brand hover:underline">
+        <a data-apply-queue href="/career#approvals" className="text-xs font-medium text-brand hover:underline">
           In your apply queue
         </a>
       )}
@@ -160,7 +160,7 @@ export function ApprovalButtons({ id, url, kind = "application" }: { id: string;
         <button type="button" className="btn btn-primary" disabled={pending} onClick={() => decide("submitted")}>
           <Icon name="check" size={16} /> Yes, I applied
         </button>
-        <a href="/career#approvals" className="btn btn-ghost">
+        <a data-apply-queue href="/career#approvals" className="btn btn-ghost">
           Not yet
         </a>
         {url && (

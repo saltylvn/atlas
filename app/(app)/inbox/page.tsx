@@ -55,7 +55,7 @@ export default async function InboxPage() {
 
       {/* The apply queues live in Career. Inbox only says when something waits there. */}
       {waiting > 0 && (
-        <Link href={APPROVALS_HREF} className="card card-pad flex items-center gap-3 text-sm hover:bg-surface-2">
+        <Link data-apply-queue href={APPROVALS_HREF} className="card card-pad flex items-center gap-3 text-sm hover:bg-surface-2">
           <Icon name="check" size={18} className="text-brand" />
           <span className="min-w-0 flex-1">
             <span className="font-semibold">{waiting} waiting in your apply queues</span>

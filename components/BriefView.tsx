@@ -529,7 +529,7 @@ function FitsSection({ title, hint, empty, matches, at, state, links }: { title:
               <Link href={MORE_JOBS_HREF} className="btn btn-ghost btn-sm">
                 Find more
               </Link>
-              <Link href={APPROVALS_HREF} className="btn btn-ghost btn-sm">
+              <Link data-apply-queue href={APPROVALS_HREF} className="btn btn-ghost btn-sm">
                 Apply queues
               </Link>
             </span>
