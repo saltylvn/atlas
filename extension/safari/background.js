@@ -7,7 +7,7 @@
 // an answer you corrected.
 
 const api = globalThis.browser ?? globalThis.chrome;
-const ATLAS = "https://atlas-optim.vercel.app";
+const ATLAS = "https://atlas.example.com";
 
 async function base() {
   const { atlasBase } = await api.storage.local.get("atlasBase");

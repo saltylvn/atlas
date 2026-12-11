@@ -3,6 +3,7 @@ import { loadCareerContext } from "@/lib/agents/careerContext";
 import { loadTopTen } from "@/lib/agents/topTen";
 import { referralsFor } from "@/lib/domain/referrals";
 import { getContext } from "@/lib/context";
+import { siteUrl } from "@/lib/env";
 import { contactsDue, dueLabel } from "@/lib/domain/relationships";
 import { CHANNEL_LABEL, bestChannel, lastChannels, suggestPurpose } from "@/lib/domain/comms";
 import { CHANNELS, CIRCLES, type Channel, type Circle } from "@/lib/domain/types";
@@ -106,7 +107,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
           <li>In the Shortcuts app, make a new Shortcut named <span className="font-medium text-ink">Add to Atlas</span>.</li>
           <li>Add <span className="font-medium text-ink">Select Contact</span>.</li>
           <li>
-            Add <span className="font-medium text-ink">Get Contents of URL</span>: <span className="font-mono text-xs">https://atlas-optim.vercel.app/api/capture</span>, Method POST, Header{" "}
+            Add <span className="font-medium text-ink">Get Contents of URL</span>: <span className="font-mono text-xs">{siteUrl()}/api/capture</span>, Method POST, Header{" "}
             <span className="font-mono text-xs">Authorization: Bearer</span> plus the same capture token your Siri Shortcut uses, Request Body JSON with <span className="font-mono text-xs">kind</span> = contact,{" "}
             <span className="font-mono text-xs">name</span> = the contact&apos;s Name, <span className="font-mono text-xs">phone</span> = Phone Numbers, <span className="font-mono text-xs">email</span> = Email Addresses, and optionally{" "}
             <span className="font-mono text-xs">category</span> = spouse, family, friends, colleagues, mentors or church.

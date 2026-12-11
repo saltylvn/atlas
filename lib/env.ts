@@ -56,7 +56,7 @@ const schema = z.object({
   FIRECRAWL_API_KEY: z.string().min(20).max(200).optional(),
   /** Google Search Console's HTML-tag token (the content="..." value), proving the site is yours. Public, not a secret. */
   GOOGLE_SITE_VERIFICATION: z.string().regex(/^[A-Za-z0-9_-]{20,100}$/).optional(),
-  /** The site's own https address, e.g. https://atlas-optim.vercel.app (OAuth redirects). */
+  /** The site's own https address, e.g. https://atlas.example.com (OAuth redirects, links Atlas builds). */
   ATLAS_SITE_URL: z.url().optional(),
   /** 32 random bytes, base64. Encrypts stored OAuth tokens. Generate: openssl rand -base64 32 */
   ATLAS_VAULT_KEY: z.string().regex(/^[A-Za-z0-9+/]{43}=$/, "32 bytes, base64").optional(),
@@ -80,6 +80,14 @@ const schema = z.object({
 export type Env = z.infer<typeof schema>;
 
 let cached: Env | null = null;
+
+/** The address used for links when ATLAS_SITE_URL is not set: a placeholder, never a real deployment. */
+export const DEFAULT_SITE_URL = "https://atlas.example.com";
+
+/** The site's own address, without a trailing slash: ATLAS_SITE_URL, else the placeholder. */
+export function siteUrl(e: Pick<Env, "ATLAS_SITE_URL"> = env()): string {
+  return (e.ATLAS_SITE_URL ?? DEFAULT_SITE_URL).replace(/\/$/, "");
+}
 
 export function env(): Env {
   if (cached) return cached;

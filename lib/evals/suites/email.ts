@@ -6,7 +6,7 @@ import type { EvalCase, EvalSuite } from "../types";
 // Example lists in the shape the owner keeps them in Settings.
 const prefs: EmailPrefs = {
   stores: ["Trader Joe's", "Amazon", "Costco"],
-  subscriptions: ["Shiny Bubble Car Wash", "Harborview Insurance", "Lakeshore Financial (Car Payment)", "HBO Max", "Disney/Hulu", "Amazon subscription", "North Star loan payment", "Apex Fitness"],
+  subscriptions: ["Sunny Bubble Car Wash", "Bayside Insurance", "Lakeshore Financial (Car Payment)", "HBO Max", "Disney/Hulu", "Amazon subscription", "Blue Ridge loan payment", "Apex Fitness"],
   unsubscribed: [],
 };
 
@@ -39,19 +39,19 @@ const TAGS: TagRow[] = [
   ["Indeed", "alert@match.indeed.com", "Cloud Engineer @ The Harlow Group", "noise", LIST, "none"],
   ["Sprout & Stem", "news@sproutandstem.example", "Next steps for your spring garden", "noise", LIST, "none"],
   ["LinkedIn Job Alerts", "jobalerts-noreply@linkedin.com", "Sam, 12 new jobs for you", "noise", LIST, "none"],
-  ["vercel[bot]", "notifications@github.com", "Re: [saltylvn/atlas-optim] Target roles page: similar job titles and a resume link per role (PR #34)", "noise", LIST, "none"],
-  ["vercel[bot]", "notifications@github.com", "Re: [saltylvn/atlas-optim] Fix application parsing found on the first real Gmail catch-up (PR #33)", "noise", LIST, "none"],
-  ["Perplexity", "team@mail.perplexity.ai", "Needs your response: Atlas Daily Briefing App", "fyi", "Update or receipt", "none"],
+  ["vercel[bot]", "notifications@github.com", "Re: [acme/demo-app] Add a settings page (PR #34)", "noise", LIST, "none"],
+  ["vercel[bot]", "notifications@github.com", "Re: [acme/demo-app] Fix a date parsing bug (PR #33)", "noise", LIST, "none"],
+  ["Notetaker", "team@mail.notetaker.example", "Needs your response: weekly planning doc", "fyi", "Update or receipt", "none"],
   // Subscriptions you track
-  ["Harborview", "billing@email.harborview.com", "Your policy documents are ready", "fyi", "Update or receipt", "subscription:Harborview Insurance"],
-  ["Lakeshore Financial", "noreply@lakeshorefinancial.com", "Your payment is due", "fyi", "Update or receipt", "subscription:Lakeshore Financial (Car Payment)"],
+  ["Bayside", "billing@email.bayside.example", "Your policy documents are ready", "fyi", "Update or receipt", "subscription:Bayside Insurance"],
+  ["Lakeshore Financial", "noreply@lakeshorefinancial.example", "Your payment is due", "fyi", "Update or receipt", "subscription:Lakeshore Financial (Car Payment)"],
   ["HBO Max", "hbomax@mail.hbomax.com", "Your subscription renews soon", "noise", LIST, "subscription:HBO Max"],
   ["Hulu", "hulu@hulumail.com", "Your Hulu payment was received", "fyi", "Update or receipt", "subscription:Disney/Hulu"],
   ["Disney+", "disneyplus@mail.disneyplus.com", "Your Disney+ receipt", "fyi", "Update or receipt", "subscription:Disney/Hulu"],
   ["Amazon.com", "no-reply@amazon.com", "Your Prime membership renews on December 1", "noise", NOTIFY, "subscription:Amazon subscription"],
-  ["NorthStar Financial", "info@northstarfinancial.com", "Your loan payment is scheduled", "fyi", "Update or receipt", "subscription:North Star loan payment"],
-  ["APEX Fitness", "hello@apexfitness.com", "Your membership renews Dec 1", "noise", LIST, "subscription:Apex Fitness"],
-  ["Shiny Bubble Car Wash", "info@washclubmail.com", "Your Unlimited membership receipt", "fyi", "Update or receipt", "subscription:Shiny Bubble Car Wash"],
+  ["BlueRidge Financial", "info@blueridgefinancial.example", "Your loan payment is scheduled", "fyi", "Update or receipt", "subscription:Blue Ridge loan payment"],
+  ["APEX Fitness", "hello@apexfitness.example", "Your membership renews Dec 1", "noise", LIST, "subscription:Apex Fitness"],
+  ["Sunny Bubble Car Wash", "info@washclub.example", "Your Unlimited membership receipt", "fyi", "Update or receipt", "subscription:Sunny Bubble Car Wash"],
   // Finance
   ["Chase", "no.reply.alerts@chase.com", "Your statement is ready", "noise", NOTIFY, "finance"],
   ["PayPal", "service@paypal.com", "Receipt for your payment to Spotify", "fyi", "Update or receipt", "finance"],
@@ -62,8 +62,8 @@ const TAGS: TagRow[] = [
   ["Trader Joe's", "news@traderjoes.com", "The Fearless Flyer is here", "noise", LIST, "store:Trader Joe's"],
   // Everything else gets no tag
   ["Dropbox", "no-reply@notices.dropbox.com", "Updates to our Terms of Service and Privacy Policy", "noise", NOTIFY, "none"],
-  ["Facebook Marketplace", "notification@facebookmail.com", "Road bike - $100", "noise", LIST, "none"],
-  ["Vercel", "notifications@vercel.com", "Production deployment failed for atlas-optim", "noise", NOTIFY, "none"],
+  ["Facebook Marketplace", "notification@facebookmail.com", "New listings near you", "noise", LIST, "none"],
+  ["Vercel", "notifications@vercel.com", "Production deployment failed for demo-app", "noise", NOTIFY, "none"],
   ["Linear", "notifications@updates.linear.app", "New login to Linear", "fyi", DIRECT, "none"],
   ["Google", "no-reply@accounts.google.com", "Security alert", "noise", NOTIFY, "none"],
 ];
@@ -93,7 +93,7 @@ function tagOf(row: TagRow): string {
 // ---------------------------------------------------------------------------
 // Which pile an email lands in: needs a reply, worth a glance, or noise.
 
-const OWNER = "tyler@example.com";
+const OWNER = "owner@example.com";
 const CONTACTS = [{ name: "Mom", email: "mom@example.com", circle: "family" as const }];
 
 const meta = (over: Partial<MailMeta>): MailMeta => ({

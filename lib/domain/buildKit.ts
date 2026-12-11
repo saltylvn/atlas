@@ -212,7 +212,7 @@ export const CLI: readonly CommandGroup[] = [
     commands: [
       { cmd: "pwd", does: "Print the folder you are in." },
       { cmd: "ls -la", does: "List every file, hidden ones too, with details." },
-      { cmd: "cd ~/engineering-projects", does: "Go to a folder (~ is your home folder; cd - goes back)." },
+      { cmd: "cd ~/projects", does: "Go to a folder (~ is your home folder; cd - goes back)." },
       { cmd: "mkdir -p src/lib", does: "Make a folder, and any missing parents." },
       { cmd: "grep -rn \"TODO\" src", does: "Find text in every file under a folder, with line numbers." },
       { cmd: "find . -name \"*.ts\" -not -path \"./node_modules/*\"", does: "Find files by name." },

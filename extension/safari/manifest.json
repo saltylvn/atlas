@@ -25,9 +25,9 @@
   "content_scripts": [
     {
       "matches": [
-        "https://atlas-optim.vercel.app/applications*",
-        "https://atlas-optim.vercel.app/career*",
-        "https://atlas-optim.vercel.app/settings*"
+        "https://atlas.example.com/applications*",
+        "https://atlas.example.com/career*",
+        "https://atlas.example.com/settings*"
       ],
       "js": [
         "sync.js"
@@ -60,7 +60,7 @@
     }
   ],
   "host_permissions": [
-    "https://atlas-optim.vercel.app/*",
+    "https://atlas.example.com/*",
     "https://jobs.ashbyhq.com/*",
     "https://job-boards.greenhouse.io/*",
     "https://boards.greenhouse.io/*",

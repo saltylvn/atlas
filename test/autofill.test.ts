@@ -121,12 +121,12 @@ describe("the extension's reach", () => {
     expect(manifest.manifest_version).toBe(3);
     expect(manifest.permissions.sort()).toEqual(["activeTab", "scripting", "storage"]);
     const hosts: string[] = manifest.host_permissions;
-    expect(hosts[0]).toBe("https://atlas-optim.vercel.app/*");
+    expect(hosts[0]).toBe("https://atlas.example.com/*");
     // No standing access to every site: each host is named, and https only.
     for (const h of hosts) expect(h, h).toMatch(/^https:\/\/(\*\.)?[a-z0-9.-]+\.[a-z]+\/\*$/);
     expect(hosts.some((h) => /<all_urls>|^\*:|^https:\/\/\*\/\*$/.test(h))).toBe(false);
     // The only script that runs by itself on Atlas is the copier, and only on its three pages.
-    expect(manifest.content_scripts[0]).toEqual({ matches: ["https://atlas-optim.vercel.app/applications*", "https://atlas-optim.vercel.app/career*", "https://atlas-optim.vercel.app/settings*"], js: ["sync.js"], run_at: "document_idle" });
+    expect(manifest.content_scripts[0]).toEqual({ matches: ["https://atlas.example.com/applications*", "https://atlas.example.com/career*", "https://atlas.example.com/settings*"], js: ["sync.js"], run_at: "document_idle" });
     // On job-application sites only, never on LinkedIn, Indeed or Glassdoor: the after-submit check, and the
     // job-page memory (seen.js, the form reader's job() only), so the application page can name the company.
     expect(manifest.content_scripts[1].js).toEqual(["form.js", "seen.js", "done.js"]);
@@ -153,7 +153,7 @@ describe("the extension's reach", () => {
     const bg = code("background.js");
     expect([...bg.matchAll(/fetch\(/g)].length).toBe(1);
     expect(bg).toContain("const res = await fetch(`${await base()}${path}`");
-    expect(bg).toContain('const ATLAS = "https://atlas-optim.vercel.app";');
+    expect(bg).toContain('const ATLAS = "https://atlas.example.com";');
     for (const f of ["panel.js", "popup.js"]) expect(code(f), f).not.toMatch(/innerHTML|insertAdjacentHTML|document\.write/);
   });
 });

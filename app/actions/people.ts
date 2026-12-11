@@ -10,7 +10,7 @@ import { CHANNELS, CIRCLES, PEOPLE_CATEGORIES } from "@/lib/domain/types";
 import { companyPatch } from "@/lib/domain/referrals";
 import { board, CATEGORY, hasPlace, sameContact, SLOTS, textReminderLink } from "@/lib/domain/people";
 import { zonedToUtc } from "@/lib/domain/dates";
-import { env } from "@/lib/env";
+import { siteUrl } from "@/lib/env";
 import { structured } from "@/lib/ai/model";
 import { takeAiCall } from "@/lib/ai/budget";
 import { Draft, TONES, draftData, draftTask, templateDraft } from "@/lib/ai/prompts";
@@ -291,7 +291,7 @@ export async function scheduleText(input: z.input<typeof Schedule>): Promise<Act
   if (at.getTime() > now.getTime() + 366 * 86_400_000) return { ok: false, error: "Pick a time within the next year." };
   const made = await store.messages.create({ contactId: contact.id, channel: "sms", subject: "", body: p.data.body, status: "draft", draftedBy: p.data.draftedBy, handedOffAt: null, remindAt: at.toISOString(), remindedAt: null });
   await audit(store, { actor: "owner", action: "people.schedule-text", target: contact.id, detail: at.toISOString(), outcome: "success" });
-  const site = (env().ATLAS_SITE_URL ?? "https://atlas-optim.vercel.app").replace(/\/$/, "");
+  const site = siteUrl();
   revalidatePath("/people");
   return { ok: true, message: `Scheduled. Atlas reminds you then; you send it.`, data: { calendar: textReminderLink(contact.name, p.data.body, { day: p.data.day, time: p.data.time }, settings.timezone, `${site}/people?scheduled=${made.id}#scheduled`) } };
 }

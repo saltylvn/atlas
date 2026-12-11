@@ -28,7 +28,7 @@ const promo = (fromName: string, fromEmail: string, subject: string) => mail(fro
 // Example lists in the shape the owner types them in Settings.
 const prefs: EmailPrefs = {
   stores: ["Trader Joe's", "Amazon", "Costco"],
-  subscriptions: ["Shiny Bubble Car Wash", "Harborview Insurance", "Lakeshore Financial (Car Payment)", "Disney/Hulu", "Amazon subscription", "North Star loan payment", "Apex Fitness"],
+  subscriptions: ["Sunny Bubble Car Wash", "Bayside Insurance", "Lakeshore Financial (Car Payment)", "Disney/Hulu", "Amazon subscription", "Blue Ridge loan payment", "Apex Fitness"],
   unsubscribed: ["oldbrand.com"],
 };
 
@@ -42,17 +42,17 @@ describe("Email bot: senders and your lists", () => {
   it("reads entries the way you write them", () => {
     expect(matchPhrases("Lakeshore Financial (Car Payment)")).toEqual(["lakeshore financial"]);
     expect(matchPhrases("Disney/Hulu")).toEqual(["disney", "hulu"]);
-    expect(matchPhrases("North Star loan payment")).toEqual(["north star"]);
+    expect(matchPhrases("Blue Ridge loan payment")).toEqual(["blue ridge"]);
     expect(matchPhrases("Trader Joe's")).toEqual(["trader joes"]);
   });
 
   it("matches senders by name or domain", () => {
-    expect(senderMatches("North Star loan payment", { fromName: "NorthStar Financial", fromEmail: "noreply@northstarfinancial.com" })).toBe(true);
-    expect(senderMatches("Harborview Insurance", { fromName: "Harborview", fromEmail: "service@e.harborview.com" })).toBe(true);
-    expect(senderMatches("Shiny Bubble Car Wash", { fromName: "Shiny Bubble", fromEmail: "hello@shinybubble.com" })).toBe(true);
+    expect(senderMatches("Blue Ridge loan payment", { fromName: "BlueRidge Financial", fromEmail: "noreply@blueridgefinancial.example" })).toBe(true);
+    expect(senderMatches("Bayside Insurance", { fromName: "Bayside", fromEmail: "service@e.bayside.example" })).toBe(true);
+    expect(senderMatches("Sunny Bubble Car Wash", { fromName: "Sunny Bubble", fromEmail: "hello@sunnybubble.example" })).toBe(true);
     expect(senderMatches("Disney/Hulu", { fromName: "Hulu", fromEmail: "hulu@hulumail.com" })).toBe(true);
     expect(senderMatches("Trader Joe's", { fromName: "Trader Joe's", fromEmail: "news@traderjoes.com" })).toBe(true);
-    expect(senderMatches("Shiny Bubble Car Wash", { fromName: "Shiny Lane Auto", fromEmail: "x@shinylane.com" })).toBe(false);
+    expect(senderMatches("Sunny Bubble Car Wash", { fromName: "Sunny Lane Auto", fromEmail: "x@sunnylane.example" })).toBe(false);
   });
 });
 
@@ -77,7 +77,7 @@ describe("Email bot: tags", () => {
 
   it("counts banks and bills as finance, and tracks subscriptions by name", () => {
     expect(tagEmail(mail("Chase", "no.reply.alerts@chase.com", "Your statement is ready"), prefs).tag).toBe("finance");
-    expect(tagEmail(mail("Lakeshore Financial", "customercare@lakeshorefinancial.com", "Payment received"), prefs)).toMatchObject({ tag: "subscription", matched: "Lakeshore Financial (Car Payment)" });
+    expect(tagEmail(mail("Lakeshore Financial", "customercare@lakeshorefinancial.example", "Payment received"), prefs)).toMatchObject({ tag: "subscription", matched: "Lakeshore Financial (Car Payment)" });
     expect(tagEmail(promo("Some Shop", "deals@someshop.com", "Payment plans now available!"), prefs).tag).toBeNull();
   });
 
@@ -131,7 +131,7 @@ describe("Email bot: report", () => {
       items: [
         mail("Dana", "dana@example.com", "Can you review this?", { category: "reply", reason: "Asks you something directly" }),
         mail("Chase", "alerts@chase.com", "Payment due soon"),
-        mail("Apex Fitness", "membership@apexfitness.com", "Your membership renews Dec 1"),
+        mail("Apex Fitness", "membership@apexfitness.example", "Your membership renews Dec 1"),
         mail("Acme", "no-reply@greenhouse.io", "Thank you for applying to Acme"),
         promo("Brand A", "news@branda.com", "Sale"),
       ],

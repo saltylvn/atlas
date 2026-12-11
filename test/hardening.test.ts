@@ -50,8 +50,8 @@ describe("Session and sign-in", () => {
   });
 
   it("only accepts a bare origin as the sign-in return address", () => {
-    for (const ok of ["https://atlas-optim.vercel.app", "https://atlas.example.com:8443", "http://localhost:3100"]) expect(isPlainOrigin(ok)).toBe(true);
-    for (const bad of ["http://atlas-optim.vercel.app", "https://evil.example/path", "https://user:pw@evil.example", "https://evil.example?x=1", "javascript:alert(1)", "https://", "//evil.example", "https://evil.example\nhttps://atlas-optim.vercel.app"]) {
+    for (const ok of ["https://atlas.example.com", "https://atlas.example.com:8443", "http://localhost:3100"]) expect(isPlainOrigin(ok)).toBe(true);
+    for (const bad of ["http://atlas.example.com", "https://evil.example/path", "https://user:pw@evil.example", "https://evil.example?x=1", "javascript:alert(1)", "https://", "//evil.example", "https://evil.example\nhttps://atlas.example.com"]) {
       expect(isPlainOrigin(bad)).toBe(false);
     }
   });

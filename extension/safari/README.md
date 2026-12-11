@@ -47,6 +47,9 @@ consent question for you. You press the site's own Submit.
 
 ## Build it (once)
 
+0. Point it at your deployment: replace `https://atlas.example.com` (a placeholder) with your
+   Atlas address in `manifest.json` and in the `ATLAS` constant of `background.js`, `popup.js`
+   and the "Mark submitted" link in `panel.js`.
 1. Install **Xcode** from the Mac App Store (free), open it once, and accept the license.
 2. In Xcode, **Settings > Accounts**, add your Apple ID. A free account is enough for your
    own Mac.
@@ -56,14 +59,15 @@ consent question for you. You press the site's own Submit.
    scripts/build-safari-extension.sh
    ```
 
-   It wraps this folder in a small Mac app project at `~/engineering-projects/AtlasAutofill` and opens it in Xcode.
+   It wraps this folder in a small Mac app project at `$ATLAS_AUTOFILL_DIR` (default
+   `~/AtlasAutofill`) and opens it in Xcode.
 4. In Xcode, press ⌘1 and click the blue **Atlas Autofill** project at the top of the list.
    Under **TARGETS** there are two: **Atlas Autofill** and **Atlas Autofill Extension**. For
    each, open **Signing & Capabilities**, tick **Automatically manage signing**, and choose
    your Personal Team. Press **Run** (⌘R). If macOS asks for a password to use the signing
    key, it is your Mac login password; choose **Always Allow**. The app opens; you can close it.
 5. In Safari, **Settings > Extensions**, tick **Atlas Autofill**. Allow it on
-   atlas-optim.vercel.app when Safari asks. If it is not listed: **Settings > Advanced**,
+   your Atlas address when Safari asks. If it is not listed: **Settings > Advanced**,
    tick **Show features for web developers**, then **Develop > Allow Unsigned Extensions**.
 6. In Atlas, open **Settings** and press **Connect Atlas Autofill**. The extension picks up the
    key from that page (or paste it into the popup). Then open **Career > Apply** once so it copies

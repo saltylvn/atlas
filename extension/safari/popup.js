@@ -3,7 +3,7 @@
 // and offers "Mark submitted" after a job site says your application went in.
 
 const api = globalThis.browser ?? globalThis.chrome;
-const ATLAS = "https://atlas-optim.vercel.app";
+const ATLAS = "https://atlas.example.com";
 const $ = (id) => document.getElementById(id);
 const ago = (iso) => {
   const days = Math.floor((Date.now() - Date.parse(iso)) / 86_400_000);
