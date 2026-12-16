@@ -18,7 +18,7 @@ An orchestrator directs specialist agents that read my calendar, inbox, news fee
 | --- | --- |
 | **The problem** | A job search and a busy week spread across a dozen apps: calendar, inbox, job boards, news, bills, notes. Hours a week go to tab-hopping and re-reading, and good leads get lost. |
 | **What Atlas does** | Specialist AI agents read those sources on a schedule and turn them into two briefs a day, a capacity-aware week plan, a ranked job pipeline with fit and gaps, and answers from my own data with their sources. |
-| **The outcome** | About 10 hours a week back (per-automation estimates in [`lib/domain/playbook.ts`](lib/domain/playbook.ts)), in daily use since launch, running on free tiers (Vercel Hobby, Supabase Free, Gemini free tier). |
+| **The outcome** | In daily use since launch, running on free tiers (Vercel Hobby, Supabase Free, Gemini free tier). |
 | **How it stays safe** | Agents draft and recommend; nothing is sent, submitted or deleted outside the app without me. Two-factor sign-in enforced in the database, row-level security, an outbound allowlist, a kill switch and an append-only audit trail. |
 | **Proof of quality** | 1,928 tests and 763 labeled eval cases across 13 suites gate every pull request; 56 versioned database migrations; a written threat model and NIST CSF 2.0 mapping. |
 
@@ -106,8 +106,6 @@ From raw job postings to where the market is going. Every number is arithmetic o
 | Human in the loop | Agents draft; I approve and send from my own apps. An outbound kill switch and an append-only audit trail back that up. | [docs/SECURITY.md](docs/SECURITY.md) |
 | Evals and tests | 1,928 tests and 763 labeled eval cases across 13 suites on every pull request, each suite with a bar it must clear. | [`lib/evals/`](lib/evals), [`test/`](test), [docs/EVALS.md](docs/EVALS.md) |
 | Security | Mapped to NIST CSF 2.0: single-owner sign-in with TOTP enforced in the database, row-level security, a nonce-based CSP, a threat model and a written security review. | [docs/NIST-CSF.md](docs/NIST-CSF.md), [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md), [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md) |
-
-Estimated time saved: about 10 hours a week across the daily automations. The per-automation estimates are in [`lib/domain/playbook.ts`](lib/domain/playbook.ts).
 
 ## How it works
 
