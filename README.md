@@ -12,6 +12,39 @@ An orchestrator directs specialist agents that read my calendar, inbox, news fee
 
 **Status:** live in production for one owner, behind sign-in with two factors. The demo above runs the same code with `ATLAS_PUBLIC_DEMO=1`: fictional data, nothing saved, no outside calls.
 
+## At a glance
+
+| | |
+| --- | --- |
+| **The problem** | A job search and a busy week spread across a dozen apps: calendar, inbox, job boards, news, bills, notes. Hours a week go to tab-hopping and re-reading, and good leads get lost. |
+| **What Atlas does** | Specialist AI agents read those sources on a schedule and turn them into two briefs a day, a capacity-aware week plan, a ranked job pipeline with fit and gaps, and answers from my own data with their sources. |
+| **The outcome** | About 10 hours a week back (per-automation estimates in [`lib/domain/playbook.ts`](lib/domain/playbook.ts)), in daily use since launch, running on free tiers (Vercel Hobby, Supabase Free, Gemini free tier). |
+| **How it stays safe** | Agents draft and recommend; nothing is sent, submitted or deleted outside the app without me. Two-factor sign-in enforced in the database, row-level security, an outbound allowlist, a kill switch and an append-only audit trail. |
+| **Proof of quality** | 1,928 tests and 763 labeled eval cases across 13 suites gate every pull request; 56 versioned database migrations; a written threat model and NIST CSF 2.0 mapping. |
+
+**Reading this as a hiring manager?** Start with [Why it matters](#why-it-matters), then the [live demo](https://atlas-demo-eight-fawn.vercel.app).
+**Reading this as an engineer?** Start with [What I built](#what-i-built), [the agent loop](lib/agents/runtime/loop.ts) (118 lines) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Contents
+
+- [Why it matters](#why-it-matters)
+- [Run it](#run-it)
+- [Highlights](#highlights) and [Three desks](#three-desks)
+- [The market data pipeline](#the-market-data-pipeline)
+- [What I built](#what-i-built) and [How it works](#how-it-works)
+- [Engineering practice](#engineering-practice), [Stack](#stack) and [Repository layout](#repository-layout)
+- [Docs](#docs), [Every screen](#every-screen) and [Principles](#principles)
+
+## Why it matters
+
+The same problems show up inside any company that wants to put AI agents to work, so Atlas is built the way I would build them for a team:
+
+- **Value you can measure.** Each automation carries an estimate of minutes saved per week, and the roadmap is ordered by minutes saved for the effort. The QA agent reviews the whole system weekly with ranked findings and evidence.
+- **AI you can trust with real data.** Rules compute every fact and the model only judges and words them; a guard throws away any model text that states a number the rules did not produce. Answers from Ask Atlas cite their sources.
+- **Controlled risk.** A human approves everything outward-facing. Integrations are read-only by default, every outbound request goes through one allowlisted fetch layer, and every MCP call leaves an audit row.
+- **Controlled cost.** One model router with a daily call budget, token and cost logging per agent, and a rules-only path for every AI feature, so an outage or an empty budget degrades the product instead of breaking it.
+- **Quality as a release gate.** Each agent has a labeled eval suite with a bar it must clear; a suite below its bar fails the build, the same as a failing test.
+
 ## Run it
 
 Needs Node 24 or later.
@@ -21,6 +54,14 @@ npm install && npm run dev
 ```
 
 Open http://localhost:3000. Demo mode needs no keys: with no Supabase settings Atlas runs on fictional data held in memory, with a banner that says so. `npm run check` runs lint, types and tests; [docs/DEPLOY.md](docs/DEPLOY.md) covers going live and hosting the public demo.
+
+```bash
+npm run check      # lint, type check and unit tests: the one check command
+npm run evals      # the agent eval suites, with a scores table
+npm run ci:local   # every CI step (check, evals, audit, secret scan, build) before a push
+```
+
+To go live (Supabase, Google sign-in, MFA, Vercel), follow [docs/DEPLOY.md](docs/DEPLOY.md). To install on iPhone or iPad: open the site in Safari, Share, **Add to Home Screen**, then turn on the morning notification in Connectors. Every morning around 6 AM a scheduled job syncs the inbox, builds the brief and pushes its first lines to the phone; "Hey Siri, add to Atlas" drops a thought into the backlog from anywhere.
 
 ## Highlights
 
@@ -125,6 +166,25 @@ The images are simplified: they use sample data and do not show every agent.
 
 Next.js 16 (App Router, server components, server actions), React 19, TypeScript strict, Tailwind CSS 4, Supabase Postgres and Auth with row-level security, pgvector with `gte-small` embeddings (Supabase Edge Function), Gemini or Claude behind one model router, zod, Vitest, Vercel (hosting and cron), GitHub Actions.
 
+## Repository layout
+
+```
+app/              routes: pages, server actions, API routes (cron, MCP, OAuth). Thin: validate, then call a runner.
+lib/agents/       the orchestrator, the specialists and the shared agent loop (runtime/)
+lib/domain/       pure business logic with no I/O: scheduling, fit, market math, guards. The densest tests.
+lib/ai/           the model router (Gemini or Claude), budget gate and fallbacks
+lib/knowledge/    Ask Atlas: hybrid retrieval and grounded answers
+lib/integrations/ Gmail, calendar, feeds, Notion, GitHub, Figma, behind one allowlisted fetch layer
+lib/security/     safeFetch, token sealing (AES-256-GCM), CSP, rate limits
+lib/mcp/          the read-only MCP server's tools
+lib/evals/        labeled eval cases per agent
+agents/           each agent's written instructions, versioned and reviewed like code
+supabase/         56 SQL migrations with row-level security, and the embeddings Edge Function
+extension/safari/ Atlas Autofill, the browser extension that fills job forms (it never submits)
+test/             Vitest suites, including the eval runner
+docs/             architecture, security, threat model, evals, RAG, deploy guides
+```
+
 ## Docs
 
 **Start here**
@@ -167,22 +227,11 @@ Three desks in the sidebar (**Daily**, **Career**, **Build**), then System, Data
 | **Renewals** | Bills, registrations and documents. A heads-up inside the lead window, https links only, and monthly or yearly dates that roll forward when you mark them handled | Finance |
 | **Your team** | The Chief of Staff, eight specialists, four of them the Career desk (Scout, Analyst, Applications, Mentor), and the QA bot that reviews them all, each with what it owns and never does, and minutes saved | – |
 | **Applications** | The application tracker as a board (To submit, Applied, Replied, Interview, Offer, Rejected) with filters by type, role and date, applications logged automatically from your "thank you for applying" emails (plus a one-time Gmail catch-up), CSV export, and saved searches for sites with no public feed. **Heard back**: every answer from a company (a reply, an invite, an assessment, an offer, a rejection) in one feed with an unread count, and one push to your phone that opens that application, held between 9 PM and 7 AM | Career |
-| **Mission Control** | Laid out for an iPad or laptop, and readable on a phone (under More), where each agent is one row you tap open: every agent's status with Run Now and Pause, the live activity feed, errors, cost today, connection health, the job pipeline and searchable brief history. An **AI judgment** card shows the model, its fallback, today's calls against the daily limit, and how each AI agent's last run went. A **Live map** toggle shows the orchestration lit up as agents work: the Daily and Career desks, the AI model and the four agents it judges for, and the sources outside Atlas. Select any box for what it reads, judges and writes; replay the last run; display mode for an iPad or second monitor A **QA review** card holds the QA bot's weekly review of Atlas itself: ranked findings with evidence and a suggested fix, what got fixed since last week, and every check it ran | Chief of Staff |
+| **Mission Control** | Laid out for an iPad or laptop, and readable on a phone (under More), where each agent is one row you tap open: every agent's status with Run Now and Pause, the live activity feed, errors, cost today, connection health, the job pipeline and searchable brief history. An **AI judgment** card shows the model, its fallback, today's calls against the daily limit, and how each AI agent's last run went. A **Live map** toggle shows the orchestration lit up as agents work: the Daily and Career desks, the AI model and the four agents it judges for, and the sources outside Atlas. Select any box for what it reads, judges and writes; replay the last run; display mode for an iPad or second monitor. A **QA review** card holds the QA bot's weekly review of Atlas itself: ranked findings with evidence and a suggested fix, what got fixed since last week, and every check it ran | Chief of Staff |
 | **Connectors** | Gmail, the morning push to your iPhone, Siri capture, calendar, Claude, feeds and boards: what is connected and what each one can do | – |
 | **Settings** | Preferences, the outbound kill switch, integration health, the append-only audit trail, full data export, sign out everywhere | – |
 
 </details>
-
-## Going live
-
-```bash
-npm run check   # lint + typecheck + unit tests
-npm run build
-```
-
-To go live (Supabase, Google sign-in, MFA, Vercel), follow [docs/DEPLOY.md](docs/DEPLOY.md). To install on iPhone or iPad: open the site in Safari, Share, **Add to Home Screen**. Once installed, turn on the morning notification in Connectors.
-
-Every morning around 6 AM a scheduled job syncs your inbox, builds the brief and pushes its first lines to your phone. "Hey Siri, add to Atlas" drops a thought into your backlog from anywhere.
 
 ## Principles
 
